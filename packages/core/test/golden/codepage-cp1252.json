@@ -1,0 +1,51 @@
+{
+  "ok": true,
+  "value": {
+    "version": {
+      "byte": 3,
+      "family": "DBASE_III"
+    },
+    "header": {
+      "declared": {
+        "recordCount": 1,
+        "headerLength": 65,
+        "recordLength": 129
+      },
+      "computed": {
+        "recordCount": 1,
+        "headerLength": 65,
+        "recordLength": 129
+      },
+      "languageDriver": 3,
+      "codepage": "CP1252"
+    },
+    "columns": [
+      {
+        "index": 0,
+        "name": "TEXT",
+        "sourceType": "C",
+        "type": "string",
+        "length": 128,
+        "decimals": 0,
+        "nullable": false
+      }
+    ],
+    "rows": [
+      {
+        "deleted": false,
+        "values": [
+          "€�‚ƒ„…†‡ˆ‰Š‹Œ�Ž��‘’“”•–—˜™š›œ�žŸ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ"
+        ]
+      }
+    ]
+  },
+  "warnings": [
+    {
+      "code": "DBF_CODEPAGE_UNMAPPABLE_BYTE",
+      "message": "DBF_CODEPAGE_UNMAPPABLE_BYTE: expected a byte defined in CP1252, found \\x81, at offset 67.",
+      "offset": 67,
+      "expected": "a byte defined in CP1252",
+      "found": "\\x81"
+    }
+  ]
+}

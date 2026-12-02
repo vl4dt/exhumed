@@ -1,0 +1,82 @@
+{
+  "ok": true,
+  "value": {
+    "version": {
+      "byte": 48,
+      "family": "VFP"
+    },
+    "header": {
+      "declared": {
+        "recordCount": 2,
+        "headerLength": 193,
+        "recordLength": 27
+      },
+      "computed": {
+        "recordCount": 2,
+        "headerLength": 193,
+        "recordLength": 27
+      },
+      "languageDriver": 3,
+      "codepage": "CP1252"
+    },
+    "columns": [
+      {
+        "index": 0,
+        "name": "SKU",
+        "sourceType": "C",
+        "type": "string",
+        "length": 5,
+        "decimals": 0,
+        "nullable": true
+      },
+      {
+        "index": 1,
+        "name": "QTY",
+        "sourceType": "I",
+        "type": "integer",
+        "length": 4,
+        "decimals": 0,
+        "nullable": false
+      },
+      {
+        "index": 2,
+        "name": "PRICE",
+        "sourceType": "Y",
+        "type": "currency",
+        "length": 8,
+        "decimals": 4,
+        "nullable": true
+      },
+      {
+        "index": 3,
+        "name": "SEEN",
+        "sourceType": "T",
+        "type": "datetime",
+        "length": 8,
+        "decimals": 0,
+        "nullable": false
+      }
+    ],
+    "rows": [
+      {
+        "deleted": false,
+        "values": [
+          "A-100",
+          -7,
+          "19.9900",
+          "2026-03-04T05:06:07.089"
+        ]
+      },
+      {
+        "deleted": false,
+        "values": [
+          null,
+          0,
+          null,
+          "1999-12-31T23:59:59.000"
+        ]
+      }
+    ]
+  },
+  "warnings": []
+}

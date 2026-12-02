@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "error": {
+    "code": "DBF_HEADER_TRUNCATED",
+    "message": "DBF_HEADER_TRUNCATED: expected 32, found 10, at offset 10.",
+    "offset": 10,
+    "expected": "32",
+    "found": "10"
+  },
+  "warnings": []
+}

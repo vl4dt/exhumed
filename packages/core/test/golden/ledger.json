@@ -1,0 +1,91 @@
+{
+  "ok": true,
+  "value": {
+    "version": {
+      "byte": 3,
+      "family": "DBASE_III"
+    },
+    "header": {
+      "declared": {
+        "recordCount": 3,
+        "headerLength": 161,
+        "recordLength": 28
+      },
+      "computed": {
+        "recordCount": 3,
+        "headerLength": 161,
+        "recordLength": 28
+      },
+      "languageDriver": 1,
+      "codepage": "CP437"
+    },
+    "columns": [
+      {
+        "index": 0,
+        "name": "NAME",
+        "sourceType": "C",
+        "type": "string",
+        "length": 10,
+        "decimals": 0,
+        "nullable": false
+      },
+      {
+        "index": 1,
+        "name": "AMOUNT",
+        "sourceType": "N",
+        "type": "number",
+        "length": 8,
+        "decimals": 2,
+        "nullable": false
+      },
+      {
+        "index": 2,
+        "name": "BORN",
+        "sourceType": "D",
+        "type": "date",
+        "length": 8,
+        "decimals": 0,
+        "nullable": false
+      },
+      {
+        "index": 3,
+        "name": "PAID",
+        "sourceType": "L",
+        "type": "boolean",
+        "length": 1,
+        "decimals": 0,
+        "nullable": false
+      }
+    ],
+    "rows": [
+      {
+        "deleted": false,
+        "values": [
+          "Alice",
+          12.5,
+          "1980-02-29",
+          true
+        ]
+      },
+      {
+        "deleted": true,
+        "values": [
+          "Bob",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "deleted": false,
+        "values": [
+          "Cy",
+          -0.75,
+          "2026-01-01",
+          false
+        ]
+      }
+    ]
+  },
+  "warnings": []
+}

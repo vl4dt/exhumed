@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "value": {
+    "version": {
+      "byte": 139,
+      "family": "DBASE_IV"
+    },
+    "header": {
+      "declared": {
+        "recordCount": 2,
+        "headerLength": 97,
+        "recordLength": 15
+      },
+      "computed": {
+        "recordCount": 2,
+        "headerLength": 97,
+        "recordLength": 15
+      },
+      "languageDriver": 1,
+      "codepage": "CP437"
+    },
+    "columns": [
+      {
+        "index": 0,
+        "name": "ID",
+        "sourceType": "N",
+        "type": "number",
+        "length": 4,
+        "decimals": 0,
+        "nullable": false
+      },
+      {
+        "index": 1,
+        "name": "NOTE",
+        "sourceType": "M",
+        "type": "memo",
+        "length": 10,
+        "decimals": 0,
+        "nullable": false
+      }
+    ],
+    "rows": [
+      {
+        "deleted": false,
+        "values": [
+          1,
+          "First note"
+        ]
+      },
+      {
+        "deleted": false,
+        "values": [
+          2,
+          null
+        ]
+      }
+    ]
+  },
+  "warnings": []
+}

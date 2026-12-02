@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "value": {
+    "version": {
+      "byte": 3,
+      "family": "DBASE_III"
+    },
+    "header": {
+      "declared": {
+        "recordCount": 1,
+        "headerLength": 65,
+        "recordLength": 129
+      },
+      "computed": {
+        "recordCount": 1,
+        "headerLength": 65,
+        "recordLength": 129
+      },
+      "languageDriver": 101,
+      "codepage": "CP866"
+    },
+    "columns": [
+      {
+        "index": 0,
+        "name": "TEXT",
+        "sourceType": "C",
+        "type": "string",
+        "length": 128,
+        "decimals": 0,
+        "nullable": false
+      }
+    ],
+    "rows": [
+      {
+        "deleted": false,
+        "values": [
+          "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмноп░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀рстуфхцчшщъыьэюяЁёЄєЇїЎў°∙·√№¤■ "
+        ]
+      }
+    ]
+  },
+  "warnings": []
+}
