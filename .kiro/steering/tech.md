@@ -58,6 +58,9 @@ packages/web    browser app. Reads File -> Uint8Array, calls core.
 - core runtime: none.
 - Dev (all packages): `typescript`, `vitest`, `fast-check`, `eslint`,
   `typescript-eslint`, `prettier`.
+- Dev (`packages/core` only, for golden-file tests in browser and edge
+  runtimes): `@vitest/browser`, `@vitest/browser-playwright`, `playwright`,
+  `@edge-runtime/vm`.
 - cli: Node built-ins, plus core.
 - mcp: `@modelcontextprotocol/sdk`, `zod`, plus core.
 - web: framework undecided. Ask before adding any dependency.

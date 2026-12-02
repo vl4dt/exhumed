@@ -1,0 +1,7 @@
+# Golden outputs are compared byte for byte. Never reformat them.
+packages/core/test/golden/*.json
+packages/core/test/writer/fixtures/*.hex.json
+packages/core/test/corpus/*.hex.json
+
+# Spec and steering documents and task metadata are managed by tooling.
+.kiro/

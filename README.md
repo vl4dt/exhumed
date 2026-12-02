@@ -18,12 +18,12 @@ Early development. Built for [Kiroween 2026](https://kiroween.devpost.com).
 
 ## Scope
 
-| Supported | Not supported (yet) |
-|---|---|
-| `.dbf` + `.dbt`/`.fpt` memo | Lotus Notes `.nsf` |
+| Supported                                  | Not supported (yet)    |
+| ------------------------------------------ | ---------------------- |
+| `.dbf` + `.dbt`/`.fpt` memo                | Lotus Notes `.nsf`     |
 | `.mdb` / `.accdb` (read-only, unencrypted) | Encrypted Access files |
-| CSV / TSV | `.xls` BIFF8 |
-| In-memory SQLite materialization | Fixed-width copybooks |
+| CSV / TSV                                  | `.xls` BIFF8           |
+| In-memory SQLite materialization           | Fixed-width copybooks  |
 
 ## Design principles
 
@@ -31,6 +31,10 @@ Early development. Built for [Kiroween 2026](https://kiroween.devpost.com).
 2. **Never trust the file.** Length headers lie. Files get truncated. Handle it and report it.
 3. **Prove the migration.** A row count is not verification.
 4. **Pure TypeScript.** No `Buffer`, no native modules, no runtime dependencies in the core.
+
+## AI disclosure
+
+Planning notes were drafted with AI assistance before development and then regenerated through Kiro's spec workflow; all .kiro/ artifacts and all code were produced in Kiro.
 
 ## License
 
