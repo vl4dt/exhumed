@@ -469,3 +469,370 @@ describe('writeAccess, other forms and engines', () => {
     expect(u32(row, 5)).toBe(0); // all owned pages fall in group 0, so slot 1 is empty
   });
 });
+
+// ---- Jet3 ------------------------------------------------------------------------------------
+
+const PAGE3 = 2048;
+
+function page3(file: Uint8Array, n: number): Uint8Array {
+  return file.subarray(n * PAGE3, (n + 1) * PAGE3);
+}
+
+/** Row `i` of a Jet3 data page: count at 8, offset table from 10. */
+function rowSlot3(p: Uint8Array, i: number): { bytes: Uint8Array; flags: number } {
+  const raw = u16(p, 10 + 2 * i);
+  const start = raw & 0x1fff;
+  const end = i === 0 ? PAGE3 : u16(p, 10 + 2 * (i - 1)) & 0x1fff;
+  return { bytes: p.subarray(start, end), flags: raw & 0xe000 };
+}
+
+/**
+ * Jet3 row reader following Jackcess `readJumpTableVarColOffsets`: u8 column count, fixed area,
+ * variable data; from the end the null mask, the variable column count, the jump bytes, then the
+ * one-byte offsets. Returns the jump count the reader derives and the decoded offsets.
+ */
+function parseRow3(row: Uint8Array, fixedSize: number) {
+  const columnCount = u8(row, 0);
+  const maskBytes = Math.floor((columnCount + 7) / 8);
+  const rowEnd = row.length - 1;
+  const varCount = u8(row, rowEnd - maskBytes);
+  let numJumps = Math.floor((row.length - 1) / 256);
+  const colOffset = rowEnd - maskBytes - numJumps - 1;
+  if (Math.floor((colOffset - varCount) / 256) < numJumps) numJumps--;
+  const offsets: number[] = [];
+  let jumpsUsed = 0;
+  for (let i = 0; i <= varCount; i++) {
+    while (jumpsUsed < numJumps && i === u8(row, rowEnd - maskBytes - jumpsUsed - 1)) jumpsUsed++;
+    offsets.push(u8(row, colOffset - i) + jumpsUsed * 256);
+  }
+  const vars: Uint8Array[] = [];
+  for (let i = 0; i < varCount; i++) {
+    vars.push(row.subarray(offsets[i] ?? 0, offsets[i + 1] ?? 0));
+  }
+  return {
+    columnCount,
+    fixed: row.subarray(1, 1 + fixedSize),
+    vars,
+    mask: row.subarray(row.length - maskBytes),
+    numJumps,
+    storedJumps: Math.floor((row.length - 1) / 256),
+  };
+}
+
+function jet3Spec(longText: number): AccessSpec {
+  return {
+    engine: 'JET3',
+    databaseKey: 0x12345678,
+    codepage: 1252,
+    tables: [
+      {
+        name: 'Clients',
+        columns: [
+          { name: 'Id', type: 'INT' },
+          { name: 'Name', type: 'TEXT', length: 100 },
+          { name: 'Active', type: 'BOOL' },
+          { name: 'Notes', type: 'MEMO' },
+          { name: 'Town', type: 'TEXT', length: 255 },
+        ],
+        rows: [
+          {
+            deleted: false,
+            cells: [
+              { kind: 'value', value: 7 },
+              { kind: 'value', value: 'Caf\u00e9' },
+              { kind: 'value', value: true },
+              { kind: 'long', value: { form: 'single', bytes: MEMO_BYTES } },
+              { kind: 'value', value: 'Oslo' },
+            ],
+          },
+          {
+            deleted: false,
+            cells: [
+              { kind: 'value', value: -2 },
+              { kind: 'value', value: 'n'.repeat(100) },
+              { kind: 'value', value: false },
+              { kind: 'null' },
+              { kind: 'value', value: 't'.repeat(longText) },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+describe('writeAccess, Jet3 table', () => {
+  const result = writeAccess(jet3Spec(200));
+  const file = result.bytes;
+  const pageCount = file.length / PAGE3;
+  const dataPage = Array.from({ length: pageCount }, (_, n) => n).find(
+    (n) => u8(page3(file, n), 0) === 0x01 && u32(page3(file, n), 4) === 3,
+  );
+
+  it('reports no problems and writes whole 2048-byte pages', () => {
+    expect(result.problems).toEqual([]);
+    expect(file.length % PAGE3).toBe(0);
+    expect(dataPage).toBeDefined();
+  });
+
+  it('writes page 0: engine name, format byte 0x00 and unmasked fields', () => {
+    const p0 = page3(file, 0);
+    expect([...p0.subarray(0, 4)]).toEqual([0x00, 0x01, 0x00, 0x00]);
+    expect(ascii(p0, 4, 15)).toBe('Standard Jet DB');
+    expect(u8(p0, 0x14)).toBe(0x00);
+    // The mask covers 126 bytes from 0x18. Bytes after it are stored as written.
+    expect(u8(p0, 0x18 + 126)).toBe(0);
+    expect(u8(p0, 0x18 + 127)).toBe(0);
+    const plain = p0.slice();
+    for (let i = 0; i < 126; i++) {
+      plain[0x18 + i] = u8(p0, 0x18 + i) ^ (JACKCESS_BASE_HEADER_MASK[i] ?? 0);
+    }
+    expect(u16(plain, 0x3c)).toBe(1252);
+    expect(u32(plain, 0x3e)).toBe(0x12345678);
+    expect(u16(plain, 0x3a)).toBe(0x0409);
+    expect(u8(p0, 0x3e)).toBe(0x78 ^ (JACKCESS_BASE_HEADER_MASK[0x3e - 0x18] ?? 0));
+  });
+
+  it('writes the TDEF fields at the Jet3 offsets', () => {
+    const catalog = page3(file, 2);
+    expect(u32(catalog, 12)).toBe(2);
+    expect(u8(catalog, 20)).toBe(0x53);
+    expect(u16(catalog, 25)).toBe(7);
+
+    const t = page3(file, 3);
+    expect(u8(t, 0)).toBe(0x02);
+    expect(u32(t, 4)).toBe(0);
+    expect(u32(t, 12)).toBe(2);
+    expect(u8(t, 20)).toBe(0x4e);
+    expect(u16(t, 21)).toBe(5);
+    expect(u16(t, 23)).toBe(3);
+    expect(u16(t, 25)).toBe(5);
+    expect(u32(t, 27)).toBe(0);
+    expect(u32(t, 31)).toBe(0);
+    const owned = u32(t, 35);
+    const free = u32(t, 39);
+    expect(owned >>> 8).toBe(1);
+    expect(free >>> 8).toBe(1);
+    const usage = page3(file, 1);
+    expect(rowSlot3(usage, owned & 0xff).bytes.length).toBe(128);
+    expect(u8(rowSlot3(usage, owned & 0xff).bytes, 0)).toBe(0);
+  });
+
+  it('writes 18-byte column blocks and 1-byte-length codepage names', () => {
+    const t = page3(file, 3);
+    const col = (i: number): number => 43 + 18 * i;
+    const block = (i: number) => ({
+      type: u8(t, col(i)),
+      number: u16(t, col(i) + 1),
+      varIndex: u16(t, col(i) + 3),
+      flags: u8(t, col(i) + 13),
+      fixedOffset: u16(t, col(i) + 14),
+      length: u16(t, col(i) + 16),
+    });
+    expect(block(0)).toEqual({
+      type: 0x03,
+      number: 0,
+      varIndex: 0,
+      flags: 0x03,
+      fixedOffset: 0,
+      length: 2,
+    });
+    expect(block(1)).toMatchObject({
+      type: 0x0a,
+      number: 1,
+      varIndex: 0,
+      flags: 0x02,
+      length: 100,
+    });
+    expect(block(2)).toMatchObject({ type: 0x01, number: 2, flags: 0x03, length: 1 });
+    expect(block(3)).toMatchObject({ type: 0x0c, number: 3, varIndex: 1, length: 0 });
+    expect(block(4)).toMatchObject({ type: 0x0a, number: 4, varIndex: 2, length: 255 });
+    expect(u16(t, col(1) + 9)).toBe(0x0409);
+
+    let at = 43 + 18 * 5;
+    const names: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const n = u8(t, at);
+      names.push(ascii(t, at + 1, n));
+      at += 1 + n;
+    }
+    expect(names).toEqual(['Id', 'Name', 'Active', 'Notes', 'Town']);
+  });
+
+  it('writes 8-byte real-index entries and 39-byte index column blocks', () => {
+    const withIndex = jet3Spec(10);
+    const table = withIndex.tables[0];
+    if (table !== undefined) table.realIndexCount = 2;
+    const f = writeAccess(withIndex).bytes;
+    const t = page3(f, 3);
+    expect(u32(t, 31)).toBe(2);
+    // Real-index entries sit before the column blocks, 8 bytes each.
+    expect(u32(t, 43 + 4)).toBe(2);
+    expect(u32(t, 43 + 8 + 4)).toBe(2);
+    expect(u8(t, 43 + 16)).toBe(0x03); // first column block starts after 2 * 8 bytes
+    // Names take 1 + 2, 1 + 4, 1 + 6, 1 + 5 and 1 + 4 bytes (26). Index column blocks follow them.
+    const blocks = 43 + 16 + 18 * 5 + 26;
+    expect(u8(t, blocks)).toBe(0xff);
+    expect(u8(t, blocks + 39)).toBe(0xff);
+  });
+
+  it('lays out the data page: count at 8, offset table from 10, slot flags', () => {
+    const d = page3(file, dataPage ?? 0);
+    expect(u8(d, 0)).toBe(0x01);
+    expect(u8(d, 1)).toBe(0x01);
+    expect(u32(d, 4)).toBe(3);
+    expect(u16(d, 8)).toBe(2);
+    expect(rowSlot3(d, 0).flags).toBe(0);
+    expect(u16(d, 10) & 0x1fff).toBeLessThanOrEqual(PAGE3);
+  });
+
+  it('writes a row under 256 bytes with 1-byte fields and no jump table', () => {
+    const d = page3(file, dataPage ?? 0);
+    const row = rowSlot3(d, 0).bytes;
+    expect(row.length).toBeLessThan(256);
+    const p = parseRow3(row, 2);
+    expect(p.columnCount).toBe(5);
+    expect(u16(p.fixed, 0)).toBe(7);
+    expect([...(p.vars[0] ?? new Uint8Array(0))]).toEqual([0x43, 0x61, 0x66, 0xe9]);
+    expect(p.vars[1]?.length).toBe(12);
+    expect(ascii(p.vars[2] ?? new Uint8Array(0), 0, 4)).toBe('Oslo');
+    expect([...p.mask]).toEqual([0b11111]);
+    expect(p.storedJumps).toBe(0);
+    // Variable count byte, then the one-byte offsets: end of data lowest, entry 0 highest.
+    expect(u8(row, row.length - 2)).toBe(3);
+    expect(u8(row, row.length - 3)).toBe(3);
+    expect(u8(row, row.length - 4)).toBe(7);
+    expect(u8(row, row.length - 5)).toBe(19);
+    expect(u8(row, row.length - 6)).toBe(23);
+  });
+
+  it('writes a row of 256 bytes or more with a jump table', () => {
+    const d = page3(file, dataPage ?? 0);
+    const row = rowSlot3(d, 1).bytes;
+    expect(row.length).toBeGreaterThanOrEqual(256);
+    const p = parseRow3(row, 2);
+    expect(p.storedJumps).toBe(1);
+    expect(p.numJumps).toBe(1);
+    expect(new DataView(p.fixed.buffer, p.fixed.byteOffset, 2).getInt16(0, true)).toBe(-2);
+    expect(p.vars[0]?.length).toBe(100);
+    expect(p.vars[1]?.length).toBe(0);
+    expect(p.vars[2]?.length).toBe(200);
+    expect(ascii(p.vars[2] ?? new Uint8Array(0), 0, 3)).toBe('ttt');
+    expect([...p.mask]).toEqual([0b10011]);
+    // The jump byte names the offset index where the 256 boundary is crossed: entry 3, the
+    // end-of-data entry, since the third variable value ends past byte 256.
+    expect(u8(row, row.length - 3)).toBe(3);
+  });
+
+  it('keeps a row just under the boundary free of a jump table and a row at it with one', () => {
+    for (const [town, jumps] of [
+      [0, 0],
+      [60, 0],
+      [149, 0],
+      [400, 1],
+    ] as const) {
+      const f = writeAccess(jet3Spec(town)).bytes;
+      const dp = Array.from({ length: f.length / PAGE3 }, (_, n) => n).find(
+        (n) => u8(page3(f, n), 0) === 0x01 && u32(page3(f, n), 4) === 3,
+      );
+      const row = rowSlot3(page3(f, dp ?? 0), 1).bytes;
+      const p = parseRow3(row, 2);
+      expect(p.vars[2]?.length).toBe(town);
+      expect(p.numJumps).toBe(jumps);
+      // A row of 149 text bytes ends its data at byte 252, below 256, but the offsets and the
+      // jump byte push the row past 256. The stored jump is a dummy the reader discards.
+      expect(p.storedJumps).toBe(town === 149 ? 1 : jumps);
+    }
+  });
+
+  it('marks every written page in the 128-byte global usage map', () => {
+    const global = rowSlot3(page3(file, 1), 0).bytes;
+    expect(global.length).toBe(128);
+    const members: number[] = [];
+    for (let bit = 0; bit < 123 * 8; bit++) {
+      if (((u8(global, 5 + (bit >> 3)) >> (bit & 7)) & 1) !== 0) members.push(bit);
+    }
+    expect(members).toEqual(Array.from({ length: pageCount }, (_, n) => n));
+  });
+
+  it('writes the Lval page with count at 8 and offset table from 10', () => {
+    const lval = Array.from({ length: pageCount }, (_, n) => n).find(
+      (n) => ascii(page3(file, n), 4, 4) === 'LVAL',
+    );
+    expect(lval).toBeDefined();
+    const p = page3(file, lval ?? 0);
+    expect(u16(p, 8)).toBe(1);
+    expect([...rowSlot3(p, 0).bytes]).toEqual([...MEMO_BYTES]);
+  });
+
+  it('applies NUMERIC storage and overflow placements to Jet3 output', () => {
+    const spec: AccessSpec = {
+      engine: 'JET3',
+      tables: [
+        {
+          name: 'T',
+          columns: [
+            { name: 'A', type: 'NUMERIC', scale: 2, precision: 10, storage: 'fixed' },
+            { name: 'B', type: 'NUMERIC', scale: 2, precision: 10 },
+          ],
+          rows: [
+            {
+              deleted: false,
+              overflow: true,
+              overflowPlacement: 'owned-deleted',
+              cells: [
+                { kind: 'value', value: '1.50' },
+                { kind: 'value', value: '2.25' },
+              ],
+            },
+            { deleted: true, emptyDeletedOverflow: true, cells: [] },
+          ],
+        },
+      ],
+    };
+    const r = writeAccess(spec);
+    expect(r.problems).toEqual([]);
+    const f = r.bytes;
+    const t = page3(f, 3);
+    expect(u8(t, 43 + 13)).toBe(0x03); // fixed
+    expect(u8(t, 43 + 18 + 13)).toBe(0x02); // variable
+    expect(u16(t, 43 + 16)).toBe(17);
+    const pages = Array.from({ length: f.length / PAGE3 }, (_, n) => n).filter(
+      (n) => u8(page3(f, n), 0) === 0x01 && u32(page3(f, n), 4) === 3,
+    );
+    // The regular page and the owned overflow target both carry the table TDEF pointer.
+    expect(pages.length).toBe(2);
+    const regular = page3(f, pages[0] ?? 0);
+    expect(rowSlot3(regular, 0).flags).toBe(0x4000);
+    expect(rowSlot3(regular, 1).flags).toBe(0xc000);
+    expect(rowSlot3(regular, 1).bytes.length).toBe(0);
+    expect(rowSlot3(page3(f, pages[1] ?? 0), 0).flags).toBe(0x8000);
+  });
+
+  it('writes a Tables container row in the Jet3 catalog', () => {
+    const d = Array.from({ length: pageCount }, (_, n) => n).find(
+      (n) => u8(page3(file, n), 0) === 0x01 && u32(page3(file, n), 4) === 2,
+    );
+    const catalog = page3(file, d ?? 0);
+    expect(u16(catalog, 8)).toBe(2);
+    const p = parseRow3(rowSlot3(catalog, 0).bytes, 4 + 4 + 2 + 8 + 8 + 4);
+    expect(p.columnCount).toBe(7);
+    expect(ascii(p.vars[0] ?? new Uint8Array(0), 0, 6)).toBe('Tables');
+  });
+
+  it('reports a character the codepage does not define and writes ?', () => {
+    const spec = jet3Spec(0);
+    const table = spec.tables[0];
+    if (table !== undefined) {
+      table.rows = [
+        {
+          deleted: false,
+          cells: [{ kind: 'null' }, { kind: 'value', value: 'a\u4e2db' }],
+        },
+      ];
+    }
+    const r = writeAccess(spec);
+    expect(r.problems.length).toBe(1);
+    expect(r.problems[0]).toContain('U+4E2D');
+  });
+});

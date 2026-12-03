@@ -16,10 +16,8 @@ function valid(engine: AccessEngine, formatByte?: number): Uint8Array {
   return writeAccess(spec).bytes;
 }
 
-// The test writer does not emit Jet3 yet (task 18.1). A Jet3 header is derived by setting the
-// format byte of a Jet4 file to 0x00.
-function jet3(): Uint8Array {
-  return valid('JET4', 0x00);
+function jet3(extra: { codepage?: number; databaseKey?: number } = {}): Uint8Array {
+  return writeAccess({ engine: 'JET3', tables: [], ...extra }).bytes;
 }
 
 function parse(bytes: Uint8Array) {
@@ -109,6 +107,38 @@ describe('engine name mismatch', () => {
   });
 });
 
+describe('Jet3 126-byte header mask', () => {
+  const REGION_END = 0x18 + 126;
+
+  it('recovers codepage 1252 and key 0 from default writer output', () => {
+    const r = parse(jet3());
+    expect(r.ok && r.value.codepage).toBe(1252);
+    expect(r.ok && r.value.databaseKey).toBe(0);
+  });
+
+  it('recovers a non-default codepage and a non-zero database key', () => {
+    const r = parse(jet3({ codepage: 1251, databaseKey: 0xdeadbeef }));
+    expect(r.ok && r.value.codepage).toBe(1251);
+    expect(r.ok && r.value.databaseKey).toBe(0xdeadbeef);
+  });
+
+  it('leaves the two bytes after the 126-byte mask unmasked in the file', () => {
+    // Masking all 128 bytes would store the key bytes (0x62, 0xd4) there instead of the
+    // zero filler the writer leaves.
+    const bytes = jet3();
+    expect(bytes[REGION_END]).toBe(0x00);
+    expect(bytes[REGION_END + 1]).toBe(0x00);
+  });
+
+  it('does not change the result when the two bytes after the mask change', () => {
+    const base = parse(jet3({ codepage: 1250, databaseKey: 0x01020304 }));
+    const changed = jet3({ codepage: 1250, databaseKey: 0x01020304 });
+    changed[REGION_END] = 0xaa;
+    changed[REGION_END + 1] = 0x55;
+    expect(parse(changed)).toEqual(base);
+  });
+});
+
 describe('format byte', () => {
   const engines: [AccessEngine, number][] = [
     ['JET4', 0x01],
@@ -136,6 +166,12 @@ describe('format byte', () => {
       expect(r.value.pageSize).toBe(2048);
       expect(r.warnings).toEqual([]);
     }
+  });
+
+  it('Jet3 writer output is detected as JET3 with format byte 0x00', () => {
+    const r = parse(jet3());
+    expect(r.ok && r.value.formatByte).toBe(0x00);
+    expect(r.ok && r.value.engine).toBe('JET3');
   });
 
   it('the other engines use a 4096-byte page', () => {

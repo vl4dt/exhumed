@@ -21,14 +21,20 @@ import type {
 } from '../access-writer/model.js';
 import { COLUMN_TYPE_BYTE } from '../access-writer/model.js';
 import { writeAccess } from '../access-writer/writer.js';
+import { encodableChars, encode, WRITER_CODEPAGES } from '../writer/codepage.js';
+import type { WriterCodepage } from '../writer/codepage.js';
 
 const RUNS = { numRuns: 150 };
 
-const PAGE_SIZE = 4096;
 /** The writer puts MSysObjects on page 2 and the first user table's TDEF on page 3. */
 const TABLE_TDEF_PAGE = 3;
-/** Offset in the TDEF header of the owned-pages usage-map pointer (row low byte, page above). */
-const TDEF_OWNED_POINTER_OFFSET = 55;
+/**
+ * Offset in the TDEF header of the owned-pages usage-map pointer (row low byte, page above).
+ * `tdefLayoutFor` does not carry it: 35 in the Jet3 header, 55 in Jet4 and Ace.
+ */
+function ownedPointerOffset(engine: DatabaseHeader['engine']): number {
+  return engine === 'JET3' ? 35 : 55;
+}
 
 const WRITABLE_ENGINES: readonly AccessEngine[] = ['JET4', 'ACE_2007', 'ACE_2010', 'ACE_2016'];
 
@@ -189,10 +195,10 @@ function arbMemoPair(): fc.Arbitrary<Pair> {
   return orNull(fc.oneof(wide, compressed));
 }
 
-function arbOlePair(): fc.Arbitrary<Pair> {
+function arbOlePair(maxLength = 400): fc.Arbitrary<Pair> {
   return orNull(
     fc
-      .tuple(arbForm, fc.uint8Array({ maxLength: 400 }), arbChunks)
+      .tuple(arbForm, fc.uint8Array({ maxLength }), arbChunks)
       .map(([form, bytes, chunks]): Pair => ({
         cell: longCell(form, bytes, chunks),
         expected: bytes.slice(),
@@ -200,7 +206,8 @@ function arbOlePair(): fc.Arbitrary<Pair> {
   );
 }
 
-const arbColumnGen: fc.Arbitrary<ColumnGen> = fc.oneof(
+/** Column kinds every engine shares. TEXT, MEMO and OLE differ per engine and follow. */
+const COMMON_COLUMN_GENS: fc.Arbitrary<ColumnGen>[] = [
   fc.constant<ColumnGen>({
     spec: { type: 'BOOL' },
     pair: fc.boolean().map((v) => plain(v, v)),
@@ -263,6 +270,10 @@ const arbColumnGen: fc.Arbitrary<ColumnGen> = fc.oneof(
         pair: orNull(bytes.map((b) => plain(b, b.slice()))),
       };
     }),
+];
+
+const arbColumnGen: fc.Arbitrary<ColumnGen> = fc.oneof(
+  ...COMMON_COLUMN_GENS,
   fc.record({ compressed: fc.boolean() }).map(({ compressed }): ColumnGen => {
     const text = compressed ? arbLatinText(40) : arbWideText(40);
     // The writer picks the compressed form for a compressed column when every unit fits.
@@ -281,42 +292,123 @@ interface Generated {
   expected: AccessValue[][];
 }
 
+// ---- Jet3: text lives in the database codepage, never compressed -----------------------------------
+
+/** Characters the codepage defines, without NUL, which ends a Jet3 string. */
+function definedChars(codepage: WriterCodepage): string[] {
+  return encodableChars(codepage).filter((ch) => ch !== '\u0000');
+}
+
+function arbCodepageText(codepage: WriterCodepage, maxLength: number): fc.Arbitrary<string> {
+  return fc
+    .array(fc.constantFrom(...definedChars(codepage)), { maxLength })
+    .map((parts) => parts.join(''));
+}
+
+/** Mostly short, often 250 to 300 characters so an inline memo takes a row past 256 bytes. */
+function arbMemoText(codepage: WriterCodepage): fc.Arbitrary<string> {
+  const chars = fc.constantFrom(...definedChars(codepage));
+  const long = fc.array(chars, { minLength: 250, maxLength: 300 }).map((parts) => parts.join(''));
+  return fc.oneof(
+    { weight: 2, arbitrary: arbCodepageText(codepage, 100) },
+    { weight: 1, arbitrary: long },
+  );
+}
+
+function codepageBytes(text: string, codepage: WriterCodepage): Uint8Array {
+  const result = encode(text, codepage);
+  return result.ok ? result.bytes : expect.unreachable('generated text is defined in the codepage');
+}
+
+/**
+ * MEMO, OLE and TEXT for Jet3. Content sizes keep a row under the 2012 byte Jet3 limit, and
+ * inline memos and OLE objects push rows past 256 bytes so the row jump table is used.
+ */
+function jet3ColumnGen(codepage: WriterCodepage): fc.Arbitrary<ColumnGen> {
+  const memo = orNull(
+    fc.tuple(arbForm, arbMemoText(codepage), arbChunks).map(([form, text, chunks]): Pair => ({
+      cell: longCell(form, codepageBytes(text, codepage), chunks),
+      expected: text,
+    })),
+  );
+  return fc.oneof(
+    ...COMMON_COLUMN_GENS,
+    fc.constant<ColumnGen>({
+      spec: { type: 'TEXT' },
+      pair: orNull(arbCodepageText(codepage, 60).map((t) => plain(t, t))),
+    }),
+    fc.constant<ColumnGen>({ spec: { type: 'MEMO' }, pair: memo }),
+    fc.constant<ColumnGen>({ spec: { type: 'OLE' }, pair: arbOlePair(200) }),
+  );
+}
+
+interface Draw {
+  deleted: boolean;
+  overflow: boolean;
+  placement: OverflowPlacement;
+  pairs: Pair[];
+}
+
+function buildGenerated(
+  engine: AccessEngine,
+  gens: ColumnGen[],
+  dataPageCount: number,
+  codepage?: number,
+): fc.Arbitrary<Generated> {
+  const columns: AccessColumnSpec[] = [
+    { name: 'Id', type: 'LONGINT' },
+    ...gens.map((g, i): AccessColumnSpec => ({ name: `c${i}`, ...g.spec })),
+  ];
+  const arbRow: fc.Arbitrary<Draw> = fc.record({
+    deleted: fc.boolean(),
+    overflow: fc.boolean(),
+    placement: fc.constantFrom<OverflowPlacement>('unowned', 'owned-deleted'),
+    pairs: fc.tuple(...gens.map((g) => g.pair)),
+  });
+  return fc.array(arbRow, { minLength: 1, maxLength: 20 }).map((draws): Generated => {
+    const rows: AccessRowSpec[] = [];
+    const expected: AccessValue[][] = [];
+    draws.forEach((d, i) => {
+      rows.push({
+        deleted: d.deleted,
+        overflow: d.overflow,
+        overflowPlacement: d.placement,
+        cells: [{ kind: 'value', value: i }, ...d.pairs.map((p) => p.cell)],
+      });
+      expected.push([i, ...d.pairs.map((p) => p.expected)]);
+    });
+    const spec: AccessSpec = { engine, tables: [{ name: 'T', columns, rows, dataPageCount }] };
+    if (codepage !== undefined) spec.codepage = codepage;
+    return { spec, columns, expected };
+  });
+}
+
+const CODEPAGE_NUMBER: Readonly<Record<WriterCodepage, number>> = {
+  CP437: 437,
+  CP850: 850,
+  CP852: 852,
+  CP866: 866,
+  CP1252: 1252,
+};
+
+const arbGeneratedJet3: fc.Arbitrary<Generated> = fc
+  .record({
+    codepage: fc.constantFrom(...WRITER_CODEPAGES),
+    dataPageCount: fc.integer({ min: 0, max: 3 }),
+  })
+  .chain(({ codepage, dataPageCount }) =>
+    fc
+      .array(jet3ColumnGen(codepage), { minLength: 1, maxLength: 5 })
+      .chain((gens) => buildGenerated('JET3', gens, dataPageCount, CODEPAGE_NUMBER[codepage])),
+  );
+
 const arbGenerated: fc.Arbitrary<Generated> = fc
   .record({
     engine: fc.constantFrom(...WRITABLE_ENGINES),
     gens: fc.array(arbColumnGen, { minLength: 1, maxLength: 7 }),
     dataPageCount: fc.integer({ min: 0, max: 3 }),
   })
-  .chain(({ engine, gens, dataPageCount }) => {
-    const columns: AccessColumnSpec[] = [
-      { name: 'Id', type: 'LONGINT' },
-      ...gens.map((g, i): AccessColumnSpec => ({ name: `c${i}`, ...g.spec })),
-    ];
-    const arbRow = fc.record({
-      deleted: fc.boolean(),
-      overflow: fc.boolean(),
-      placement: fc.constantFrom<OverflowPlacement>('unowned', 'owned-deleted'),
-      pairs: fc.tuple(...gens.map((g) => g.pair)),
-    });
-    return fc.array(arbRow, { minLength: 1, maxLength: 20 }).map((draws): Generated => {
-      const rows: AccessRowSpec[] = [];
-      const expected: AccessValue[][] = [];
-      draws.forEach((d, i) => {
-        rows.push({
-          deleted: d.deleted,
-          overflow: d.overflow,
-          overflowPlacement: d.placement,
-          cells: [{ kind: 'value', value: i }, ...d.pairs.map((p) => p.cell)],
-        });
-        expected.push([i, ...d.pairs.map((p) => p.expected)]);
-      });
-      return {
-        spec: { engine, tables: [{ name: 'T', columns, rows, dataPageCount }] },
-        columns,
-        expected,
-      };
-    });
-  });
+  .chain(({ engine, gens, dataPageCount }) => buildGenerated(engine, gens, dataPageCount));
 
 // ---- Pipeline: header, TDEF, usage map, rows --------------------------------------------------------
 
@@ -344,9 +436,11 @@ function recover(bytes: Uint8Array): Recovered {
   const tdefResult = parseTableDefinition(src, header, TABLE_TDEF_PAGE);
   if (!tdefResult.ok) return expect.unreachable('writer output has a readable TDEF');
   const tdef = tdefResult.value;
+  // The engine and page size come from the written file, not from the spec.
+  expect(header.pageSize).toBe(header.engine === 'JET3' ? 2048 : 4096);
 
   const pointerBits = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(
-    TABLE_TDEF_PAGE * PAGE_SIZE + TDEF_OWNED_POINTER_OFFSET,
+    TABLE_TDEF_PAGE * header.pageSize + ownedPointerOffset(header.engine),
     true,
   );
   const usage = iterateTablePages(src, header, TABLE_TDEF_PAGE, {
@@ -392,54 +486,129 @@ function expectedFixed(spec: AccessColumnSpec): boolean {
 
 // ---- Properties -----------------------------------------------------------------------------------
 
+function checkRoundTrip({ spec, columns, expected }: Generated): void {
+  const written = writeAccess(spec);
+  expect(written.problems).toEqual([]);
+  const table = spec.tables[0];
+  if (table === undefined) return;
+  const before = written.bytes.slice();
+  const got = recover(written.bytes);
+
+  // Input bytes are not touched.
+  expect(written.bytes).toEqual(before);
+
+  // TDEF: names, source types and the fixed flag come back as written.
+  expect(got.warnings).toEqual([]);
+  expect(got.tdef.columnNames).toEqual(columns.map((c) => c.name));
+  expect(got.tdef.rawColumns.map((c) => c.sourceType)).toEqual(
+    columns.map((c) => COLUMN_TYPE_BYTE[c.type]),
+  );
+  expect(got.tdef.rawColumns.map((c) => (c.flags & COLUMN_FLAG_FIXED) !== 0)).toEqual(
+    columns.map(expectedFixed),
+  );
+  columns.forEach((c, i) => {
+    if (c.type === 'NUMERIC') expect(got.tdef.rawColumns[i]?.scale).toBe(c.scale);
+  });
+
+  // Rows: each written row once, in order, with no diagnostics (this also covers the
+  // declared row count, which includes deleted rows and excludes overflow targets).
+  expect(got.usageDiagnostics).toEqual([]);
+  expect(got.tableDiagnostics).toEqual([]);
+  expect(got.rows.length).toBe(table.rows.length);
+  got.rows.forEach((row, i) => {
+    expect(row.deleted).toBe(table.rows[i]?.deleted);
+    expect(row.values).toEqual(expected[i]);
+  });
+  // Deleted count: the writer's deleted rows only, never a relocated row's target slot.
+  expect(got.rows.filter((r) => r.deleted).length).toBe(table.rows.filter((r) => r.deleted).length);
+
+  // Decoding again gives the same result.
+  expect(recover(written.bytes).rows).toEqual(got.rows);
+}
+
+/** What a Jet3 run covered, so the property shows the layouts were reached. */
+interface Jet3Coverage {
+  runs: number;
+  rowsOver256: number;
+  deleted: number;
+  overflowUnowned: number;
+  overflowOwnedDeleted: number;
+  memoInline: number;
+  memoSingle: number;
+  memoChained: number;
+}
+
+/** A lower bound on the stored row size: Long_Value headers, inline content, raw and text bytes. */
+function rowSizeFloor(cells: readonly AccessCellSpec[], codepage: WriterCodepage): number {
+  let size = 0;
+  for (const cell of cells) {
+    if (cell.kind === 'long') {
+      size += 12 + (cell.value.form === 'inline' ? cell.value.bytes.length : 0);
+    } else if (cell.kind === 'value') {
+      const v = cell.value;
+      if (v instanceof Uint8Array) size += v.length;
+      else if (typeof v === 'string') size += codepageBytes(v, codepage).length;
+    }
+  }
+  return size;
+}
+
+function tally(coverage: Jet3Coverage, { spec }: Generated): void {
+  const table = spec.tables[0];
+  if (table === undefined) return;
+  const codepage = WRITER_CODEPAGES.find((c) => CODEPAGE_NUMBER[c] === spec.codepage) ?? 'CP1252';
+  coverage.runs++;
+  for (const row of table.rows) {
+    if (rowSizeFloor(row.cells, codepage) > 256) coverage.rowsOver256++;
+    if (row.deleted) coverage.deleted++;
+    if (row.overflow === true) {
+      if (row.overflowPlacement === 'unowned') coverage.overflowUnowned++;
+      else coverage.overflowOwnedDeleted++;
+    }
+    for (const cell of row.cells) {
+      if (cell.kind !== 'long') continue;
+      if (cell.value.form === 'inline') coverage.memoInline++;
+      else if (cell.value.form === 'single') coverage.memoSingle++;
+      else coverage.memoChained++;
+    }
+  }
+}
+
 describe('write, parse, decode round trip', () => {
   // Feature: access-parser, Property 2: Round-trip fidelity
   // **Validates: Requirements 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12, 7.1, 7.4, 8.1, 9.1, 9.2, 10.1, 10.2, 10.3, 10.6, 11.2, 11.3, 11.4, 11.6, 12.1, 12.2, 12.4, 14.1, 14.3**
   it('returns every written value, null and empty kept apart, deleted flags kept, targets once', () => {
+    fc.assert(fc.property(arbGenerated, checkRoundTrip), RUNS);
+  });
+
+  // Feature: access-parser, Property 2: Round-trip fidelity
+  // **Validates: Requirements 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12, 7.1, 8.1, 9.1, 10.1, 10.6, 11.2, 11.3, 11.4, 14.1**
+  it('Jet3: returns every written value from the 2048 byte layout, rows over 256 bytes included', () => {
+    const coverage: Jet3Coverage = {
+      runs: 0,
+      rowsOver256: 0,
+      deleted: 0,
+      overflowUnowned: 0,
+      overflowOwnedDeleted: 0,
+      memoInline: 0,
+      memoSingle: 0,
+      memoChained: 0,
+    };
     fc.assert(
-      fc.property(arbGenerated, ({ spec, columns, expected }) => {
-        const written = writeAccess(spec);
-        expect(written.problems).toEqual([]);
-        const table = spec.tables[0];
-        if (table === undefined) return;
-        const before = written.bytes.slice();
-        const got = recover(written.bytes);
-
-        // Input bytes are not touched.
-        expect(written.bytes).toEqual(before);
-
-        // TDEF: names, source types and the fixed flag come back as written.
-        expect(got.warnings).toEqual([]);
-        expect(got.tdef.columnNames).toEqual(columns.map((c) => c.name));
-        expect(got.tdef.rawColumns.map((c) => c.sourceType)).toEqual(
-          columns.map((c) => COLUMN_TYPE_BYTE[c.type]),
-        );
-        expect(got.tdef.rawColumns.map((c) => (c.flags & COLUMN_FLAG_FIXED) !== 0)).toEqual(
-          columns.map(expectedFixed),
-        );
-        columns.forEach((c, i) => {
-          if (c.type === 'NUMERIC') expect(got.tdef.rawColumns[i]?.scale).toBe(c.scale);
-        });
-
-        // Rows: each written row once, in order, with no diagnostics (this also covers the
-        // declared row count, which includes deleted rows and excludes overflow targets).
-        expect(got.usageDiagnostics).toEqual([]);
-        expect(got.tableDiagnostics).toEqual([]);
-        expect(got.rows.length).toBe(table.rows.length);
-        got.rows.forEach((row, i) => {
-          expect(row.deleted).toBe(table.rows[i]?.deleted);
-          expect(row.values).toEqual(expected[i]);
-        });
-        // Deleted count: the writer's deleted rows only, never a relocated row's target slot.
-        expect(got.rows.filter((r) => r.deleted).length).toBe(
-          table.rows.filter((r) => r.deleted).length,
-        );
-
-        // Decoding again gives the same result.
-        expect(recover(written.bytes).rows).toEqual(got.rows);
+      fc.property(arbGeneratedJet3, (generated) => {
+        tally(coverage, generated);
+        checkRoundTrip(generated);
       }),
       RUNS,
     );
+    expect(coverage.runs).toBeGreaterThanOrEqual(RUNS.numRuns);
+    expect(coverage.rowsOver256).toBeGreaterThan(0);
+    expect(coverage.deleted).toBeGreaterThan(0);
+    expect(coverage.overflowUnowned).toBeGreaterThan(0);
+    expect(coverage.overflowOwnedDeleted).toBeGreaterThan(0);
+    expect(coverage.memoInline).toBeGreaterThan(0);
+    expect(coverage.memoSingle).toBeGreaterThan(0);
+    expect(coverage.memoChained).toBeGreaterThan(0);
   });
 
   // Feature: access-parser, Property 2: Round-trip fidelity

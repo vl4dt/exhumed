@@ -317,29 +317,29 @@ Conventions for every task:
   - Run `vitest --run`, `tsc --noEmit`, `eslint .`. All of Properties 1-4 pass against Jet4-only
     writer output. Ask the user if questions arise before extending to Jet3.
 
-- [ ] 18. Jet3 support
-  - [-] 18.1 Extend `test/access-writer/writer.ts` and `model.ts` for `engine: 'JET3'`
+- [x] 18. Jet3 support
+  - [x] 18.1 Extend `test/access-writer/writer.ts` and `model.ts` for `engine: 'JET3'`
     - 2048-byte pages, 18-byte column header blocks, 1-byte row column-count field and
       variable-offset entries, the jump table for rows of 256 bytes or more. The `storage` option
       and both overflow-target placements added in tasks 8.3 and 9.8 apply to Jet3 output too.
     - _Requirements: testing.md "Compose arbitraries"_
-  - [~] 18.2 Extend `access/tdef.ts`, `access/rows.ts`, and `access/columns/index.ts` for Jet3
+  - [x] 18.2 Extend `access/tdef.ts`, `access/rows.ts`, and `access/columns/index.ts` for Jet3
     - The per-version branches these files already parameterize by `DatabaseHeader.engine` (no
       new files; `engine === 'JET3'` selects the 18-byte column block size, 1-byte row fields,
       and jump-table decode already designed into `access/rows.ts`'s R6.3 implementation).
     - _Requirements: R1.4, R5.3, R6.1, R6.3_
-  - [~] 18.3 Extend `access/header.ts`'s mask-length selection for Jet3 (126 bytes vs 128)
+  - [x] 18.3 Extend `access/header.ts`'s mask-length selection for Jet3 (126 bytes vs 128)
     - _Requirements: R2.1_
-  - [~] 18.4 Write unit tests for Jet3-specific byte layouts
+  - [x] 18.4 Write unit tests for Jet3-specific byte layouts
     - A Jet3 TDEF (18-byte column blocks), a Jet3 row with a jump table (256+ byte row), and a
       Jet3 row without one (under 256 bytes).
     - _Requirements: R5.3, R6.3_
-  - [~] 18.5 Write property test for Jet3 round-trip fidelity
+  - [x] 18.5 Write property test for Jet3 round-trip fidelity
     - Re-runs Property 2 (task 9.8) against `engine: 'JET3'` writer output, confirming the same
       property holds for the Jet3 byte layout.
     - **Validates: Requirements 6.1, 6.2, 6.3, 7.1, 14.1**
 
-- [~] 19. Checkpoint - Jet3 and Jet4 both pass
+- [x] 19. Checkpoint - Jet3 and Jet4 both pass
   - Run `vitest --run`, `tsc --noEmit`, `eslint .`. Ask the user if questions arise before adding
     Ace-specific behavior.
 

@@ -66,7 +66,7 @@ export const COLUMN_FLAG_FIXED = 0x01;
 /**
  * Byte offsets and sizes of one engine family. Offsets of the TDEF header and of column block
  * fields are from the start of the page and of the block respectively. A `null` offset means the
- * engine has no such field. Task 18.2 adds or adjusts the Jet3 entry here.
+ * engine has no such field.
  */
 export interface TdefLayout {
   readonly rowCount: number;
@@ -119,7 +119,7 @@ const JET4_TDEF_LAYOUT: TdefLayout = {
 };
 // Ace is the Jet4 layout plus a complex id at column block offset 11 (Jackcess V2007 and later).
 const ACE_TDEF_LAYOUT: TdefLayout = { ...JET4_TDEF_LAYOUT, columnComplexId: 11 };
-// Jet3 values are Jackcess's Jet3 format. They are not exercised until task 18.2 adds the writer.
+// Jet3 values are Jackcess's Jet3 format, checked against testV1997.mdb and the Jet3 test writer.
 const JET3_TDEF_LAYOUT: TdefLayout = {
   rowCount: 12,
   tableType: 20,

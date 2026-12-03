@@ -4,9 +4,13 @@
 // package and is excluded from the `files` list. Every multi-byte write names its byte order
 // (little-endian throughout, except the NUMERIC magnitude, which is assembled explicitly).
 //
-// Scope in this task: the Jet4 layout (4096-byte pages). Ace engines share that layout and differ
-// only in the format byte and the optional Office-encryption descriptor at 0x299. `JET3` is task
-// 18.1 and is refused here with a problem and empty bytes.
+// Layouts: Jet4 (4096-byte pages), which Ace engines share (they differ only in the format byte and
+// the optional Office-encryption descriptor at 0x299), and Jet3 (task 18.1). Jet3 differs as
+// follows: 2048-byte pages; a 126-byte header mask; data page row count at 8 and row-offset table
+// from 10; TDEF header of 43 bytes with the Jackcess Jet3 field offsets, 18-byte column blocks,
+// 8-byte real-index entries, 39-byte index column blocks and 1-byte name lengths with names in
+// the database codepage; rows with a 1-byte column count, 1-byte variable offsets and, from 256
+// bytes up, a jump table; 128-byte usage-map rows.
 //
 // Page plan
 // ---------
@@ -45,6 +49,7 @@
 //   Usage map    64-byte row. Type 0 inline: u32 start page then a bitmap, least significant bit
 //                first. Type 1 reference: up to 15 u32 numbers of type 0x05 bitmap pages.
 
+import { encode, type WriterCodepage } from '../writer/codepage.js';
 import { buildLongValue, LvalPagePool, type EncodedLongValue } from './longvalue.js';
 import {
   COLUMN_TYPE_BYTE,
@@ -84,6 +89,8 @@ export const DATABASE_KEY_OFFSET = 0x3e;
 export const OFFICE_DESCRIPTOR_OFFSET = 0x299;
 
 const SORT_ORDER_OFFSET = 0x6e;
+const JET3_SORT_ORDER_OFFSET = 0x3a;
+const JET3_MASK_LENGTH = 126;
 const DEFAULT_CODE_PAGE = 1252;
 const GENERAL_SORT_ORDER = 0x0409;
 
@@ -91,10 +98,87 @@ const PAGE_TYPE_DATA = 0x01;
 const PAGE_TYPE_TDEF = 0x02;
 const PAGE_TYPE_USAGE_BITMAP = 0x05;
 const DATA_PAGE_HEADER = 14;
+const JET3_DATA_PAGE_HEADER = 10;
 const SLOT_DELETED = 0x8000;
 const SLOT_OVERFLOW = 0x4000;
 const MAX_ROWS_PER_PAGE = 255;
 const MAX_PAGE_NUMBER = 0xffffff;
+
+/** Per-engine sizes the shared assembly code needs. */
+interface Fmt {
+  jet3: boolean;
+  pageSize: number;
+  dataHeader: number;
+  countOffset: number;
+  tdefHeader: number;
+  columnBlock: number;
+  realIndexEntry: number;
+  indexColumnBlock: number;
+  usageRowLength: number;
+  maxRow: number;
+}
+
+function formatFor(engine: AccessSpec['engine']): Fmt {
+  const jet3 = isJet3(engine);
+  return {
+    jet3,
+    pageSize: enginePageSize(engine),
+    dataHeader: jet3 ? JET3_DATA_PAGE_HEADER : DATA_PAGE_HEADER,
+    countOffset: jet3 ? 8 : 12,
+    tdefHeader: jet3 ? TDEF_HEADER_JET3 : TDEF_HEADER,
+    columnBlock: jet3 ? TDEF_COLUMN_BLOCK_JET3 : TDEF_COLUMN_BLOCK,
+    realIndexEntry: jet3 ? TDEF_REAL_INDEX_ENTRY_JET3 : TDEF_REAL_INDEX_ENTRY,
+    indexColumnBlock: jet3 ? TDEF_INDEX_COLUMN_BLOCK_JET3 : TDEF_INDEX_COLUMN_BLOCK,
+    usageRowLength: jet3 ? JET3_USAGE_ROW_LENGTH : USAGE_ROW_LENGTH,
+    maxRow: jet3 ? MAX_ROW_SIZE_JET3 : MAX_ROW_SIZE,
+  };
+}
+
+/** Database codepage as the writer's text encoder sees it. Jet3 text is stored in it. */
+interface TextCodec {
+  jet3: boolean;
+  codepage: WriterCodepage;
+}
+
+function writerCodepage(number: number, problems: string[]): WriterCodepage {
+  switch (number) {
+    case 437:
+      return 'CP437';
+    case 850:
+      return 'CP850';
+    case 852:
+      return 'CP852';
+    case 866:
+      return 'CP866';
+    case 1252:
+      return 'CP1252';
+    default:
+      problems.push(`Codepage ${number} has no writer encoder, text is encoded as CP1252.`);
+      return 'CP1252';
+  }
+}
+
+/** Codepage bytes for `text`. An unmappable character becomes `?` with a problem. */
+function encodeCodepage(
+  text: string,
+  codepage: WriterCodepage,
+  problems: string[],
+  where: string,
+): Uint8Array {
+  const result = encode(text, codepage);
+  if (result.ok) return result.bytes;
+  problems.push(
+    `${where}: U+${(result.char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')} ` +
+      `is not defined in ${codepage}, written as ?.`,
+  );
+  const out: number[] = [];
+  for (const ch of text) {
+    const one = encode(ch, codepage);
+    if (one.ok) out.push(...one.bytes);
+    else out.push(0x3f);
+  }
+  return Uint8Array.from(out);
+}
 
 const TDEF_HEADER = 63;
 const TDEF_COLUMN_BLOCK = 25;
@@ -103,20 +187,33 @@ const TDEF_COLUMN_BLOCK = 25;
 const TDEF_REAL_INDEX_ENTRY = 12;
 const TDEF_INDEX_COLUMN_BLOCK = 52;
 const TDEF_CONTINUATION_HEADER = 8;
+const TDEF_HEADER_JET3 = 43;
+const TDEF_COLUMN_BLOCK_JET3 = 18;
+const TDEF_REAL_INDEX_ENTRY_JET3 = 8;
+const TDEF_INDEX_COLUMN_BLOCK_JET3 = 39;
 const TABLE_TYPE_USER = 0x4e;
 const TABLE_TYPE_SYSTEM = 0x53;
 
 const USAGE_ROW_LENGTH = 64;
+const JET3_USAGE_ROW_LENGTH = 128;
 const USAGE_INLINE_START = 5;
-const USAGE_INLINE_COVER = (USAGE_ROW_LENGTH - USAGE_INLINE_START) * 8;
 const USAGE_BITMAP_PAGE_HEADER = 4;
-const USAGE_MAX_REFERENCES = 15;
+
+function usageInlineCover(rowLength: number): number {
+  return (rowLength - USAGE_INLINE_START) * 8;
+}
+
+/** Reference slots a type 1 row holds: u32 entries after the type byte. */
+function usageMaxReferences(rowLength: number): number {
+  return Math.floor((rowLength - 1) / 4);
+}
 
 const CATALOG_TDEF_PAGE = 2;
 const FIRST_FREE_PAGE = 3;
 const USAGE_FIRST_PAGE = 1;
 
 const MAX_ROW_SIZE = 4060;
+const MAX_ROW_SIZE_JET3 = 2012;
 
 // ---- Byte helpers ----------------------------------------------------------------------------
 
@@ -206,7 +303,7 @@ interface TableLayout {
   varCount: number;
 }
 
-function layoutColumns(specs: readonly AccessColumnSpec[]): TableLayout {
+function layoutColumns(specs: readonly AccessColumnSpec[], jet3: boolean): TableLayout {
   const columns: ColumnLayout[] = [];
   let fixedSize = 0;
   let varCount = 0;
@@ -219,8 +316,9 @@ function layoutColumns(specs: readonly AccessColumnSpec[]): TableLayout {
     if (spec.type === 'BOOL') declaredLength = 1;
     else if (spec.type === 'NUMERIC') declaredLength = NUMERIC_WIDTH;
     else if (fixed) declaredLength = width;
-    else if (spec.type === 'TEXT') declaredLength = spec.length ?? 510;
-    else if (spec.type === 'BINARY') declaredLength = spec.length ?? 255;
+    else if (spec.type === 'TEXT') {
+      declaredLength = jet3 ? Math.min(spec.length ?? 255, 255) : (spec.length ?? 510);
+    } else if (spec.type === 'BINARY') declaredLength = spec.length ?? 255;
     else declaredLength = 0;
     columns.push({
       spec,
@@ -410,6 +508,7 @@ function encodeCell(
   layout: ColumnLayout,
   cell: AccessCellSpec | undefined,
   pool: LvalPagePool,
+  codec: TextCodec,
   problems: string[],
   where: string,
 ): EncodedCell {
@@ -469,6 +568,12 @@ function encodeCell(
       problems.push(`${where}: TEXT needs a string.`);
       return ABSENT;
     }
+    if (codec.jet3) {
+      if (layout.spec.compressedText === true) {
+        problems.push(`${where}: Jet3 has no compressed text, written in the codepage.`);
+      }
+      return { present: true, bytes: encodeCodepage(value, codec.codepage, problems, where) };
+    }
     return {
       present: true,
       bytes: encodeText(value, layout.spec.compressedText === true, problems, where),
@@ -491,6 +596,8 @@ function buildRow(
   table: TableLayout,
   row: AccessRowSpec,
   pool: LvalPagePool,
+  codec: TextCodec,
+  fmt: Fmt,
   problems: string[],
   where: string,
 ): Uint8Array {
@@ -502,7 +609,7 @@ function buildRow(
 
   for (const col of table.columns) {
     const cellWhere = `${where} column ${col.index} (${col.spec.name})`;
-    const encoded = encodeCell(col, row.cells[col.index], pool, problems, cellWhere);
+    const encoded = encodeCell(col, row.cells[col.index], pool, codec, problems, cellWhere);
     if (col.index < count && encoded.present) {
       const at = col.index >> 3;
       mask[at] = (mask[at] ?? 0) | (1 << (col.index & 7));
@@ -515,10 +622,14 @@ function buildRow(
   }
 
   const varData = concat(varParts);
+  if (fmt.jet3) {
+    return assembleJet3Row(table, count, fixedArea, varParts, varData, mask, fmt, problems, where);
+  }
   const dataEnd = 2 + table.fixedSize + varData.length;
   const length = dataEnd + 2 + 2 * table.varCount + 2 + maskBytes;
-  if (length > MAX_ROW_SIZE)
-    problems.push(`${where}: row is ${length} bytes, Jet4 allows ${MAX_ROW_SIZE}.`);
+  if (length > fmt.maxRow) {
+    problems.push(`${where}: row is ${length} bytes, the page layout allows ${fmt.maxRow}.`);
+  }
 
   const out = new Uint8Array(length);
   const view = new DataView(out.buffer);
@@ -538,6 +649,70 @@ function buildRow(
   return out;
 }
 
+/**
+ * Jet3 row: u8 column count, fixed area, variable data. From the end: null mask, u8 variable
+ * column count, the jump bytes (jump j holds the first offset index whose value reaches
+ * (j + 1) * 256), then the variable offsets, one byte each, entry 0 highest and the end-of-data
+ * entry lowest. The stored jump count is `(rowLength - 1) / 256`, as the reader derives it. When
+ * the data alone does not reach that many 256-byte steps the last jump is a dummy the reader
+ * discards (Jackcess `readJumpTableVarColOffsets`).
+ */
+function assembleJet3Row(
+  table: TableLayout,
+  count: number,
+  fixedArea: Uint8Array,
+  varParts: readonly Uint8Array[],
+  varData: Uint8Array,
+  mask: Uint8Array,
+  fmt: Fmt,
+  problems: string[],
+  where: string,
+): Uint8Array {
+  const v = table.varCount;
+  const dataEnd = 1 + table.fixedSize + varData.length;
+  const maskBytes = mask.length;
+  let jumps = 0;
+  for (let i = 0; i < 16; i++) {
+    const rowLength = dataEnd + (v + 1) + jumps + 1 + maskBytes;
+    const needed = Math.floor((rowLength - 1) / 256);
+    if (needed === jumps) break;
+    jumps = needed;
+  }
+  const length = dataEnd + (v + 1) + jumps + 1 + maskBytes;
+  if (length > fmt.maxRow) {
+    problems.push(`${where}: row is ${length} bytes, the page layout allows ${fmt.maxRow}.`);
+  }
+  const out = new Uint8Array(length);
+  out[0] = count & 0xff;
+  out.set(fixedArea, 1);
+  out.set(varData, 1 + table.fixedSize);
+  const offsets: number[] = [];
+  let start = 1 + table.fixedSize;
+  for (let i = 0; i < v; i++) {
+    offsets.push(start);
+    start += varParts[i]?.length ?? 0;
+  }
+  offsets.push(dataEnd);
+  const maskStart = length - maskBytes;
+  const countPos = maskStart - 1;
+  const firstOffset = countPos - jumps - 1;
+  offsets.forEach((o, i) => {
+    out[firstOffset - i] = o & 0xff;
+  });
+  const real = Math.floor(dataEnd / 256) < jumps ? jumps - 1 : jumps;
+  for (let j = 0; j < jumps; j++) {
+    let at = v;
+    if (j < real) {
+      const found = offsets.findIndex((o) => o >= (j + 1) * 256);
+      at = found < 0 ? v : found;
+    }
+    out[countPos - 1 - j] = at & 0xff;
+  }
+  out[countPos] = v & 0xff;
+  out.set(mask, maskStart);
+  return out;
+}
+
 // ---- Data pages ------------------------------------------------------------------------------
 
 interface PageEntry {
@@ -545,32 +720,29 @@ interface PageEntry {
   flags: number;
 }
 
-function entriesFit(pageSize: number, sizes: readonly number[]): boolean {
+function entriesFit(fmt: Fmt, sizes: readonly number[]): boolean {
   if (sizes.length > MAX_ROWS_PER_PAGE) return false;
-  let total = DATA_PAGE_HEADER + 2 * sizes.length;
+  let total = fmt.dataHeader + 2 * sizes.length;
   for (const s of sizes) total += s;
-  return total <= pageSize;
+  return total <= fmt.pageSize;
 }
 
-function buildRowPage(
-  pageSize: number,
-  tdefPage: number,
-  entries: readonly PageEntry[],
-): Uint8Array {
+function buildRowPage(fmt: Fmt, tdefPage: number, entries: readonly PageEntry[]): Uint8Array {
+  const pageSize = fmt.pageSize;
   const bytes = new Uint8Array(pageSize);
   const view = new DataView(bytes.buffer);
   bytes[0] = PAGE_TYPE_DATA;
   bytes[1] = 0x01;
   view.setUint32(4, tdefPage >>> 0, true);
-  view.setUint16(12, entries.length, true);
+  view.setUint16(fmt.countOffset, entries.length, true);
   let end = pageSize;
   entries.forEach((entry, i) => {
     const start = end - entry.bytes.length;
     bytes.set(entry.bytes, start);
-    view.setUint16(DATA_PAGE_HEADER + 2 * i, (start & 0x1fff) | entry.flags, true);
+    view.setUint16(fmt.dataHeader + 2 * i, (start & 0x1fff) | entry.flags, true);
     end = start;
   });
-  view.setUint16(2, Math.max(0, end - (DATA_PAGE_HEADER + 2 * entries.length)), true);
+  view.setUint16(2, Math.max(0, end - (fmt.dataHeader + 2 * entries.length)), true);
   return bytes;
 }
 
@@ -600,18 +772,19 @@ function evenSplit<T>(items: readonly T[], count: number): T[][] {
 
 // ---- Usage maps ------------------------------------------------------------------------------
 
-function inlineMapFits(pages: readonly number[]): boolean {
+function inlineMapFits(pages: readonly number[], rowLength: number): boolean {
   if (pages.length === 0) return true;
-  return Math.max(...pages) - Math.min(...pages) < USAGE_INLINE_COVER;
+  return Math.max(...pages) - Math.min(...pages) < usageInlineCover(rowLength);
 }
 
-function inlineMapRow(pages: readonly number[], startAt?: number): Uint8Array {
-  const row = new Uint8Array(USAGE_ROW_LENGTH);
+function inlineMapRow(pages: readonly number[], rowLength: number, startAt?: number): Uint8Array {
+  const row = new Uint8Array(rowLength);
+  const cover = usageInlineCover(rowLength);
   const start = startAt ?? (pages.length === 0 ? 0 : Math.min(...pages));
   new DataView(row.buffer).setUint32(1, start >>> 0, true);
   for (const p of pages) {
     const bit = p - start;
-    if (bit < 0 || bit >= USAGE_INLINE_COVER) continue;
+    if (bit < 0 || bit >= cover) continue;
     const at = USAGE_INLINE_START + (bit >> 3);
     row[at] = (row[at] ?? 0) | (1 << (bit & 7));
   }
@@ -628,6 +801,8 @@ interface UsageRowRef {
 
 interface TableJob {
   name: string;
+  /** Jet3 only: column names in the database codepage, in column order. */
+  nameBytes: Uint8Array[];
   columns: readonly AccessColumnSpec[];
   layout: TableLayout;
   rowCount: number;
@@ -651,9 +826,26 @@ const CATALOG_COLUMNS: readonly AccessColumnSpec[] = [
   { name: 'Flags', type: 'LONGINT' },
 ];
 
-function columnBlock(col: ColumnLayout, out: Uint8Array, at: number): void {
+function columnBlock(col: ColumnLayout, out: Uint8Array, at: number, fmt: Fmt): void {
   const view = new DataView(out.buffer);
   out[at] = col.typeByte;
+  if (fmt.jet3) {
+    // Jackcess Jet3 offsets: number 1, variable index 3, id 5, sort order 9, precision and
+    // scale 11 and 12, flags (one byte) 13, fixed offset 14, length 16.
+    view.setUint16(at + 1, col.index, true);
+    view.setUint16(at + 3, col.varIndex, true);
+    view.setUint16(at + 5, col.index, true);
+    if (col.spec.type === 'NUMERIC') {
+      out[at + 11] = (col.spec.precision ?? 18) & 0xff;
+      out[at + 12] = (col.spec.scale ?? 0) & 0xff;
+    } else if (col.spec.type === 'TEXT' || col.spec.type === 'MEMO') {
+      view.setUint16(at + 9, GENERAL_SORT_ORDER, true);
+    }
+    out[at + 13] = (col.fixed ? 0x01 : 0x00) | 0x02;
+    view.setUint16(at + 14, col.fixedOffset, true);
+    view.setUint16(at + 16, col.declaredLength, true);
+    return;
+  }
   view.setUint16(at + 5, col.index, true);
   view.setUint16(at + 7, col.varIndex, true);
   view.setUint16(at + 9, col.index, true);
@@ -670,43 +862,63 @@ function columnBlock(col: ColumnLayout, out: Uint8Array, at: number): void {
 }
 
 /** The logical TDEF byte stream, including the 8-byte page header and the next pointer slot. */
-function buildTdefStream(job: TableJob, minLength: number): Uint8Array {
-  const names = job.layout.columns.map((c) => ucs2le(c.spec.name));
+function buildTdefStream(job: TableJob, minLength: number, fmt: Fmt): Uint8Array {
+  const names = fmt.jet3 ? job.nameBytes : job.layout.columns.map((c) => ucs2le(c.spec.name));
+  const nameLengthSize = fmt.jet3 ? 1 : 2;
   const indexes = job.realIndexCount;
-  const blocksStart = TDEF_HEADER + TDEF_REAL_INDEX_ENTRY * indexes;
-  let length = blocksStart + TDEF_COLUMN_BLOCK * job.layout.columns.length;
-  for (const n of names) length += 2 + n.length;
-  length += TDEF_INDEX_COLUMN_BLOCK * indexes;
+  const blocksStart = fmt.tdefHeader + fmt.realIndexEntry * indexes;
+  let length = blocksStart + fmt.columnBlock * job.layout.columns.length;
+  for (const n of names) length += nameLengthSize + n.length;
+  length += fmt.indexColumnBlock * indexes;
   const out = new Uint8Array(Math.max(length, minLength));
   const view = new DataView(out.buffer);
   out[0] = PAGE_TYPE_TDEF;
   out[1] = 0x01;
   view.setUint32(8, out.length - 8, true);
-  view.setUint32(16, job.rowCount >>> 0, true);
-  out[40] = job.system ? TABLE_TYPE_SYSTEM : TABLE_TYPE_USER;
   const n = job.layout.columns.length;
-  view.setUint16(41, n, true);
-  view.setUint16(43, job.layout.varCount, true);
-  view.setUint16(45, n, true);
-  view.setUint32(47, 0, true);
-  view.setUint32(51, indexes, true);
-  view.setUint32(55, job.owned === null ? 0 : rowPointer(job.owned.page, job.owned.index), true);
-  view.setUint32(59, job.free === null ? 0 : rowPointer(job.free.page, job.free.index), true);
-  job.layout.columns.forEach((col, i) =>
-    columnBlock(col, out, blocksStart + TDEF_COLUMN_BLOCK * i),
-  );
-  // Real-index entries: unknown u32, the index's row count, unknown u32. Content is not read.
-  for (let i = 0; i < indexes; i++) {
-    view.setUint32(TDEF_HEADER + TDEF_REAL_INDEX_ENTRY * i + 4, job.rowCount >>> 0, true);
+  const owned = job.owned === null ? 0 : rowPointer(job.owned.page, job.owned.index);
+  const free = job.free === null ? 0 : rowPointer(job.free.page, job.free.index);
+  const type = job.system ? TABLE_TYPE_SYSTEM : TABLE_TYPE_USER;
+  if (fmt.jet3) {
+    // Jackcess Jet3 offsets: rows 12, type 20, max columns 21, variable columns 23, columns 25,
+    // index slots 27, real indexes 31, owned pages 35, free pages 39.
+    view.setUint32(12, job.rowCount >>> 0, true);
+    out[20] = type;
+    view.setUint16(21, n, true);
+    view.setUint16(23, job.layout.varCount, true);
+    view.setUint16(25, n, true);
+    view.setUint32(27, 0, true);
+    view.setUint32(31, indexes, true);
+    view.setUint32(35, owned, true);
+    view.setUint32(39, free, true);
+  } else {
+    view.setUint32(16, job.rowCount >>> 0, true);
+    out[40] = type;
+    view.setUint16(41, n, true);
+    view.setUint16(43, job.layout.varCount, true);
+    view.setUint16(45, n, true);
+    view.setUint32(47, 0, true);
+    view.setUint32(51, indexes, true);
+    view.setUint32(55, owned, true);
+    view.setUint32(59, free, true);
   }
-  let at = blocksStart + TDEF_COLUMN_BLOCK * n;
+  job.layout.columns.forEach((col, i) =>
+    columnBlock(col, out, blocksStart + fmt.columnBlock * i, fmt),
+  );
+  // Real-index entries: unknown u32, the index's row count, then (Jet4) an unknown u32. Content
+  // is not read.
+  for (let i = 0; i < indexes; i++) {
+    view.setUint32(fmt.tdefHeader + fmt.realIndexEntry * i + 4, job.rowCount >>> 0, true);
+  }
+  let at = blocksStart + fmt.columnBlock * n;
   names.forEach((name) => {
-    view.setUint16(at, name.length, true);
-    out.set(name, at + 2);
-    at += 2 + name.length;
+    if (fmt.jet3) out[at] = name.length & 0xff;
+    else view.setUint16(at, name.length, true);
+    out.set(name, at + nameLengthSize);
+    at += nameLengthSize + name.length;
   });
   // Index column blocks follow the names. Filler only: the first byte of each is non-zero.
-  for (let i = 0; i < indexes; i++) out[at + TDEF_INDEX_COLUMN_BLOCK * i] = 0xff;
+  for (let i = 0; i < indexes; i++) out[at + fmt.indexColumnBlock * i] = 0xff;
   return out;
 }
 
@@ -715,12 +927,9 @@ function buildTdefStream(job: TableJob, minLength: number): Uint8Array {
  * `pageSize` bytes, each continuation page takes `pageSize - 8` bytes after its 8-byte prefix.
  * Requested pages beyond what the stream needs stay chained and empty.
  */
-function tdefPageImages(
-  job: TableJob,
-  pageSize: number,
-  problems: string[],
-): Map<number, Uint8Array> {
-  const stream = buildTdefStream(job, 0);
+function tdefPageImages(job: TableJob, fmt: Fmt, problems: string[]): Map<number, Uint8Array> {
+  const pageSize = fmt.pageSize;
+  const stream = buildTdefStream(job, 0, fmt);
   const room = pageSize - TDEF_CONTINUATION_HEADER;
   if (stream.length > pageSize + (job.tdefPages.length - 1) * room) {
     problems.push(`${job.name}: TDEF does not fit in ${job.tdefPages.length} pages.`);
@@ -750,12 +959,12 @@ function tdefPageImages(
 
 export function writeAccess(spec: AccessSpec): AccessWriteResult {
   const problems: string[] = [];
-  if (isJet3(spec.engine)) {
-    problems.push('JET3 layout is not written yet (task 18.1).');
-    return { bytes: new Uint8Array(0), problems };
-  }
-
-  const pageSize = enginePageSize(spec.engine);
+  const fmt = formatFor(spec.engine);
+  const pageSize = fmt.pageSize;
+  const codec: TextCodec = {
+    jet3: fmt.jet3,
+    codepage: fmt.jet3 ? writerCodepage(spec.codepage ?? DEFAULT_CODE_PAGE, problems) : 'CP1252',
+  };
   const pages = new Map<number, Uint8Array>();
   let next = FIRST_FREE_PAGE;
   const alloc = (): number => next++;
@@ -775,8 +984,13 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
   ): TableJob => {
     const job: TableJob = {
       name,
+      nameBytes: fmt.jet3
+        ? columns.map((c) =>
+            encodeCodepage(c.name, codec.codepage, problems, `${name} column name`),
+          )
+        : [],
       columns,
-      layout: layoutColumns(columns),
+      layout: layoutColumns(columns, fmt.jet3),
       rowCount,
       system,
       tdefPages: [],
@@ -787,7 +1001,7 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
       owned: null,
       free: null,
     };
-    job.streamLength = buildTdefStream(job, 0).length;
+    job.streamLength = buildTdefStream(job, 0, fmt).length;
     const natural = Math.max(
       0,
       ceilDiv(job.streamLength - pageSize, pageSize - TDEF_CONTINUATION_HEADER),
@@ -863,7 +1077,7 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
     const tdefPage = job.tdefPages[0] ?? 0;
     const images: RowImage[] = [];
     table.rows.forEach((row, i) => {
-      const bytes = buildRow(job.layout, row, pool, problems, `${table.name} row ${i}`);
+      const bytes = buildRow(job.layout, row, pool, codec, fmt, problems, `${table.name} row ${i}`);
       if (row.emptyDeletedOverflow === true) {
         images.push({
           bytes: new Uint8Array(0),
@@ -888,7 +1102,7 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
     images.forEach((img, i) => {
       const size = img.overflow ? 4 : img.bytes.length;
       const fits =
-        entriesFit(pageSize, [size]) && (!img.overflow || entriesFit(pageSize, [img.bytes.length]));
+        entriesFit(fmt, [size]) && (!img.overflow || entriesFit(fmt, [img.bytes.length]));
       if (fits) kept.push(img);
       else
         problems.push(
@@ -902,7 +1116,7 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
     if (count > 0) {
       for (;;) {
         slices = evenSplit(kept, count);
-        if (slices.every((s) => entriesFit(pageSize, s.map(sizeOf)))) break;
+        if (slices.every((s) => entriesFit(fmt, s.map(sizeOf)))) break;
         count++;
       }
     }
@@ -921,7 +1135,7 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
         page === undefined ||
         page.owned !== img.ownedTarget ||
         !entriesFit(
-          pageSize,
+          fmt,
           [...page.rows, img].map((r) => r.bytes.length),
         )
       ) {
@@ -951,7 +1165,7 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
         new DataView(stub.buffer).setUint32(0, target, true);
         return { bytes: stub, flags: deleted | SLOT_OVERFLOW };
       });
-      pages.set(regularNumbers[i] ?? 0, buildRowPage(pageSize, tdefPage, entries));
+      pages.set(regularNumbers[i] ?? 0, buildRowPage(fmt, tdefPage, entries));
     });
     overflowPages.forEach((page, i) => {
       // Jackcess marks an overflow target deleted so a plain table walk skips it
@@ -960,10 +1174,7 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
         bytes: img.bytes,
         flags: SLOT_DELETED,
       }));
-      pages.set(
-        overflowNumbers[i] ?? 0,
-        buildRowPage(pageSize, page.owned ? tdefPage : 0, entries),
-      );
+      pages.set(overflowNumbers[i] ?? 0, buildRowPage(fmt, page.owned ? tdefPage : 0, entries));
     });
   };
 
@@ -981,7 +1192,7 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
   const placeUsage = (row: Uint8Array): UsageRowRef => {
     if (
       !entriesFit(
-        pageSize,
+        fmt,
         [...usageInPage, { bytes: row, flags: 0 }].map((e) => e.bytes.length),
       )
     ) {
@@ -995,13 +1206,14 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
     return ref;
   };
 
-  const globalMap = new Uint8Array(USAGE_ROW_LENGTH);
+  const rowLength = fmt.usageRowLength;
+  const globalMap = new Uint8Array(rowLength);
   placeUsage(globalMap);
-  placeUsage(inlineMapRow([], 0));
+  placeUsage(inlineMapRow([], rowLength, 0));
 
   const ownedRow = (owned: readonly number[]): Uint8Array => {
-    if (inlineMapFits(owned)) return inlineMapRow(owned);
-    const row = new Uint8Array(USAGE_ROW_LENGTH);
+    if (inlineMapFits(owned, rowLength)) return inlineMapRow(owned, rowLength);
+    const row = new Uint8Array(rowLength);
     const view = new DataView(row.buffer);
     row[0] = 0x01;
     const cover = (pageSize - USAGE_BITMAP_PAGE_HEADER) * 8;
@@ -1012,8 +1224,8 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
       // Reference slot k covers pages [k * cover, (k + 1) * cover), so the slot is the group index
       // and slots between occupied groups stay 0 (Jackcess UsageMap.ReferenceHandler).
       const slot = k;
-      if (slot >= USAGE_MAX_REFERENCES) {
-        problems.push('Usage map needs more than 15 bitmap pages, extra pages omitted.');
+      if (slot >= usageMaxReferences(rowLength)) {
+        problems.push('Usage map needs more bitmap pages than a row holds, extra pages omitted.');
         break;
       }
       const bitmap = new Uint8Array(pageSize);
@@ -1033,28 +1245,28 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
 
   for (const job of jobs) {
     job.owned = placeUsage(ownedRow(job.ownedPages));
-    job.free = placeUsage(inlineMapRow([], 0));
+    job.free = placeUsage(inlineMapRow([], rowLength, 0));
   }
 
   // ---- Lval pages, TDEF pages, usage pages ----
   for (const lval of pool.buildPages()) pages.set(lval.pageNumber, lval.bytes);
   for (const p of pool.problems) problems.push(p);
   for (const job of jobs) {
-    for (const [n, image] of tdefPageImages(job, pageSize, problems)) pages.set(n, image);
+    for (const [n, image] of tdefPageImages(job, fmt, problems)) pages.set(n, image);
   }
 
   const total = next;
   if (total - 1 > MAX_PAGE_NUMBER)
     problems.push(`File needs ${total} pages, page numbers are 24 bits.`);
   const covered: number[] = [];
-  for (let p = 0; p < Math.min(total, USAGE_INLINE_COVER); p++) covered.push(p);
-  globalMap.set(inlineMapRow(covered, 0));
+  for (let p = 0; p < Math.min(total, usageInlineCover(rowLength)); p++) covered.push(p);
+  globalMap.set(inlineMapRow(covered, rowLength, 0));
 
   for (const [number, refs] of usagePages) {
     pages.set(
       number,
       buildRowPage(
-        pageSize,
+        fmt,
         0,
         refs.map((r): PageEntry => ({ bytes: r.row, flags: 0 })),
       ),
@@ -1084,16 +1296,18 @@ function buildPageZero(spec: AccessSpec, pageSize: number, problems: string[]): 
 
   view.setUint16(CODE_PAGE_OFFSET, spec.codepage ?? DEFAULT_CODE_PAGE, true);
   view.setUint32(DATABASE_KEY_OFFSET, (spec.databaseKey ?? 0) >>> 0, true);
-  view.setUint16(SORT_ORDER_OFFSET, GENERAL_SORT_ORDER, true);
+  const jet3 = isJet3(spec.engine);
+  view.setUint16(jet3 ? JET3_SORT_ORDER_OFFSET : SORT_ORDER_OFFSET, GENERAL_SORT_ORDER, true);
 
-  for (let i = 0; i < HEADER_MASK.length; i++) {
+  const maskLength = jet3 ? JET3_MASK_LENGTH : HEADER_MASK.length;
+  for (let i = 0; i < maskLength; i++) {
     const at = MASKED_REGION_OFFSET + i;
     page[at] = (page[at] ?? 0) ^ (HEADER_MASK[i] ?? 0);
   }
 
   const descriptor = spec.officeEncryptionDescriptorLength ?? 0;
   if (descriptor !== 0) {
-    if (spec.engine === 'JET4') {
+    if (spec.engine === 'JET4' || jet3) {
       problems.push('An Office-encryption descriptor is written for Ace engines only, ignored.');
     } else {
       const room = pageSize - (OFFICE_DESCRIPTOR_OFFSET + 2);

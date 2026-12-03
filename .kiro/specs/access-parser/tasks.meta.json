@@ -853,6 +853,11 @@
         "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796280742055
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796281167149
       }
     ],
     "18.2 Extend `access/tdef.ts`, `access/rows.ts`, and `access/columns/index.ts` for Jet3": [
@@ -860,6 +865,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864223
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796281168645
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796281436171
       }
     ],
     "18.3 Extend `access/header.ts`'s mask-length selection for Jet3 (126 bytes vs 128)": [
@@ -867,6 +882,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864256
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796281169518
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796281437669
       }
     ],
     "18.4 Write unit tests for Jet3-specific byte layouts": [
@@ -874,6 +899,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864289
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796281438668
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282124673
       }
     ],
     "18.5 Write property test for Jet3 round-trip fidelity": [
@@ -881,6 +916,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864322
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796281439780
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282125568
       }
     ],
     "19. Checkpoint - Jet3 and Jet4 both pass": [
@@ -888,6 +933,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864356
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282126291
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282248725
       }
     ],
     "20.1 Extend `access/header.ts`'s format-byte dispatch for `0x02`-`0x06`": [
@@ -1112,6 +1167,13 @@
         "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796280539053
+      }
+    ],
+    "18. Jet3 support": [
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282125663
       }
     ]
   }

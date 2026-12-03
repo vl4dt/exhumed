@@ -13,8 +13,8 @@ import { writeAccess } from '../access-writer/writer.js';
 
 const RUNS = { numRuns: 100 };
 
-// The writer lays out Jet4 and Ace only until task 18.1 adds Jet3.
 const WRITABLE_ENGINES: readonly AccessEngine[] = [
+  'JET3',
   'JET4',
   'ACE_2007',
   'ACE_2010',
@@ -89,7 +89,9 @@ describe('parseDatabaseDefinitionPage with writer output', () => {
     fc.assert(
       fc.property(arbSpec, ({ engine, codepage, databaseKey }) => {
         const written = writeAccess({ engine, codepage, databaseKey, tables: [] });
-        expect(written.problems).toEqual([]);
+        // Jet3 stores text in the codepage, so the writer notes codepages it cannot encode
+        // even when the file holds no text. The header does not depend on that.
+        if (engine !== 'JET3') expect(written.problems).toEqual([]);
         const parsed = parseDatabaseDefinitionPage(makeSource(written.bytes));
         expect(parsed.ok).toBe(true);
         if (!parsed.ok) return;
@@ -97,6 +99,32 @@ describe('parseDatabaseDefinitionPage with writer output', () => {
         expect(parsed.value.databaseKey).toBe(databaseKey);
         expect(parsed.value.engine).toBe(engine);
       }),
+      RUNS,
+    );
+  });
+
+  // Feature: access-parser, Property 5 (partial): header mask removal is its own inverse
+  // **Validates: Requirements 2.1**
+  it('Jet3: bytes 126 and 127 of the mask region are neither XORed nor read', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: 0xffff }),
+        fc.integer({ min: 0, max: 0xffffffff }),
+        fc.uint8Array({ minLength: 2, maxLength: 2 }),
+        (codepage, databaseKey, tail) => {
+          const bytes = writeAccess({ engine: 'JET3', codepage, databaseKey, tables: [] }).bytes;
+          const at = 0x18 + JET3_MASK_LENGTH;
+          expect(bytes[at]).toBe(0);
+          expect(bytes[at + 1]).toBe(0);
+          const changed = bytes.slice();
+          changed.set(tail, at);
+          const parsed = parseDatabaseDefinitionPage(makeSource(changed));
+          expect(parsed.ok).toBe(true);
+          if (!parsed.ok) return;
+          expect(parsed.value.codepage).toBe(codepage);
+          expect(parsed.value.databaseKey).toBe(databaseKey);
+        },
+      ),
       RUNS,
     );
   });
