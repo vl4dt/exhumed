@@ -77,7 +77,7 @@ describe('RenderInputSchema', () => {
   it('accepts a minimal valid report from a recovered file', () => {
     const parsed = RenderInputSchema.safeParse({ report: recovered.report });
     expect(parsed.success).toBe(true);
-    if (parsed.success) {
+    if (parsed.success && parsed.data.report.schemaVersion === 1) {
       expect(renderReportText(parsed.data.report)).toBe(renderReportText(recovered.report));
     }
   });

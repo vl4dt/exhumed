@@ -28,6 +28,10 @@ export const ERROR_SUMMARIES = Object.freeze({
     'The output path is a symbolic link. No file was written. Supply the path of a regular file.',
   outputUnwritable: 'The output file could not be written. No data was written to it.',
   notARecognizedReport: 'The input was not a recognized report. No report text was produced.',
+  tableNotFound:
+    'The requested table does not match any table name or zero-based index in the file. No table preview was produced. The table names are listed in the naming list of the file report. Select a table by name or by zero-based index.',
+  notAnAccessFile:
+    'The file is not an Access file. It was identified as a dBase file. No file was exhumed as Access. Use the dBase exhume tool for this file.',
   internalError: 'An internal error occurred. No result was produced.',
 } as const);
 
@@ -75,6 +79,21 @@ export function outputUnwritableError(outputPath: string): CallToolResult {
 
 export function notARecognizedReportError(): CallToolResult {
   return toToolError({ summary: ERROR_SUMMARIES.notARecognizedReport });
+}
+
+/**
+ * The selector is the Client-supplied `table` value, interpolated as supplied
+ * in the same way suppliedPath is (no escaping, no length cap).
+ */
+export function tableNotFoundError(selector: string | number): CallToolResult {
+  return {
+    isError: true,
+    content: [{ type: 'text', text: `${ERROR_SUMMARIES.tableNotFound} Table: ${selector}` }],
+  };
+}
+
+export function notAnAccessFileError(suppliedPath: string): CallToolResult {
+  return toToolError({ summary: ERROR_SUMMARIES.notAnAccessFile, path: suppliedPath });
 }
 
 export function internalError(): CallToolResult {

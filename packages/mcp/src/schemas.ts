@@ -1,4 +1,4 @@
-import type { Report } from '@exhumed/core';
+import type { AccessFileReport, Report, TableNamingEntry } from '@exhumed/core';
 import { z } from 'zod';
 
 /*
@@ -146,6 +146,93 @@ type AssertEqual<A, B> = Identical<A, B> extends true ? true : false;
 type _AssertReportMatches = AssertEqual<z.infer<typeof ReportSchema>, Report>;
 export const _reportSchemaMatchesCore: _AssertReportMatches = true;
 
+/*
+ * Structural zod mirror of AccessFileReport (schema version 2) in
+ * packages/core/src/report/types.ts. One sub-schema per nested interface, in
+ * field order.
+ */
+const AccessEngineSchema = z.enum([
+  'JET3',
+  'JET4',
+  'ACE_2007',
+  'ACE_2010',
+  'ACE_2016',
+  'ACE_2019',
+  'UNKNOWN',
+]);
+
+const AccessFileReportSourceSchema = z.object({
+  format: z.literal('ACCESS'),
+  engine: AccessEngineSchema,
+  formatByte: z.string().nullable(),
+  pageSize: z.union([z.literal(2048), z.literal(4096)]).nullable(),
+  encrypted: z.boolean().nullable(),
+  input: ReportInputFileSchema,
+});
+
+const AccessFileReportEncodingSchema = z.object({
+  codepage: z.number().nullable(),
+  textEncoding: z.string(),
+});
+
+const AccessFileReportTableSchema = z.object({
+  index: z.number(),
+  name: z.string(),
+  tableDefPage: z.number(),
+  rowCount: z.number(),
+  diagnosticCount: z.number(),
+});
+
+const SkippedObjectSchema = z.object({
+  name: z.string(),
+  type: z.enum(['QUERY', 'LINKED_TABLE', 'LINKED_ODBC_TABLE', 'SYSTEM_TABLE', 'OTHER']),
+});
+
+const AccessFileReportSummarySchema = z.object({
+  tableCount: z.number(),
+  skippedObjectCount: z.number(),
+  errorCount: z.number(),
+  warningCount: z.number(),
+});
+
+export const AccessFileReportSchema = z
+  .object({
+    schemaVersion: z.literal(2),
+    statement: z.string(),
+    outcome: z.enum(['RECOVERED', 'UNREADABLE']),
+    source: AccessFileReportSourceSchema,
+    encoding: AccessFileReportEncodingSchema.nullable(),
+    tables: z.array(AccessFileReportTableSchema),
+    skippedObjects: z.array(SkippedObjectSchema),
+    diagnostics: z.array(ReportDiagnosticEntrySchema),
+    summary: AccessFileReportSummarySchema,
+  })
+  .describe('File-level report of an Access database, schema version 2.');
+
+/** Mirrors TableNamingEntry in core's report/table-naming.ts. */
+export const TableNamingEntrySchema = z
+  .object({
+    index: z.number().int().min(0),
+    name: z.string(),
+    slug: z.string(),
+  })
+  .describe('Table position, name as stored in the file, and the filename stem derived from it.');
+
+/*
+ * Compile-time drift checks for the Access schemas, using the Identical and
+ * AssertEqual helpers above. Core's types are authoritative.
+ */
+type _AssertAccessFileReportMatches = AssertEqual<
+  z.infer<typeof AccessFileReportSchema>,
+  AccessFileReport
+>;
+export const _accessFileReportSchemaMatchesCore: _AssertAccessFileReportMatches = true;
+type _AssertTableNamingEntryMatches = AssertEqual<
+  z.infer<typeof TableNamingEntrySchema>,
+  TableNamingEntry
+>;
+export const _tableNamingEntrySchemaMatchesCore: _AssertTableNamingEntryMatches = true;
+
 /** Mirrors PreviewValue in src/preview.ts. */
 export const PreviewValueSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('null') }),
@@ -186,8 +273,49 @@ export const ExhumeOutputSchema = z.object({
   writtenFile: z.object({ path: z.string(), bytes: z.number().int().min(0) }).nullable(),
 });
 
-export const RenderInputSchema = z.object({ report: ReportSchema });
+export const ExhumeAccessInputSchema = z.object({
+  path: z.string().min(1).describe('Path to the .mdb or .accdb file. Read only.'),
+  table: z
+    .union([z.string(), z.number().int().min(0)])
+    .optional()
+    .describe('Table to preview and write, by name or zero-based index. Default: the first table.'),
+  outputDir: z
+    .string()
+    .min(1)
+    .optional()
+    .describe('Directory to write CSV files and reports to. When omitted, nothing is written.'),
+  overwrite: z
+    .boolean()
+    .optional()
+    .describe('Replace existing output files. Default: false; existing files are left unchanged.'),
+});
+
+export const ExhumeAccessOutputSchema = z.object({
+  outcome: z.enum(['recovered_clean', 'recovered_with_warnings', 'unreadable']),
+  fileReport: AccessFileReportSchema,
+  naming: z.array(TableNamingEntrySchema),
+  notes: z.array(z.string()),
+  preview: TablePreviewSchema.nullable(),
+  writtenFiles: z
+    .object({ count: z.number().int().min(0), bytes: z.number().int().min(0) })
+    .nullable()
+    .describe(
+      'Number of files written and their total size in bytes; null when nothing was written.',
+    ),
+});
+
+/*
+ * Accepts a per-table Report (schemaVersion 1) or an AccessFileReport
+ * (schemaVersion 2). The two branches are disjoint: each pins schemaVersion
+ * to a different literal. The object schemas strip unknown keys, so the CLI's
+ * added tables[i].slug passes without loosening AccessFileReportSchema.
+ */
+export const RenderInputSchema = z.object({
+  report: z.union([ReportSchema, AccessFileReportSchema]),
+});
 
 export type ExhumeInput = z.infer<typeof ExhumeInputSchema>;
 export type ExhumeOutput = z.infer<typeof ExhumeOutputSchema>;
+export type ExhumeAccessInput = z.infer<typeof ExhumeAccessInputSchema>;
+export type ExhumeAccessOutput = z.infer<typeof ExhumeAccessOutputSchema>;
 export type RenderInput = z.infer<typeof RenderInputSchema>;

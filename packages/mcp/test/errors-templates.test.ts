@@ -4,8 +4,10 @@ import {
   ERROR_SUMMARIES,
   containsBannedTermOrPunctuation,
   internalError,
+  notAnAccessFileError,
   notARecognizedReportError,
   notFoundError,
+  tableNotFoundError,
   outputDirectoryMissingError,
   outputExistsError,
   outputIsSymlinkError,
@@ -29,7 +31,7 @@ describe('fixed error templates', () => {
   const summaries = Object.entries(ERROR_SUMMARIES);
 
   it('enumerates the expected templates', () => {
-    expect(summaries.length).toBe(9);
+    expect(summaries.length).toBe(11);
     for (const [, text] of summaries) expect(text.length).toBeGreaterThan(0);
   });
 
@@ -65,6 +67,9 @@ describe('builder output', () => {
     outputIsSymlinkError(suppliedPath),
     outputUnwritableError(suppliedPath),
     notARecognizedReportError(),
+    tableNotFoundError('Invoices'),
+    tableNotFoundError(7),
+    notAnAccessFileError(suppliedPath),
     internalError(),
   ];
 
@@ -80,6 +85,50 @@ describe('builder output', () => {
     for (const result of results) {
       expect(containsBannedTermOrPunctuation(textOf(result))).toBe(false);
     }
+  });
+});
+
+// Validates: Requirements 10.1, 10.2
+describe('Access error templates', () => {
+  it('keeps the two Access summaries in ERROR_SUMMARIES', () => {
+    expect(Object.keys(ERROR_SUMMARIES)).toEqual(
+      expect.arrayContaining(['tableNotFound', 'notAnAccessFile']),
+    );
+  });
+
+  it.each([
+    ['tableNotFound', ERROR_SUMMARIES.tableNotFound],
+    ['notAnAccessFile', ERROR_SUMMARIES.notAnAccessFile],
+  ])('summary %s is non-empty and passes the banned-term check', (_name, text) => {
+    expect(text.length).toBeGreaterThan(0);
+    expect(containsBannedTermOrPunctuation(text)).toBe(false);
+  });
+
+  const selectors: [string, string | number][] = [
+    ['string name', 'Invoices'],
+    ['index zero', 0],
+    ['large index', 4294967295],
+    ['spaces and unicode', 'Kunden \u00dcbersicht \u65e5\u672c\u8a9e'],
+  ];
+
+  it.each(selectors)(
+    'tableNotFoundError (%s) is the summary plus the labelled value',
+    (_n, sel) => {
+      const text = textOf(tableNotFoundError(sel));
+      expect(text).toBe(`${ERROR_SUMMARIES.tableNotFound} Table: ${String(sel)}`);
+      expect(containsBannedTermOrPunctuation(text)).toBe(false);
+    },
+  );
+
+  const paths: [string, string][] = [
+    ['plain', 'data/clients/ledger.mdb'],
+    ['spaces and unicode', 'data/Kunden \u00dcbersicht/Buch \u65e5\u672c.accdb'],
+  ];
+
+  it.each(paths)('notAnAccessFileError (%s) is the summary plus the labelled path', (_n, path) => {
+    const text = textOf(notAnAccessFileError(path));
+    expect(text).toBe(`${ERROR_SUMMARIES.notAnAccessFile} Path: ${path}`);
+    expect(containsBannedTermOrPunctuation(text)).toBe(false);
   });
 });
 

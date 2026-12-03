@@ -180,34 +180,34 @@ tasks, including test tasks, are required (no `*` markers).
 - [x] 12. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 13. Add Access zod schemas to `packages/mcp`
-  - [~] 13.1 Write the property test for schema acceptance and output validation
+- [x] 13. Add Access zod schemas to `packages/mcp`
+  - [x] 13.1 Write the property test for schema acceptance and output validation
     - Build an arbitrary mirroring `AccessFileReport`'s and `ExhumeAccessOutput`'s
       real shape in `packages/mcp/test/`
     - **Property 19: The Access zod schemas accept every validly shaped value**
     - **Validates: Requirements 8.1, 8.3**
-  - [~] 13.2 Implement `AccessFileReportSchema`, `TableNamingEntrySchema`,
+  - [x] 13.2 Implement `AccessFileReportSchema`, `TableNamingEntrySchema`,
         `ExhumeAccessInputSchema`, `ExhumeAccessOutputSchema` in
         `packages/mcp/src/schemas.ts`
     - Mirror field order from Core's types
     - _Requirements: 8.1_
-  - [~] 13.3 Add the compile-time `Identical`/`AssertEqual` check for
+  - [x] 13.3 Add the compile-time `Identical`/`AssertEqual` check for
         `AccessFileReportSchema` against `AccessFileReport`
     - _Requirements: 8.2_
-  - [~] 13.4 Widen `RenderInputSchema` to accept `Report` or `AccessFileReport`
+  - [x] 13.4 Widen `RenderInputSchema` to accept `Report` or `AccessFileReport`
     - _Requirements: 9.2_
 
-- [ ] 14. Add Access error templates to `packages/mcp`
-  - [~] 14.1 Implement `tableNotFound`, `notAnAccessFile`, and any new
+- [x] 14. Add Access error templates to `packages/mcp`
+  - [x] 14.1 Implement `tableNotFound`, `notAnAccessFile`, and any new
         output-target-check error summaries in `packages/mcp/src/errors.ts`
     - Fixed templates, interpolating only a Client-supplied path or selector value
     - _Requirements: 10.1_
-  - [~] 14.2 Write a data-driven unit test extending the existing banned-term/lint
+  - [x] 14.2 Write a data-driven unit test extending the existing banned-term/lint
         checks to the new templates
     - Reuse `containsBannedTermOrPunctuation` over the new template strings
     - _Requirements: 10.1, 10.2_
 
-- [~] 15. Checkpoint — ensure all tests pass
+- [x] 15. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 16. Implement the `exhume_access` preview path in `packages/mcp`
