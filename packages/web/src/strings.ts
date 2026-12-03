@@ -111,6 +111,9 @@ export const strings = {
       `${name} is ${formatSize(size)}. The limit in the browser is ${formatSize(SIZE_LIMIT)}. The run was not started. The command-line program has no such limit.`,
   },
   run: {
+    idle: 'No file selected. No run is in progress.',
+    selecting: 'File selected. The run has not started.',
+    unnamedFile: 'the selected file',
     running: (name: string, size: number): string => `Processing ${name} (${formatSize(size)}).`,
     started: (name: string): string => `Run started for ${name}.`,
     completed: (name: string): string => `Run completed for ${name}.`,

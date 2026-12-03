@@ -24,6 +24,8 @@ import {
 
 afterEach(cleanup);
 
+const verbatim = { normalizer: (text: string): string => text };
+
 type Attempt = 'change' | 'drop';
 
 const arbPrior: fc.Arbitrary<FileDescriptor | null> = fc.option(arbFileDescriptor, {
@@ -38,7 +40,7 @@ async function renderTray(prior: FileDescriptor | null) {
     fireFileChange(screen.getByLabelText(strings.a11y.intakeFile), [buildFile(prior)]);
     await waitFor(() => {
       expect(
-        screen.queryByText(strings.intake.selectedFile(prior.name, prior.size, detected)),
+        screen.queryByText(strings.intake.selectedFile(prior.name, prior.size, detected), verbatim),
       ).not.toBeNull();
     });
   }
@@ -65,11 +67,11 @@ describe('IntakeTray multi-file selection', () => {
               : null;
 
           expect(screen.queryByText(strings.intake.multipleFiles)).toBeNull();
-          if (priorFacts !== null) expect(screen.queryByText(priorFacts)).not.toBeNull();
+          if (priorFacts !== null) expect(screen.queryByText(priorFacts, verbatim)).not.toBeNull();
 
           const files = selection.map(buildFile);
           if (attempt === 'change') {
-            fireFileChange(screen.getByLabelText(strings.intake.pickButton), files);
+            fireFileChange(screen.getByLabelText(strings.a11y.intakeFile), files);
           } else {
             fireFileDrop(screen.getByText(strings.intake.dropHint), files);
           }
@@ -80,11 +82,11 @@ describe('IntakeTray multi-file selection', () => {
           expect(message.closest('[role="status"], [role="alert"]')).not.toBeNull();
 
           if (priorFacts !== null) {
-            expect(screen.queryByText(priorFacts)).not.toBeNull();
+            expect(screen.queryByText(priorFacts, verbatim)).not.toBeNull();
           }
           for (const d of selection) {
             const facts = factsOf(d);
-            if (facts !== priorFacts) expect(screen.queryByText(facts)).toBeNull();
+            if (facts !== priorFacts) expect(screen.queryByText(facts, verbatim)).toBeNull();
           }
           if (prior === null) {
             expect(screen.queryByText(/^Selected: /)).toBeNull();

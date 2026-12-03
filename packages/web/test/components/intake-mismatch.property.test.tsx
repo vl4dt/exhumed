@@ -29,10 +29,16 @@ const NUM_RUNS = 100;
 
 afterEach(cleanup);
 
+// Names may hold runs of spaces; the default matcher collapses them in the DOM text only.
+const verbatim = { normalizer: (text: string): string => text };
+
 async function selectAndSettle(descriptor: FileDescriptor, detected: Format): Promise<void> {
   render(<IntakeTray />);
-  fireFileChange(screen.getByLabelText(strings.intake.pickButton), [buildFile(descriptor)]);
-  await screen.findByText(strings.intake.selectedFile(descriptor.name, descriptor.size, detected));
+  fireFileChange(screen.getByLabelText(strings.a11y.intakeFile), [buildFile(descriptor)]);
+  await screen.findByText(
+    strings.intake.selectedFile(descriptor.name, descriptor.size, detected),
+    verbatim,
+  );
 }
 
 function extensionOf(name: string): string {
@@ -50,7 +56,7 @@ describe('Property 10: extension/content mismatch note', () => {
         try {
           await selectAndSettle(descriptor, detected);
           const note = strings.format.mismatch(extension, detected);
-          const shown = await screen.findByText(note);
+          const shown = await screen.findByText(note, verbatim);
           expect(shown.textContent).toBe(note);
           expect(note).toContain(extension);
           expect(note).toContain(detected === 'DBF' ? strings.format.dbf : strings.format.access);
@@ -76,7 +82,9 @@ describe('Property 10: extension/content mismatch note', () => {
           await selectAndSettle(descriptor, detected);
           const extension = extensionOf(descriptor.name);
           for (const format of ['DBF', 'ACCESS'] as const) {
-            expect(screen.queryByText(strings.format.mismatch(extension, format))).toBeNull();
+            expect(
+              screen.queryByText(strings.format.mismatch(extension, format), verbatim),
+            ).toBeNull();
           }
         } finally {
           cleanup();

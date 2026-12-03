@@ -344,279 +344,279 @@ markers).
 - [x] 23. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 24. Build the run lifecycle: start, size checks, cancel, start over
-  - [ ] 24.1 Write the size-threshold property test
+- [x] 24. Build the run lifecycle: start, size checks, cancel, start over
+  - [x] 24.1 Write the size-threshold property test
     - **Property 20: The size advisory and refusal thresholds are mutually
       exclusive and correct**
     - **Validates: Requirements 4.8, 4.9**
-  - [ ] 24.2 Write the start-over-resets-state property test
+  - [x] 24.2 Write the start-over-resets-state property test
     - **Property 15: Start Over always returns to the same empty state**
     - **Validates: Requirements 2.9**
-  - [ ] 24.3 Write the cancel-restores-state property test
+  - [x] 24.3 Write the cancel-restores-state property test
     - **Property 17: Cancel restores the pre-run state and terminates the worker**
     - **Validates: Requirements 4.4**
-  - [ ] 24.4 Implement `packages/web/src/components/SizeAdvisory.tsx`
+  - [x] 24.4 Implement `packages/web/src/components/SizeAdvisory.tsx`
     - _Requirements: 4.8, 4.9_
-  - [ ] 24.5 Implement `packages/web/src/components/RunStatus.tsx`
+  - [x] 24.5 Implement `packages/web/src/components/RunStatus.tsx`
     - Status message, Cancel control, live-region text
     - _Requirements: 4.3, 14.4_
-  - [ ] 24.6 Implement `packages/web/src/model/run-state.ts` and wire the state
+  - [x] 24.6 Implement `packages/web/src/model/run-state.ts` and wire the state
         machine into `packages/web/src/components/App.tsx`
     - Idle/selecting/running/done/failed transitions, Start/Cancel/Start Over
       handlers, run id tracking against the worker client
     - _Requirements: 2.8, 2.9, 4.3, 4.4, 4.5, 4.10_
-  - [ ] 24.7 Write a unit test for the Start control's disabled/enabled state
+  - [x] 24.7 Write a unit test for the Start control's disabled/enabled state
     - _Requirements: 2.8_
-  - [ ] 24.8 Write a unit test for the missing-module-Worker message
+  - [x] 24.8 Write a unit test for the missing-module-Worker message
     - Deletes `window.Worker` for the test
     - _Requirements: 4.10_
 
-- [ ] 25. Checkpoint — ensure all tests pass
+- [x] 25. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 26. Build the Verdict and Stamp
-  - [ ] 26.1 Write the Verdict-derivation property test
+  - [~] 26.1 Write the Verdict-derivation property test
     - **Property 21: The Verdict is a total, three-way function of outcome and
       warning counts**
     - **Validates: Requirements 10.1, 10.2, 13.6**
-  - [ ] 26.2 Implement the Verdict derivation function in
+  - [~] 26.2 Implement the Verdict derivation function in
         `packages/web/src/model/verdict.ts`
     - _Requirements: 10.1, 10.2, 13.6_
-  - [ ] 26.3 Implement `packages/web/src/components/Stamp.tsx`
+  - [~] 26.3 Implement `packages/web/src/components/Stamp.tsx`
     - Rotated stamp graphic bounded to ±3deg, plain-text Verdict sibling, colored by
       the per-Verdict stamp token
     - _Requirements: 10.1, 15.5_
 
-- [ ] 27. Checkpoint — ensure all tests pass
+- [~] 27. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 28. Build the Report_View and diagnostic rendering
-  - [ ] 28.1 Add `packages/web/test/report-view/arbitraries.ts`
+  - [~] 28.1 Add `packages/web/test/report-view/arbitraries.ts`
     - Generated `Report`/`AccessFileReport` values reusing
       `core/test/report/arbitraries.ts`'s hostile-text and hostile-diagnostic
       generators, including unregistered diagnostic codes
     - _Requirements: 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10_
-  - [ ] 28.2 Write the report-completeness property test
+  - [~] 28.2 Write the report-completeness property test
     - **Property 22: The Report_View shows every stated fact of a report**
     - **Validates: Requirements 10.3, 10.4, 10.5, 10.6, 10.8, 10.10**
-  - [ ] 28.3 Write the diagnostic-paging property test
+  - [~] 28.3 Write the diagnostic-paging property test
     - **Property 23: Diagnostic paging always reaches every diagnostic, with an
       accurate count**
     - **Validates: Requirements 10.7, 10.11**
-  - [ ] 28.4 Write the no-markup-injection property test
+  - [~] 28.4 Write the no-markup-injection property test
     - **Property 24: Hostile report text is never parsed as markup**
     - **Validates: Requirements 10.9**
-  - [ ] 28.5 Write the scoped-header/caption property test for rendered data tables
+  - [~] 28.5 Write the scoped-header/caption property test for rendered data tables
     - **Property 31: Rendered data tables carry a caption and scoped header cells**
     - **Validates: Requirements 14.6**
-  - [ ] 28.6 Implement `packages/web/src/components/DiagnosticList.tsx`
+  - [~] 28.6 Implement `packages/web/src/components/DiagnosticList.tsx`
     - Paged rendering, `explanationFor` lookup, monospaced code, severity as a word
     - _Requirements: 10.5, 10.6, 10.7, 10.11, 14.6_
-  - [ ] 28.7 Implement `packages/web/src/components/ReportView.tsx`
+  - [~] 28.7 Implement `packages/web/src/components/ReportView.tsx`
     - Statement, source, rows, checks, columns sections; renders all text as text
       (no `dangerouslySetInnerHTML`/`innerHTML`/`insertAdjacentHTML`)
     - _Requirements: 10.3, 10.4, 10.9, 10.10, 14.6_
-  - [ ] 28.8 Write `packages/web/test/static/no-raw-html.static.test.ts`
+  - [~] 28.8 Write `packages/web/test/static/no-raw-html.static.test.ts`
     - Scans source for `dangerouslySetInnerHTML`, `innerHTML`, `insertAdjacentHTML`
     - _Requirements: 10.9_
 
-- [ ] 29. Checkpoint — ensure all tests pass
+- [~] 29. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 30. Build the row preview
-  - [ ] 30.1 Add `packages/web/test/row-preview/arbitraries.ts`
+  - [~] 30.1 Add `packages/web/test/row-preview/arbitraries.ts`
     - Generated rows of `DbfValue`/`AccessValue` including `null`, `0`, `-0`, `""`,
       arbitrary `Uint8Array`s, booleans, and strings longer than
       `Cell_Display_Limit` built from surrogate pairs
     - _Requirements: 11.2, 11.3, 11.4, 11.5_
-  - [ ] 30.2 Write the value-distinction property test
+  - [~] 30.2 Write the value-distinction property test
     - **Property 25: The row preview distinguishes `null`, `0`, `""`, bytes, and
       booleans**
     - **Validates: Requirements 11.2, 11.3, 11.4**
-  - [ ] 30.3 Write the cell-truncation property test
+  - [~] 30.3 Write the cell-truncation property test
     - **Property 26: Long preview cells are truncated with an accurate remainder
       count**
     - **Validates: Requirements 11.5**
-  - [ ] 30.4 Implement `packages/web/src/components/RowPreview.tsx`
+  - [~] 30.4 Implement `packages/web/src/components/RowPreview.tsx`
     - Bounded row rendering, deleted-column marker, value-kind formatting, cell
       truncation, row-count statement, caption and scoped headers
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 14.6_
 
-- [ ] 31. Checkpoint — ensure all tests pass
+- [~] 31. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 32. Build the Access table list
-  - [ ] 32.1 Add `packages/web/test/table-list/arbitraries.ts`
+  - [~] 32.1 Add `packages/web/test/table-list/arbitraries.ts`
     - Generated `AccessFileReportTable`/`TableNamingEntry` lists including zero
       tables and names that collide after slugifying
     - _Requirements: 12.1, 12.2, 12.5, 12.6_
-  - [ ] 32.2 Write the table-list-shape property test
+  - [~] 32.2 Write the table-list-shape property test
     - **Property 27: The Access table list shows every table's five facts in
       order**
     - **Validates: Requirements 12.1, 12.5**
-  - [ ] 32.3 Write the table-selection property test
+  - [~] 32.3 Write the table-selection property test
     - **Property 28: Choosing a table shows that table alone as selected**
     - **Validates: Requirements 12.2, 12.3**
-  - [ ] 32.4 Implement `packages/web/src/components/TableList.tsx`
+  - [~] 32.4 Implement `packages/web/src/components/TableList.tsx`
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6_
-  - [ ] 32.5 Write a unit test for the keyboard operability of the table list
+  - [~] 32.5 Write a unit test for the keyboard operability of the table list
     - Tab reaches each entry; Enter and Space both select it
     - _Requirements: 12.4_
-  - [ ] 32.6 Write a unit test for the zero-table case
+  - [~] 32.6 Write a unit test for the zero-table case
     - Asserts the no-tables statement and that the file-level report still shows
     - _Requirements: 12.6_
 
-- [ ] 33. Checkpoint — ensure all tests pass
+- [~] 33. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 34. Build the download panel and ZIP control
-  - [ ] 34.1 Add `packages/web/test/download-panel/arbitraries.ts`
+  - [~] 34.1 Add `packages/web/test/download-panel/arbitraries.ts`
     - Generated `OutputFile[]` lists (varying outcome and table count) and a fake
       `URL.createObjectURL`/anchor-click/`URL.revokeObjectURL` harness
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 8.3, 8.4, 9.1_
-  - [ ] 34.2 Write the no-orphan-CSV grouping property test
+  - [~] 34.2 Write the no-orphan-CSV grouping property test
     - **Property 33: A CSV is never offered, and never zipped, without both of its
       reports**
     - **Validates: Requirements 7.1, 7.2, 7.3, 7.4**
-  - [ ] 34.3 Write the single-file-download property test
+  - [~] 34.3 Write the single-file-download property test
     - **Property 34: A download control is correctly labelled, typed, triggered,
       and cleaned up**
     - **Validates: Requirements 8.1, 8.2, 8.3, 8.4**
-  - [ ] 34.4 Write the ZIP-naming property test
+  - [~] 34.4 Write the ZIP-naming property test
     - **Property 35: The ZIP control downloads a correctly named archive**
     - **Validates: Requirements 9.1**
-  - [ ] 34.5 Implement `packages/web/src/components/DownloadPanel.tsx`
+  - [~] 34.5 Implement `packages/web/src/components/DownloadPanel.tsx`
     - Output_Group layout (reports before CSV), single-file download controls with
       correct media type, the ZIP control calling `buildZip`
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 8.1, 8.2, 8.3, 8.4, 8.5, 9.1_
-  - [ ] 34.6 Write a unit test for the keyboard operability of the download controls
+  - [~] 34.6 Write a unit test for the keyboard operability of the download controls
     - _Requirements: 8.5_
 
-- [ ] 35. Checkpoint — ensure all tests pass
+- [~] 35. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 36. Build the Footer and accessibility scaffolding
-  - [ ] 36.1 Implement `packages/web/src/components/Footer.tsx`
+  - [~] 36.1 Implement `packages/web/src/components/Footer.tsx`
     - _Requirements: 1.6_
-  - [ ] 36.2 Write the accessible-name property test
+  - [~] 36.2 Write the accessible-name property test
     - **Property 29: Every interactive control has a correct, non-empty accessible
       name**
     - **Validates: Requirements 14.2**
-  - [ ] 36.3 Write the tab-order property test
+  - [~] 36.3 Write the tab-order property test
     - **Property 30: Tab order reaches every interactive control regardless of
       count**
     - **Validates: Requirements 14.1**
-  - [ ] 36.4 Wire heading levels and landmark regions (`header`, `main`, `footer`)
+  - [~] 36.4 Wire heading levels and landmark regions (`header`, `main`, `footer`)
         across `App.tsx` and its children
     - _Requirements: 14.5_
-  - [ ] 36.5 Write a unit test for heading-level and landmark structure in each
+  - [~] 36.5 Write a unit test for heading-level and landmark structure in each
         run phase
     - _Requirements: 14.5_
-  - [ ] 36.6 Write a unit test for the focus-indicator CSS class presence on every
+  - [~] 36.6 Write a unit test for the focus-indicator CSS class presence on every
         interactive element
     - _Requirements: 14.3_
-  - [ ] 36.7 Write a unit test for live-region announcement and focus movement
+  - [~] 36.7 Write a unit test for live-region announcement and focus movement
     - For each terminal state (done, failed, cancelled), asserts the live region's
       text updates and that focus moves to the result heading or the message
     - _Requirements: 14.4_
 
-- [ ] 37. Checkpoint — ensure all tests pass
+- [~] 37. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 38. Build the visual texture components
-  - [ ] 38.1 Add the paper-grain PNG asset and the vignette CSS to
+  - [~] 38.1 Add the paper-grain PNG asset and the vignette CSS to
         `packages/web/src/theme/`
     - _Requirements: 15.8_
-  - [ ] 38.2 Add the unearthing-reveal keyframes to `motion.css` and apply the
+  - [~] 38.2 Add the unearthing-reveal keyframes to `motion.css` and apply the
         animation class to `ReportView`'s root on the `done` transition
     - _Requirements: 15.7_
-  - [ ] 38.3 Write a unit test asserting the reveal animation class is absent (or
+  - [~] 38.3 Write a unit test asserting the reveal animation class is absent (or
         a zero-duration variant is applied) when `prefers-reduced-motion: reduce`
         is simulated
     - _Requirements: 15.7, 15.9, 14.8_
-  - [ ] 38.4 Write `packages/web/test/static/no-animation-lib.static.test.ts`
+  - [~] 38.4 Write `packages/web/test/static/no-animation-lib.static.test.ts`
     - Confirms no animation/CSS-framework/icon-font/router/state-library package
       appears in `packages/web/package.json`
     - _Requirements: 15.11_
 
-- [ ] 39. Checkpoint — ensure all tests pass
+- [~] 39. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 40. Build error-handling surfaces
-  - [ ] 40.1 Add `packages/web/test/errors/arbitraries.ts`
+  - [~] 40.1 Add `packages/web/test/errors/arbitraries.ts`
     - Generated file names, size values, failure-reason strings, and Error-like
       objects with hostile message/stack text
     - _Requirements: 17.2, 17.3, 17.4, 17.6, 17.7_
-  - [ ] 40.2 Write the file-read-failure property test
+  - [~] 40.2 Write the file-read-failure property test
     - **Property 39: A file-read failure is reported with the file's name and the
       browser's reason, and starts no run**
     - **Validates: Requirements 17.2**
-  - [ ] 40.3 Write the worker-failure property test
+  - [~] 40.3 Write the worker-failure property test
     - **Property 40: A worker failure is reported with the file's name and size,
       and offers recovery**
     - **Validates: Requirements 17.3, 17.4**
-  - [ ] 40.4 Write the download-failure property test
+  - [~] 40.4 Write the download-failure property test
     - **Property 41: A download-creation failure names the file and the reason,
       without crashing the app**
     - **Validates: Requirements 17.6**
-  - [ ] 40.5 Write the no-raw-stack-trace property test
+  - [~] 40.5 Write the no-raw-stack-trace property test
     - **Property 42: Raw exception detail never appears outside an opened detail
       control**
     - **Validates: Requirements 17.7**
-  - [ ] 40.6 Implement the error-message wiring in `App.tsx` (file-read try/catch,
+  - [~] 40.6 Implement the error-message wiring in `App.tsx` (file-read try/catch,
         worker `onerror`, download try/catch) and a togglable technical-detail
         element
     - _Requirements: 17.2, 17.3, 17.4, 17.6, 17.7_
-  - [ ] 40.7 Implement a top-level React error boundary around `<App />`
+  - [~] 40.7 Implement a top-level React error boundary around `<App />`
     - _Requirements: 17.7_
-  - [ ] 40.8 Write a unit test for the unreadable-memo-sidecar case using a real
+  - [~] 40.8 Write a unit test for the unreadable-memo-sidecar case using a real
         damaged memo fixture, asserting the main table is kept and the warning
         appears through `ReportView`
     - _Requirements: 17.8_
 
-- [ ] 41. Checkpoint — ensure all tests pass
+- [~] 41. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 42. Build output tests and finish accessibility/visual coverage
-  - [ ] 42.1 Write `packages/web/test/build/build-output.test.ts`
+  - [~] 42.1 Write `packages/web/test/build/build-output.test.ts`
     - Runs `vite build`, asserts `dist/` contains exactly one HTML entry plus
       JS/CSS/font/image assets, and that no built file contains a remote
       `http://`/`https://` URL outside a source-crediting comment
     - _Requirements: 18.5, 1.5_
-  - [ ] 42.2 Write `packages/web/test/a11y/a11y-controls.test.ts`
+  - [~] 42.2 Write `packages/web/test/a11y/a11y-controls.test.ts`
     - Keyboard-simulates Tab/Enter/Space across a representative multi-table
       rendered state
     - _Requirements: 14.1_
-  - [ ] 42.3 Write `packages/web/test/static/no-storage-writes.test.ts`
+  - [~] 42.3 Write `packages/web/test/static/no-storage-writes.test.ts`
     - Spies on `localStorage`/`sessionStorage`/`indexedDB`/`document.cookie`/Cache
       API across a full fake-worker run
     - _Requirements: 1.7_
-  - [ ] 42.4 Write `packages/web/test/static/footer-present.test.ts`
+  - [~] 42.4 Write `packages/web/test/static/footer-present.test.ts`
     - One assertion per `RunState` phase
     - _Requirements: 1.6_
 
-- [ ] 43. Checkpoint — ensure all tests pass
+- [~] 43. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 44. Write the end-to-end smoke test
-  - [ ] 44.1 Add `packages/web/e2e/smoke.spec.ts` (Playwright)
+  - [~] 44.1 Add `packages/web/e2e/smoke.spec.ts` (Playwright)
     - Builds `dist/`, serves it locally, uploads a real sample `.dbf` file, waits
       for the `RECOVERED` stamp, checks the preview table, downloads the ZIP and
       asserts it is non-empty, runs `axe-core` and asserts no serious/critical
       violation, resizes to 320px width and asserts no horizontal scroll on
       `document.body`
     - _Requirements: 14.9, 9.1, 10.1, 11.1_
-  - [ ] 44.2 Add `packages/web/playwright.config.ts` and an npm script
+  - [~] 44.2 Add `packages/web/playwright.config.ts` and an npm script
         `test:e2e` in `packages/web/package.json`
     - _Requirements: 14.9_
 
 - [ ] 45. Update documentation
-  - [ ] 45.1 Add a Web App section to `README.md` describing the static build, the
+  - [~] 45.1 Add a Web App section to `README.md` describing the static build, the
         Content-Security-Policy, the Output_Set parity with the CLI, and the
         "files never leave the browser" guarantee
     - _Requirements: 1.1, 1.2, 5.1, 5.3_
 
-- [ ] 46. Final checkpoint — full verification
+- [~] 46. Final checkpoint — full verification
   - Run each of the following from the repository root, redirecting combined
     stdout/stderr to a log file under a local, gitignored `./tmp/` directory and
     echoing each command's exit code immediately after it runs, so a failure in one

@@ -1,0 +1,21 @@
+/*
+ * Size advisory and refusal (requirements 4.8, 4.9). Tokens only. No motion.
+ */
+.size-advisory {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-panel);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--color-border);
+  border-left-width: var(--border-width-heavy);
+  border-radius: var(--radius-none);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+.size-advisory--advisory {
+  border-left-color: var(--color-cold);
+}
+.size-advisory--refused {
+  border-left-color: var(--color-amber);
+}

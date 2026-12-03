@@ -1,0 +1,16 @@
+/* Run status (requirements 4.3, 14.4). Tokens only. No motion; .btn comes from theme/motion.css. */
+.run-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-panel);
+  color: var(--color-text);
+  border: var(--border-width-heavy) solid var(--color-border);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+}
+.run-status__text {
+  margin: 0;
+  flex: 1;
+}

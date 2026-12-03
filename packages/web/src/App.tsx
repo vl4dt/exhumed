@@ -1,5 +1,2 @@
-// Placeholder. Replaced by the state-machine App in task 24.6.
-// Renders no text: strings.ts does not exist yet (task 20.1).
-export function App() {
-  return <main />;
-}
+// Entry point for index.tsx. The implementation is components/App.tsx.
+export { App } from './components/App.js';
