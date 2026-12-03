@@ -295,6 +295,26 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536796
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301920213
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301994461
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302096904
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302221843
       }
     ],
     "7.2 Update `packages/cli/src/access-write.ts` to build its plan from": [
@@ -302,6 +322,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536834
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301920907
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301994745
       }
     ],
     "7.3 Run the existing CLI test suite unmodified and fix any regression": [
@@ -309,6 +339,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536870
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301998480
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302221927
       }
     ],
     "8.1 Add `packages/core/test/output-set/samples.test.ts` (Node-only; excluded": [
@@ -316,6 +356,11 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536904
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302225840
       }
     ],
     "9. Checkpoint — ensure all tests pass": [
@@ -323,6 +368,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536938
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302345385
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302442791
       }
     ],
     "10.1 Add `packages/web/package.json` (name `@exhumed/web`, private, `type:": [
@@ -1219,6 +1274,27 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796301807355
+      }
+    ],
+    "7. Refactor `packages/cli` to call `buildOutputSet`": [
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302221960
+      }
+    ],
+    "8.1 Add `packages/cli/test/output-set-parity.samples.test.ts` (Node-only; excluded": [
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302334017
+      }
+    ],
+    "8. Write the Core/CLI byte-parity integration test": [
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302334048
       }
     ]
   }

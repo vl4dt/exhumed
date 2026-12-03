@@ -1,6 +1,6 @@
 import { basename } from 'node:path';
-import { renderAccessFileReportOutput, renderReportText, tableToCsv } from '@exhumed/core';
-import type { AccessExhumation } from '@exhumed/core';
+import { buildOutputSet } from '@exhumed/core';
+import type { AccessExhumation, OutputFile, OutputFileKind } from '@exhumed/core';
 import type { AccessOutputPaths } from './access-outputs.js';
 import type { FsAccess } from './fs-access.js';
 import { checkExisting, ensureOutDir, runPlannedWrite } from './write.js';
@@ -18,6 +18,31 @@ export interface AccessWriteResult {
 export type AccessWriteOutcome =
   { ok: true; value: AccessWriteResult } | { ok: false; reason: string; path: string };
 
+const KIND_BY_OUTPUT_KIND: Record<OutputFileKind, WrittenFile> = {
+  CSV: 'csv',
+  REPORT_JSON: 'reportJson',
+  REPORT_TEXT: 'reportText',
+};
+
+const FILE_REPORT_JSON_SUFFIX = '.report.json';
+
+/** Maps one core OutputFile to its CLI path by kind and table index. */
+function planStep(paths: AccessOutputPaths, file: OutputFile): PlannedWrite | undefined {
+  const kind = KIND_BY_OUTPUT_KIND[file.kind];
+  let path: string | undefined;
+  if (file.tableIndex === null) {
+    if (kind === 'reportJson') path = paths.fileReportJson;
+    else if (kind === 'reportText') path = paths.fileReportText;
+  } else {
+    const table = paths.tables[file.tableIndex];
+    if (table !== undefined) {
+      path =
+        kind === 'csv' ? table.csv : kind === 'reportJson' ? table.reportJson : table.reportText;
+    }
+  }
+  return path === undefined ? undefined : { kind, path, content: () => file.text };
+}
+
 /**
  * Writes the Access Output_Set: the file-level report pair, then for each table both reports
  * followed by the CSV, so a CSV never lands without its reports. The existence check covers
@@ -33,56 +58,38 @@ export function writeAccessOutputSet(
   const prepared: StepResult = ensureOutDir(options, fsAccess);
   if (!prepared.ok) return prepared;
 
-  const database = exhumation.database;
-  const tableGroups: Array<{ index: number; plan: PlannedWrite[] }> = [];
-  if (database !== null) {
-    for (let i = 0; i < exhumation.tableReports.length; i++) {
-      const tablePaths = paths.tables[i];
-      const table = database.tables[i];
-      const report = exhumation.tableReports[i];
-      if (tablePaths === undefined || table === undefined || report === undefined) {
-        return {
-          ok: false,
-          reason: `Could not plan the output for table ${i}: no matching path or table. Nothing was written.`,
-          path: paths.fileReportJson,
-        };
-      }
-      tableGroups.push({
-        index: i,
-        plan: [
-          {
-            kind: 'reportJson',
-            path: tablePaths.reportJson,
-            content: () => JSON.stringify(report),
-          },
-          {
-            kind: 'reportText',
-            path: tablePaths.reportText,
-            content: () => renderReportText(report),
-          },
-          { kind: 'csv', path: tablePaths.csv, content: () => tableToCsv(table) },
-        ],
-      });
-    }
+  const stem = basename(paths.fileReportJson).slice(0, -FILE_REPORT_JSON_SUFFIX.length);
+  const built = buildOutputSet(stem, { format: 'ACCESS', exhumation });
+  if (!built.ok) {
+    return {
+      ok: false,
+      reason: `could not render output set: ${built.reason} Nothing was written.`,
+      path: paths.fileReportJson,
+    };
   }
 
-  const fileOutput = renderAccessFileReportOutput(
-    exhumation.fileReport,
-    paths.tables.map((t) => ({ index: t.index, name: t.name, slug: t.slug })),
-    paths.tables.map((t) => basename(t.csv)),
-  );
-  const filePlan: PlannedWrite[] = [
-    {
-      kind: 'reportJson',
-      path: paths.fileReportJson,
-      content: () => fileOutput.json,
-    },
-    {
-      kind: 'reportText',
-      path: paths.fileReportText,
-      content: () => fileOutput.text,
-    },
-  ];
+  const filePlan: PlannedWrite[] = [];
+  const tableGroups: Array<{ index: number; plan: PlannedWrite[] }> = [];
+  for (const file of built.files) {
+    const step = planStep(paths, file);
+    if (step === undefined) {
+      return {
+        ok: false,
+        reason: `Could not plan the output for ${file.name}: no matching path. Nothing was written.`,
+        path: paths.fileReportJson,
+      };
+    }
+    if (file.tableIndex === null) {
+      filePlan.push(step);
+      continue;
+    }
+    let group = tableGroups[tableGroups.length - 1];
+    if (group === undefined || group.index !== file.tableIndex) {
+      group = { index: file.tableIndex, plan: [] };
+      tableGroups.push(group);
+    }
+    group.plan.push(step);
+  }
 
   const everyPath = [...filePlan, ...tableGroups.flatMap((g) => g.plan)].map((s) => s.path);
   const checked = checkExisting(everyPath, options, fsAccess);

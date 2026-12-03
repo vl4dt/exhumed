@@ -1059,17 +1059,12 @@ following the repo's `*.test.ts`/`*.property.test.ts` naming split:
   HTML entry plus JS/CSS/font/image assets, and no file contains a `http://`/`https://`
   URL other than inside a comment crediting a font/data source (Requirement 18.5, 1.5).
 
-**Integration/real-sample tests**: `packages/core/test/output-set/samples.test.ts`
-(Node-only — reads real files, so it is excluded from the no-`Buffer`/no-`node:*` core
-constraint the same way `packages/cli/test/access-samples.test.ts` already is excluded
-from core) runs `buildOutputSet` against every file in `samples/dbf/` and
-`samples/access/` and asserts byte parity with the CLI's actual written output
-(Property 4's real-sample half, per the user's explicit requirement). This test lives
-in `packages/core/test/` but is configured (via the existing node/edge project split in
-`vitest.config.ts`, or a new excluded directory) to run only in the `node` project, not
-the `edge`/`browser` projects, since it uses `node:fs` to read sample files — matching
-how `vitest.global-setup.ts` already is Node-only tooling alongside a Core package that
-is otherwise Node-free.
+**Integration/real-sample tests**: `packages/cli/test/output-set-parity.samples.test.ts`
+(Node-only, reads real files) runs `buildOutputSet` against every file in `samples/dbf/`
+and `samples/access/` and asserts byte parity with the CLI's actual written output
+(Property 4's real-sample half, per the user's explicit requirement). It lives in `cli`
+because a core test that imports the CLI would break the rule that core imports nothing
+from sibling packages.
 
 **End-to-end smoke test** (`packages/web/e2e/smoke.spec.ts`, Playwright — extending the
 core-only allowance in `tech.md` to `packages/web` needs user approval, listed in

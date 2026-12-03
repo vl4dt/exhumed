@@ -1,9 +1,18 @@
-import { renderReportText, tableToCsv } from '@exhumed/core';
-import type { Exhumation } from '@exhumed/core';
+import { basename } from 'node:path';
+import { buildOutputSet } from '@exhumed/core';
+import type { Exhumation, OutputFileKind } from '@exhumed/core';
 import type { FsAccess } from './fs-access.js';
 import type { OutputPaths } from './outputs.js';
 
 export type WrittenFile = 'csv' | 'reportJson' | 'reportText';
+
+const REPORT_JSON_SUFFIX = '.report.json';
+
+const KIND_BY_OUTPUT_KIND: Record<OutputFileKind, WrittenFile> = {
+  CSV: 'csv',
+  REPORT_JSON: 'reportJson',
+  REPORT_TEXT: 'reportText',
+};
 
 export interface WriteResult {
   written: WrittenFile[];
@@ -85,22 +94,26 @@ export function writeOutputSet(
   const checked = checkExisting([paths.reportJson, paths.reportText, paths.csv], options, fsAccess);
   if (!checked.ok) return checked;
 
-  const plan: PlannedWrite[] = [
-    {
-      kind: 'reportJson',
+  const stem = basename(paths.reportJson).slice(0, -REPORT_JSON_SUFFIX.length);
+  const built = buildOutputSet(stem, { format: 'DBF', exhumation });
+  if (!built.ok) {
+    return {
+      ok: false,
+      reason: `could not render output set: ${built.reason} Nothing was written.`,
       path: paths.reportJson,
-      content: () => JSON.stringify(exhumation.report),
-    },
-    {
-      kind: 'reportText',
-      path: paths.reportText,
-      content: () => renderReportText(exhumation.report),
-    },
-  ];
-  if (exhumation.ok) {
-    const table = exhumation.table;
-    plan.push({ kind: 'csv', path: paths.csv, content: () => tableToCsv(table) });
+    };
   }
+
+  const pathByKind: Record<OutputFileKind, string> = {
+    REPORT_JSON: paths.reportJson,
+    REPORT_TEXT: paths.reportText,
+    CSV: paths.csv,
+  };
+  const plan: PlannedWrite[] = built.files.map((file) => ({
+    kind: KIND_BY_OUTPUT_KIND[file.kind],
+    path: pathByKind[file.kind],
+    content: () => file.text,
+  }));
 
   const written: WrittenFile[] = [];
   for (const step of plan) {

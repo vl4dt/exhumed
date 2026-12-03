@@ -106,15 +106,15 @@ markers).
 - [x] 6. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 7. Refactor `packages/cli` to call `buildOutputSet`
-  - [~] 7.1 Update `packages/cli/src/write.ts` to build its plan from
+- [x] 7. Refactor `packages/cli` to call `buildOutputSet`
+  - [x] 7.1 Update `packages/cli/src/write.ts` to build its plan from
         `buildOutputSet`'s dBase branch instead of its own inline `JSON.stringify`/
         `renderReportText`/`tableToCsv` calls
     - _Requirements: 6.9_
-  - [~] 7.2 Update `packages/cli/src/access-write.ts` to build its plan from
+  - [x] 7.2 Update `packages/cli/src/access-write.ts` to build its plan from
         `buildOutputSet`'s Access branch
     - _Requirements: 6.9_
-  - [~] 7.3 Run the existing CLI test suite unmodified and fix any regression
+  - [x] 7.3 Run the existing CLI test suite unmodified and fix any regression
         introduced by the refactor
     - `write-report-json.property.test.ts`, `write-report-text.property.test.ts`,
       `write-fileset.property.test.ts`, `access-write-completeness.property.test.ts`,
@@ -122,8 +122,8 @@ markers).
       with no changed assertions
     - _Requirements: 6.9_
 
-- [ ] 8. Write the Core/CLI byte-parity integration test
-  - [~] 8.1 Add `packages/core/test/output-set/samples.test.ts` (Node-only; excluded
+- [x] 8. Write the Core/CLI byte-parity integration test
+  - [x] 8.1 Add `packages/cli/test/output-set-parity.samples.test.ts` (Node-only; excluded
         from the no-`Buffer`/no-`node:*` core rule the same way
         `access-samples.test.ts` is excluded for `cli`)
     - Runs `buildOutputSet` and, separately, the real CLI `run()` against every file
@@ -133,7 +133,7 @@ markers).
       Output_Set**
     - **Validates: Requirements 5.3, 6.9**
 
-- [~] 9. Checkpoint — ensure all tests pass
+- [x] 9. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 10. Scaffold the `packages/web` workspace package
