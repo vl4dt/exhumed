@@ -181,7 +181,7 @@ describe('Property 21: render_report rejects values that are neither report shap
         expect(renderReportText).not.toHaveBeenCalled();
         expect(renderAccessFileReportText).not.toHaveBeenCalled();
       }),
-      { numRuns: 50 },
+      { numRuns: 100 },
     );
   });
 });

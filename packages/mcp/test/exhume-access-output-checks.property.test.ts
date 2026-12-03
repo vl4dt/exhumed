@@ -15,7 +15,7 @@ import {
 import { handleExhumeAccess } from '../src/tools/exhume-access.js';
 import { createFakeDeps } from './fake-deps.js';
 
-// Property 17: MCP Access output-target checks run for every planned file before any write.
+// Feature: access-surfaces, Property 17: MCP Access output-target checks run for every planned file before any write.
 // **Validates: Requirements 7.2, 7.3, 7.4**
 //
 // Core's exhumeAccess is replaced by a synthetic exhumation with N tables. Only the call

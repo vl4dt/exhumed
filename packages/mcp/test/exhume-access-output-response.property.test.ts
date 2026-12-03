@@ -225,7 +225,7 @@ describe('Property 18: a successful outputDir exhumation reports counts, not a p
         expect(parsed.fileReport).toStrictEqual(exhumation.fileReport);
         expect(parsed.outcome).toBe(expectedOutcome(scenario));
       }),
-      { numRuns: 50 },
+      { numRuns: 100 },
     );
   });
 });

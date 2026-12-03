@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { formatAccessSummaryLine, formatSummaryLine } from '../src/messages.js';
 import type { RunOutcome } from '../src/outcome.js';
 
-// Property 13: The CLI's Access summary line caps printed paths at 10.
+// Feature: access-surfaces, Property 13: The CLI's Access summary line caps printed paths at 10.
 // **Validates: Requirements 4.5**
 //
 // The outcome phrase comes from the existing OUTCOME_PHRASES map. That map is not exported, so

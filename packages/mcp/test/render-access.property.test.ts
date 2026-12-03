@@ -90,7 +90,7 @@ describe('Property 20: render_report renders an AccessFileReport identically to 
         const report: Report = exhumeDbf(fx.dbf, fx.memo).report;
         expect(await renderViaTool(report)).toBe(renderReportText(report));
       }),
-      { numRuns: 10 },
+      { numRuns: 100 },
     );
   });
 });

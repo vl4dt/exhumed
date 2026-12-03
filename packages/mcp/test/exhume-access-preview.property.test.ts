@@ -256,7 +256,7 @@ describe('Property 14: exhume_access previews exactly one table, bounded in size
         );
         expect(byteLength(result)).toBeLessThanOrEqual(DEFAULT_PREVIEW_BYTE_LIMIT);
       }),
-      { numRuns: 50 },
+      { numRuns: 100 },
     );
   });
 });

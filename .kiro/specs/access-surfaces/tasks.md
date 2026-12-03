@@ -295,13 +295,13 @@ tasks, including test tasks, are required (no `*` markers).
 - [x] 22. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 23. Update documentation
-  - [~] 23.1 Add an Access usage section to `README.md` covering the CLI (multi-file
+- [x] 23. Update documentation
+  - [x] 23.1 Add an Access usage section to `README.md` covering the CLI (multi-file
         Output_Set, exit codes) and the MCP server (`exhume_access`, `outputDir`,
         the widened `render_report`)
     - _Requirements: 4.1, 5.1, 6.1, 7.1, 9.1_
 
-- [~] 24. Final checkpoint — full verification
+- [x] 24. Final checkpoint — full verification
   - Run each of the following from the repository root, redirecting combined
     stdout/stderr to a log file under a local, gitignored `./tmp/` directory and
     echoing each command's exit code immediately after it runs, so a failure in one
@@ -312,7 +312,7 @@ tasks, including test tasks, are required (no `*` markers).
     mkdir -p tmp
     npm run build -w @exhumed/core > tmp/build-core.log 2>&1; echo "build core: $?"
     npx vitest --run --root packages/core > tmp/vitest-core.log 2>&1; echo "vitest core: $?"
-    npx vitest --run -c packages/core/vitest.browser.config.ts --root packages/core > tmp/vitest-core-browser.log 2>&1; echo "vitest core browser: $?"
+    npx vitest --run -c vitest.browser.config.ts --root packages/core > tmp/vitest-core-browser.log 2>&1; echo "vitest core browser: $?"
     npx vitest --run --root packages/cli > tmp/vitest-cli.log 2>&1; echo "vitest cli: $?"
     npx vitest --run --root packages/mcp > tmp/vitest-mcp.log 2>&1; echo "vitest mcp: $?"
     npx tsc --noEmit -p packages/core/tsconfig.json > tmp/tsc-core.log 2>&1; echo "tsc core: $?"

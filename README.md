@@ -101,7 +101,17 @@ For an Access file, the command writes:
 - `{stem}.report.json` and `{stem}.report.txt`: the report for the whole file. The text report ends with an OUTPUT FILES section. Each table in the JSON report carries a `slug` field. Both show which table produced which CSV.
 - For each table, `{stem}.{slug}.csv`, `{stem}.{slug}.report.json`, and `{stem}.{slug}.report.txt`.
 
-`{stem}` is the input file name without its extension. `{slug}` is the table name with every character other than letters, digits, hyphen, and underscore replaced by an underscore, cut to 100 characters. An empty name becomes `table`. A Windows device name such as `CON` or `LPT1` gets `_T` appended. Two slugs that differ only in upper and lower case count as the same, because macOS and Windows treat such file names as the same. The later table then receives a suffix made from its table number, such as `-3`.
+Example, for an Access file `ledger.mdb` with tables `Customers` and `Q1 Sales`:
+
+```
+exhumed --out-dir recovered ledger.mdb
+```
+
+This writes `ledger.report.json`, `ledger.report.txt`, `ledger.Customers.csv`, `ledger.Q1_Sales.csv`, and a report pair for each table, into `recovered/`.
+
+`{stem}` is the input file name without its final extension. `{slug}` is the table name with every character other than letters, digits, hyphen, and underscore replaced by an underscore, cut to 100 characters. An empty name becomes `table`. A Windows device name such as `CON` or `LPT1` gets `_T` appended. Two slugs that differ only in upper and lower case count as the same, because macOS and Windows treat such file names as the same. The later table then receives a hyphen and its zero-based table number, such as `-2`. If that is also taken, a second number is added, such as `-2-2`.
+
+The OUTPUT FILES section of `{stem}.report.txt` lists, for each table, its zero-based number, its name, and the name of its CSV file. In `{stem}.report.json`, each entry of `tables` carries the same `slug`.
 
 ### Existing files
 
@@ -119,6 +129,52 @@ If any file of the output set already exists and `--force` is not given, nothing
 For an Access file, the exit code reflects the worst result across the file and its tables.
 
 The command prints one summary line with the outcome, the number of tables recovered, and up to 10 written paths. Further paths are counted, not listed. The reports state what was checked and what passed. They do not state that a conversion is correct.
+
+## MCP server
+
+The MCP server in `packages/mcp` runs locally over stdio (`exhumed-mcp`). File contents are not sent anywhere. It reads and writes only inside the directory it was started in. A path that resolves outside that directory is refused, including through a symbolic link.
+
+It provides three tools.
+
+| Tool            | Purpose                                                               |
+| --------------- | --------------------------------------------------------------------- |
+| `exhume_dbf`    | Reads a `.dbf` file, with an optional memo sidecar. Returns a report. |
+| `exhume_access` | Reads an `.mdb` or `.accdb` file, read-only. Returns a report.        |
+| `render_report` | Renders a verification report as plain text.                          |
+
+`exhume_dbf` returns a bounded table preview, or writes the full table as CSV when `outputPath` is given.
+
+### exhume_access
+
+Arguments: `path` (required), `table`, `outputDir`, `overwrite`.
+
+The tool returns `outcome` (`recovered_clean`, `recovered_with_warnings`, or `unreadable`), the file report, the naming list, and `notes`. The naming list gives, for each table, its zero-based `index`, its `name`, and the `slug` used in output file names. The slug rule is the one described under Output files.
+
+Without `outputDir`, nothing is written. The result also holds a preview of one table, limited to 50 rows and 1 MiB. A note states when rows were left out.
+
+`table` selects the table to preview. A string matches a table name exactly, with case and spaces as stored. A number matches a zero-based index. The two are not converted into each other, so `"0"` is a name and `0` is an index. Without `table`, the first table is previewed. A selector that matches no table is an error, and the error text points to the naming list.
+
+```json
+{ "path": "ledger.mdb", "table": "Customers" }
+```
+
+With `outputDir`, the tool writes the same files, with the same names, as the command line does for an Access file. The result gives the number of files written and their total size in bytes. It holds no preview. The behavior differs from the command line in these respects:
+
+- The directory must exist. It is not created.
+- Every planned file is checked before any file is written. If one check fails, nothing is written.
+- A symbolic link at any output path is refused, even with `overwrite`.
+- An existing file is refused unless `overwrite` is `true`.
+- `table` is ignored, and a note says so. Every table is written.
+
+```json
+{ "path": "ledger.mdb", "outputDir": "recovered", "overwrite": false }
+```
+
+A `.dbf` file passed to `exhume_access` is refused. The error directs the caller to `exhume_dbf`.
+
+### render_report
+
+Argument: `report`. It accepts a per-table report, from `exhume_dbf` or for one Access table, and an Access file report. The file report written by the command line as `{stem}.report.json` is accepted, including its per-table `slug` field, which is ignored. The result is the plain-text report.
 
 ## Design principles
 
