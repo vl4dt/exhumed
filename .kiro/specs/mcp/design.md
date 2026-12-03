@@ -73,7 +73,8 @@ export interface ServerDeps {
   readonly allowedRoot: string;       // process.cwd() at start-up, or injected for tests
   readonly readFile: (path: string) => Promise<Uint8Array>;
   readonly writeFile: (path: string, data: Uint8Array) => Promise<void>;
-  readonly stat: (path: string) => Promise<{ isFile(): boolean } | null>;
+  readonly stat: (path: string) => Promise<{ isFile(): boolean; isDirectory(): boolean } | null>; // follows symlinks
+  readonly lstat: (path: string) => Promise<{ isSymbolicLink(): boolean } | null>; // does not follow the final component
   readonly realpath: (path: string) => Promise<string>;
   readonly readdir: (dir: string) => Promise<string[]>;
 }
@@ -581,11 +582,12 @@ sources and their mapping:
 | Path outside Allowed_Root | `dbfPath: "../../etc/passwd"` | Names the supplied path; states it resolves outside the directory Server was started in (Req 6.3) |
 | Path or its parent does not exist / unreadable | missing `dbfPath`, missing `outputPath` parent | Names the path and the reason, no stack trace (Req 7.1, 4.4) |
 | Output file exists, no `overwrite` | re-run without `--force`-equivalent | Names `outputPath`; states an existing file was found (Req 4.2) |
+| Output path is a symbolic link (dangling or not), regardless of `overwrite` | `outputPath` naming a link that targets a file outside Allowed_Root | Names `outputPath`; states it is a symbolic link and nothing was written (Req 6.4) |
 | `report` input fails `ReportSchema` | malformed object passed to `render_report` | States the input was not a recognized report (Req 5.3) |
 | Any other thrown value | a defect in Server's own code | Fixed sentence stating an internal error occurred, no message, no stack (Req 7.3) |
 
-All six rows produce the same `CallToolResult` shape: `{ isError: true,
-content: [{ type: 'text', text }] }`. None of the six ever interpolates
+All seven rows produce the same `CallToolResult` shape: `{ isError: true,
+content: [{ type: 'text', text }] }`. None of the seven ever interpolates
 file contents or the caught value's `message`/`stack` into `text`
 (Requirement 7.5, Property 15). A fixed-string check
 (`containsBannedTermOrPunctuation`, reusing the word list from

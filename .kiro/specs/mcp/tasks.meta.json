@@ -1,0 +1,837 @@
+{
+  "pbtResults": {
+    "2.2 Write property test for path resolution": {
+      "status": "passed",
+      "lastRunTimestamp": 1796260832139
+    },
+    "3.2 Write property test for memo resolution": {
+      "status": "passed",
+      "lastRunTimestamp": 1796260835432
+    },
+    "6.2 Write a CSV-quoting-aware parser for test use only, and the property test for round-trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796260848236
+    },
+    "4.2 Write property test for column preservation": {
+      "status": "passed",
+      "lastRunTimestamp": 1796260889125
+    },
+    "4.3 Write property test for value encoding round-trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796260898247
+    },
+    "4.5 Write property test for row bounding": {
+      "status": "passed",
+      "lastRunTimestamp": 1796260981884
+    },
+    "4.6 Write property test for the byte-limit bound": {
+      "status": "passed",
+      "lastRunTimestamp": 1796261062507
+    },
+    "10.4 Write property test for outcome classification": {
+      "status": "passed",
+      "lastRunTimestamp": 1796261561231
+    },
+    "11.2 Write property test for render pass-through": {
+      "status": "passed",
+      "lastRunTimestamp": 1796261617393
+    },
+    "11.3 Write property test for schema-rejecting input": {
+      "status": "passed",
+      "lastRunTimestamp": 1796261638806
+    }
+  },
+  "executionHistory": {
+    "1. Scaffold the `packages/mcp` workspace package": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260587784
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260594134
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260658177
+      }
+    ],
+    "2.1 Implement `resolveWithinRoot` and `resolveRealPathWithinRoot` in `src/paths.ts`": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260587870
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260662713
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260723061
+      }
+    ],
+    "2.2 Write property test for path resolution": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260587905
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260795499
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260935010
+      }
+    ],
+    "2.3 Write unit tests for `resolveRealPathWithinRoot`'s symlink handling": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260587941
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260795593
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260935111
+      }
+    ],
+    "3.1 Implement `findMemoSidecar` in `src/memo-lookup.ts`": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260587997
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260662795
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260723158
+      }
+    ],
+    "3.2 Write property test for memo resolution": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588033
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260795706
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260935871
+      }
+    ],
+    "4.1 Implement `PreviewValue` encoding and column/row shaping in `src/preview.ts`": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588071
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260663201
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260723749
+      }
+    ],
+    "4.2 Write property test for column preservation": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588105
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260857777
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260936680
+      }
+    ],
+    "4.3 Write property test for value encoding round-trip": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588134
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260858511
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260937479
+      }
+    ],
+    "4.4 Implement row-count bounding and byte-limit shrinking in `buildTablePreview`": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588172
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260859316
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260938277
+      }
+    ],
+    "4.5 Write property test for row bounding": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588209
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260945391
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261073063
+      }
+    ],
+    "4.6 Write property test for the byte-limit bound": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588248
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260946197
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261073800
+      }
+    ],
+    "5. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588282
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261075172
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261170250
+      }
+    ],
+    "6.1 Implement `tableToCsv` in `src/csv.ts`": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588318
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260664021
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260724545
+      }
+    ],
+    "6.2 Write a CSV-quoting-aware parser for test use only, and the property test for round-trip": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588351
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260796309
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260939072
+      }
+    ],
+    "7.1 Define `ReportSchema` and nested schemas in `src/schemas.ts`": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588389
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260664599
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260725342
+      }
+    ],
+    "7.2 Add the compile-time `Report` structural-equality check": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588420
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260796799
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260939622
+      }
+    ],
+    "7.3 Write unit tests for schema acceptance of minimal valid input": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588458
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260946782
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261074594
+      }
+    ],
+    "8.1 Implement `toToolError` and `withErrorBoundary` in `src/errors.ts`": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588509
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260742804
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260785705
+      }
+    ],
+    "8.2 Write property test for error text safety": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588606
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260860110
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260940431
+      }
+    ],
+    "8.3 Write unit test enumerating fixed error templates against banned terms and punctuation": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588647
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260860643
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260941095
+      }
+    ],
+    "9. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588679
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261170973
+      }
+    ],
+    "10.1 Implement `handleExhume` in `src/tools/exhume.ts`": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588709
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261174815
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261346751
+      }
+    ],
+    "10.2 Write property test for report passthrough": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588748
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261354469
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261477771
+      }
+    ],
+    "10.3 Write property test for table field presence": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588784
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261478572
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261568984
+      }
+    ],
+    "10.4 Write property test for outcome classification": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588822
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261479364
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261569781
+      }
+    ],
+    "10.5 Write property test for overwrite protection": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588858
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261480228
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261570575
+      }
+    ],
+    "10.6 Write property test for overwrite replacement": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588896
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261481098
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261571380
+      }
+    ],
+    "10.7 Write unit test for missing output-directory handling": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588932
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261481702
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261572175
+      }
+    ],
+    "10.8 Write unit test asserting `exhumeDbf` is called exactly once": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260588974
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261573033
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261647976
+      }
+    ],
+    "11.1 Implement `handleRender` in `src/tools/render.ts`": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589008
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261175647
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261347485
+      }
+    ],
+    "11.2 Write property test for render pass-through": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589046
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261573826
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261648771
+      }
+    ],
+    "11.3 Write property test for schema-rejecting input": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589079
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261574351
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261646920
+      }
+    ],
+    "12. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589114
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261649338
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261693661
+      }
+    ],
+    "13.1 Implement `createServer` in `src/server.ts`": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589148
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261694399
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261749022
+      }
+    ],
+    "13.2 Implement `main` in `src/main.ts`": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589190
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261753096
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261789047
+      }
+    ],
+    "13.3 Add the `bin` entry and build script wiring": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589226
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261796889
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261867207
+      }
+    ],
+    "13.4 Write unit test for tool listing": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589263
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261868013
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261957168
+      }
+    ],
+    "13.5 Write a smoke test for the real stdio entry point": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589298
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261868550
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261956421
+      }
+    ],
+    "14. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589335
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261957961
+      }
+    ],
+    "15.1 Extend `eslint.config.js` with a `packages/mcp/src/**/*.ts` block": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589371
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261753923
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261789886
+      }
+    ],
+    "15.2 Write a lint-rule regression test (fixture file importing a disallowed module, expected to fail lint)": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589404
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261958580
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796262029403
+      }
+    ],
+    "16. Final checkpoint — run the full verification suite": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260589439
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796262029562
+      },
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796262131273
+      }
+    ],
+    "2. Implement path safety": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260935155
+      }
+    ],
+    "3. Implement the memo sidecar lookup": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260935912
+      }
+    ],
+    "6. Implement the CSV table writer": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260939113
+      }
+    ],
+    "8. Implement error mapping": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796260941128
+      }
+    ],
+    "4. Implement the table preview builder": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261073842
+      }
+    ],
+    "7. Implement zod schemas and the Report consistency check": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261074632
+      }
+    ],
+    "10. Implement the `exhume_dbf` tool handler": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261648013
+      }
+    ],
+    "11. Implement the `render_report` tool handler": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261648811
+      }
+    ],
+    "13. Wire the server factory and entry point": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796261957225
+      }
+    ],
+    "15. Add ESLint restrictions for the new package": [
+      {
+        "executionId": "8eaba2de-c4bd-4ecf-8dd3-74e5d1e09258",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796262029462
+      }
+    ]
+  }
+}

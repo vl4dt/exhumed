@@ -114,6 +114,81 @@ module.exports = tseslint.config(
     },
   },
   {
+    // MCP server may import node:* built-ins, @exhumed/core, the MCP SDK, zod, and relative paths.
+    // Tests additionally need vitest and fast-check.
+    files: ['packages/mcp/src/**/*.ts', 'packages/mcp/test/**/*.ts'],
+    extends: [tseslint.configs.base],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex:
+                '^(?!node:|@exhumed/core$|@modelcontextprotocol/sdk(/|$)|zod$|\\.{1,2}(/|$)).*',
+              message:
+                'mcp may import only node:* built-ins, @exhumed/core, @modelcontextprotocol/sdk, zod, or relative paths.',
+            },
+          ],
+        },
+      ],
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        {
+          'ts-ignore': true,
+          'ts-nocheck': true,
+          'ts-expect-error': 'allow-with-description',
+          minimumDescriptionLength: 10,
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/mcp/test/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex:
+                '^(?!node:|@exhumed/core$|@modelcontextprotocol/sdk(/|$)|zod$|vitest$|fast-check$|eslint$|\\.{1,2}(/|$)).*',
+              message:
+                'mcp tests may import only node:*, @exhumed/core, the MCP SDK, zod, vitest, fast-check, eslint, or relative paths.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // render.ts is pure formatting and must not touch the filesystem (requirement 5.4).
+    // Options replace the block above, so the allow-list pattern is repeated.
+    files: ['packages/mcp/src/tools/render.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: ['node:fs', 'node:fs/promises', 'node:path', 'fs', 'fs/promises', 'path'].map(
+            (name) => ({
+              name,
+              message: `${name} is forbidden in tools/render.ts (requirement 5.4).`,
+            }),
+          ),
+          patterns: [
+            {
+              regex:
+                '^(?!node:|@exhumed/core$|@modelcontextprotocol/sdk(/|$)|zod$|\\.{1,2}(/|$)).*',
+              message:
+                'mcp may import only node:* built-ins, @exhumed/core, @modelcontextprotocol/sdk, zod, or relative paths.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['packages/core/src/**/*.ts'],
     ignores: ['packages/core/src/bytes/**'],
     rules: {

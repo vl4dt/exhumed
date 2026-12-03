@@ -1,0 +1,191 @@
+import type { Report } from '@exhumed/core';
+import { z } from 'zod';
+
+/*
+ * Structural zod mirror of packages/core/src/report/types.ts (Report, schema
+ * version 1). Field order matches the Core interfaces. Core has no runtime
+ * dependencies and cannot export zod schemas, so this mirror is maintained
+ * here by hand.
+ */
+
+const CodepageSelectionSchema = z.enum([
+  'LANGUAGE_DRIVER',
+  'DEFAULT_DRIVER_ABSENT',
+  'DEFAULT_DRIVER_UNSUPPORTED',
+]);
+
+const CheckOutcomeSchema = z.enum(['passed', 'failed', 'not_run']);
+
+const DiagnosticSeveritySchema = z.enum(['error', 'warning']);
+
+const DiagnosticBufferSchema = z.enum(['dbf', 'memo', 'unknown']);
+
+const ReportInputFileSchema = z.object({
+  byteLength: z.number(),
+  sha256: z.string().nullable(),
+});
+
+const ReportSourceInputsSchema = z.object({
+  dbf: ReportInputFileSchema,
+  memo: ReportInputFileSchema.nullable(),
+});
+
+const ReportSourceVersionSchema = z.object({
+  byte: z.string(),
+  family: z.string(),
+  note: z.string().nullable(),
+});
+
+const ReportSourceCodepageSchema = z.object({
+  name: z.string(),
+  languageDriverByte: z.number(),
+  selection: CodepageSelectionSchema,
+  note: z.string().nullable(),
+});
+
+const ReportSourceSchema = z.object({
+  format: z.literal('DBF'),
+  inputs: ReportSourceInputsSchema,
+  version: ReportSourceVersionSchema.nullable(),
+  codepage: ReportSourceCodepageSchema.nullable(),
+});
+
+const ReportRowsSchema = z.object({
+  declared: z.number().nullable(),
+  computed: z.number().nullable(),
+  returned: z.number(),
+  deleted: z.number().nullable(),
+  live: z.number().nullable(),
+  declaredMatchesComputed: z.boolean().nullable(),
+  deletionFlagsChecksum: z.string().nullable(),
+});
+
+const ReportColumnChecksumSchema = z.object({
+  algorithm: z.literal('SHA-256/exhumed-column-v1'),
+  value: z.string(),
+  encodingNote: z.string(),
+});
+
+const ReportColumnSchema = z.object({
+  index: z.number(),
+  name: z.string(),
+  sourceType: z.string(),
+  normalizedType: z.string(),
+  length: z.number(),
+  decimals: z.number(),
+  lossy: z.boolean(),
+  lossReasons: z.array(z.string()),
+  replacementCharacterValues: z.number(),
+  valueCount: z.number(),
+  nullCount: z.number(),
+  emptyCount: z.number(),
+  presentCount: z.number(),
+  checksum: ReportColumnChecksumSchema,
+});
+
+const ReportCheckSchema = z.object({
+  id: z.string(),
+  description: z.string(),
+  outcome: CheckOutcomeSchema,
+  detail: z.string(),
+});
+
+const ReportDiagnosticSummaryEntrySchema = z.object({
+  code: z.string(),
+  severity: DiagnosticSeveritySchema,
+  count: z.number(),
+  meaning: z.string(),
+  effect: z.string(),
+  action: z.string(),
+});
+
+const ReportDiagnosticEntrySchema = z.object({
+  code: z.string(),
+  registered: z.boolean(),
+  severity: DiagnosticSeveritySchema,
+  buffer: DiagnosticBufferSchema,
+  offset: z.number(),
+  record: z.number().nullable(),
+  message: z.string(),
+  expected: z.string(),
+  found: z.string(),
+});
+
+const ReportSummarySchema = z.object({
+  checksPassed: z.number(),
+  checksFailed: z.number(),
+  checksNotRun: z.number(),
+  errorCount: z.number(),
+  warningCount: z.number(),
+});
+
+export const ReportSchema = z.object({
+  schemaVersion: z.literal(1),
+  statement: z.string(),
+  outcome: z.enum(['RECOVERED', 'UNREADABLE']),
+  source: ReportSourceSchema,
+  rows: ReportRowsSchema,
+  columns: z.array(ReportColumnSchema),
+  lossyColumnCount: z.number(),
+  checks: z.array(ReportCheckSchema),
+  diagnosticSummary: z.array(ReportDiagnosticSummaryEntrySchema),
+  diagnostics: z.array(ReportDiagnosticEntrySchema),
+  summary: ReportSummarySchema,
+});
+
+/*
+ * Compile-time drift check. Fails tsc when z.infer<typeof ReportSchema> and
+ * Core's Report are not mutually assignable and identical in shape. Type-level
+ * only; emits no runtime behaviour.
+ */
+type Identical<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+type AssertEqual<A, B> = Identical<A, B> extends true ? true : false;
+type _AssertReportMatches = AssertEqual<z.infer<typeof ReportSchema>, Report>;
+export const _reportSchemaMatchesCore: _AssertReportMatches = true;
+
+/** Mirrors PreviewValue in src/preview.ts. */
+export const PreviewValueSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('null') }),
+  z.object({ kind: z.literal('string'), value: z.string() }),
+  z.object({ kind: z.literal('number'), value: z.number() }),
+  z.object({ kind: z.literal('boolean'), value: z.boolean() }),
+  z.object({ kind: z.literal('bytes'), hex: z.string() }),
+]);
+
+/** Mirrors TablePreview in src/preview.ts. */
+export const TablePreviewSchema = z.object({
+  columns: z.array(
+    z.object({
+      index: z.number().int(),
+      name: z.string(),
+      type: z.string(),
+    }),
+  ),
+  rows: z.array(z.array(PreviewValueSchema)),
+  totalRows: z.number().int().min(0),
+  includedRows: z.number().int().min(0),
+  rowsOmitted: z.boolean(),
+});
+
+export const ExhumeInputSchema = z.object({
+  dbfPath: z.string().min(1),
+  memoPath: z.string().min(1).optional(),
+  outputPath: z.string().min(1).optional(),
+  overwrite: z.boolean().optional(),
+  maxRows: z.number().int().min(0).max(50).optional(),
+});
+
+export const ExhumeOutputSchema = z.object({
+  outcome: z.enum(['recovered_clean', 'recovered_with_warnings', 'unreadable']),
+  report: ReportSchema,
+  notes: z.array(z.string()),
+  preview: TablePreviewSchema.nullable(),
+  writtenFile: z.object({ path: z.string(), bytes: z.number().int().min(0) }).nullable(),
+});
+
+export const RenderInputSchema = z.object({ report: ReportSchema });
+
+export type ExhumeInput = z.infer<typeof ExhumeInputSchema>;
+export type ExhumeOutput = z.infer<typeof ExhumeOutputSchema>;
+export type RenderInput = z.infer<typeof RenderInputSchema>;
