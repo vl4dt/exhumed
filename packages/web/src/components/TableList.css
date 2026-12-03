@@ -1,0 +1,58 @@
+/*
+ * Table list (requirement 12, 14.6). Tokens only. The selected entry differs by a heavy border
+ * and a text marker, not by colour alone.
+ */
+.table-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+}
+.table-list__empty {
+  margin: 0;
+  color: var(--color-muted);
+}
+.table-list__entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: var(--color-panel);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+.table-list__entry:hover {
+  background: var(--color-raised);
+}
+.table-list__entry:focus-visible {
+  outline: var(--border-width-heavy) solid var(--color-focus-dark);
+  outline-offset: var(--space-1);
+}
+.table-list__entry--selected {
+  background: var(--color-raised);
+  border: var(--border-width-heavy) solid var(--color-amber);
+}
+.table-list__fact {
+  overflow-wrap: anywhere;
+}
+.table-list__label {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+.table-list__value {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+}
+.table-list__marker {
+  color: var(--color-amber);
+  font-size: var(--font-size-small);
+}

@@ -445,28 +445,28 @@ markers).
 - [x] 31. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 32. Build the Access table list
-  - [~] 32.1 Add `packages/web/test/table-list/arbitraries.ts`
+- [x] 32. Build the Access table list
+  - [x] 32.1 Add `packages/web/test/table-list/arbitraries.ts`
     - Generated `AccessFileReportTable`/`TableNamingEntry` lists including zero
       tables and names that collide after slugifying
     - _Requirements: 12.1, 12.2, 12.5, 12.6_
-  - [~] 32.2 Write the table-list-shape property test
+  - [x] 32.2 Write the table-list-shape property test
     - **Property 27: The Access table list shows every table's five facts in
       order**
     - **Validates: Requirements 12.1, 12.5**
-  - [~] 32.3 Write the table-selection property test
+  - [x] 32.3 Write the table-selection property test
     - **Property 28: Choosing a table shows that table alone as selected**
     - **Validates: Requirements 12.2, 12.3**
-  - [~] 32.4 Implement `packages/web/src/components/TableList.tsx`
+  - [x] 32.4 Implement `packages/web/src/components/TableList.tsx`
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6_
-  - [~] 32.5 Write a unit test for the keyboard operability of the table list
+  - [x] 32.5 Write a unit test for the keyboard operability of the table list
     - Tab reaches each entry; Enter and Space both select it
     - _Requirements: 12.4_
-  - [~] 32.6 Write a unit test for the zero-table case
+  - [x] 32.6 Write a unit test for the zero-table case
     - Asserts the no-tables statement and that the file-level report still shows
     - _Requirements: 12.6_
 
-- [~] 33. Checkpoint — ensure all tests pass
+- [x] 33. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 34. Build the download panel and ZIP control

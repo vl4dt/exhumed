@@ -146,6 +146,13 @@ const ARGS: Readonly<Record<string, ArgSpec>> = {
   'report.pageStatus': spec([[1, 3, 250]], fc.tuple(countArb, countArb, countArb)),
   'preview.caption': spec([[100, 12_345]], fc.tuple(countArb, countArb)),
   'preview.truncatedCell': spec([[4096]], fc.tuple(countArb)),
+  'tableList.csvFileName': spec(
+    [
+      ['clients', 'orders'],
+      ['ledger', 'a_b_2'],
+    ],
+    fc.tuple(nameArb, nameArb),
+  ),
   'download.group': spec([['clients.dbf'], ['ledger.accdb']], fc.tuple(nameArb)),
   'download.fileLabel': spec([['clients.csv', 7_000]], fc.tuple(nameArb, sizeArb)),
   'download.zipLabel': spec(

@@ -257,6 +257,17 @@ export const strings = {
     noRows: 'The table holds no rows.',
     tablePicker: 'Tables in this file',
   },
+  tableList: {
+    noTables: 'The file holds no tables. The file-level report is shown.',
+    numberLabel: 'Table number',
+    nameLabel: 'Name',
+    slugLabel: 'Slug',
+    csvLabel: 'CSV file',
+    rowsLabel: 'Rows',
+    diagnosticsLabel: 'Diagnostics',
+    selected: 'Selected',
+    csvFileName: (stem: string, slug: string): string => `${stem}.${slug}.csv`,
+  },
   download: {
     heading: 'Downloads',
     group: (label: string): string => `Files for ${label}`,
