@@ -275,9 +275,10 @@ the app, and repeats each property name inside one
 
 ```ts
 export function contrastRatio(hexA: string, hexB: string): number;
-export interface TokenPair { fg: string; bg: string; minRatio: number; context: string }
+export interface TokenPair { fg: string; bg: string; minRatio: number; kind: 'text' | 'ui' | 'decorative'; context: string }
 export const TOKEN_PAIRS: readonly TokenPair[]; // read by both the contrast test and this design doc's table below
 ```
+`contrastRatio` returns `NaN`, and never throws, when either argument is not a `#rrggbb` string; `fg` and `bg` in `TOKEN_PAIRS` are CSS custom property names (for example `--color-text`), not hex values.
 
 ### 8. `packages/web/src/worker/exhume.worker.ts` (new, runs in the Worker)
 

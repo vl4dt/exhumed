@@ -1,0 +1,136 @@
+/*
+ * Design tokens for the web app (Requirements 15.1, 15.2).
+ *
+ * This is the only style file that may contain a colour literal. Every other
+ * style file refers to these properties with var(--name).
+ *
+ * The --color-* names and values match the palette table in design.md and the
+ * pairs listed in TOKEN_PAIRS (theme/contrast.ts). Changing a colour here
+ * changes the contrast test result. Do not rename a property without
+ * updating both.
+ */
+
+/*
+ * Font files (Requirements 15.3, 15.4). Local .woff2 files only, in
+ * src/assets/fonts/. Vite resolves each url() and emits the file as a separate
+ * asset (assetsInlineLimit is 0), so font-src 'self' covers it. The Latin
+ * subset is declared with the unicode-range from the upstream fontsource CSS;
+ * characters outside it fall back to the next family in the font token.
+ */
+
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/spectral/spectral-latin-500-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Spectral';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/spectral/spectral-latin-600-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/space-mono/space-mono-latin-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/space-mono/space-mono-latin-700-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Colour: dark surfaces */
+  --color-ink: #14110f; /* page background */
+  --color-panel: #1d1916; /* card and panel surface */
+  --color-raised: #26201b; /* buttons and inputs */
+  --color-text: #ebe3d3; /* primary text on ink, panel, raised */
+  --color-muted: #b8ad98; /* secondary text on ink, panel, raised */
+  --color-amber: #e3a53a; /* links, active state, drag-over glow */
+  --color-cold: #86b9cf; /* informational text */
+  --color-border: #6b5f4f; /* borders on dark surfaces; never used for text */
+
+  /* Colour: report paper */
+  --color-paper: #e9dcc0; /* report document surface */
+  --color-paper-ink: #2a2118; /* primary text on paper */
+  --color-paper-muted: #5a4932; /* secondary text on paper */
+  --color-paper-null: #5f5340; /* NULL and empty-string markers on paper */
+  --color-stamp-ok: #2c5a3a; /* RECOVERED stamp ink */
+  --color-stamp-warn: #7a4600; /* RECOVERED WITH WARNINGS stamp ink */
+  --color-stamp-bad: #8c2a1c; /* UNREADABLE stamp ink */
+
+  /* Colour: focus rings and button text */
+  --color-focus-dark: #f4c95d; /* focus ring on ink, panel, raised */
+  --color-focus-paper: #1b4f66; /* focus ring on paper */
+  --color-btn-text: #14110f; /* text on an amber-filled button */
+
+  /* Font families: named font first, then system fallbacks. */
+  --font-serif: 'Spectral', Georgia, 'Times New Roman', serif; /* h1 to h3, stamp text */
+  --font-mono:
+    'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; /* file names, codes, offsets, verbatim data */
+  --font-body: -apple-system, 'Segoe UI', Roboto, sans-serif; /* status text, footer, buttons */
+
+  /* Font sizes */
+  --font-size-small: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-large: 1.25rem;
+  --font-size-heading: 1.75rem;
+
+  /* Spacing steps */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Border widths and radii. Corners are kept square or nearly so. */
+  --border-width: 1px;
+  --border-width-heavy: 2px;
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* Shadows */
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 60%);
+  --shadow-raised: 0 2px 6px rgb(0 0 0 / 55%);
+  --shadow-paper: 0 4px 16px rgb(0 0 0 / 65%);
+  --shadow-glow-amber:
+    0 0 0 1px var(--color-amber), 0 0 18px rgb(227 165 58 / 45%); /* intake tray, drag-over */
+
+  /* Surface texture. The grain image is a local asset added with the stamp and
+     texture styles; only its opacity is a token. The vignette is a gradient. */
+  --grain-opacity: 0.06;
+  --vignette: radial-gradient(ellipse at center, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 40%) 100%);
+
+  /* Durations. Used by motion.css only. The reveal stays under 900 ms. */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-reveal: 800ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}

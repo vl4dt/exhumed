@@ -177,48 +177,48 @@ markers).
 - [x] 12. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 13. Build the theme: design tokens, motion file, and contrast function
-  - [~] 13.1 Write the property test for the contrast function
+- [x] 13. Build the theme: design tokens, motion file, and contrast function
+  - [x] 13.1 Write the property test for the contrast function
     - Generate arbitrary valid 6-digit hex color pairs
     - **Property 32: The contrast-ratio function is bounded and symmetric**
     - **Validates: Requirements 16.1, 16.2**
-  - [~] 13.2 Implement `contrastRatio` and `TokenPair`/`TOKEN_PAIRS` in
+  - [x] 13.2 Implement `contrastRatio` and `TokenPair`/`TOKEN_PAIRS` in
         `packages/web/src/theme/contrast.ts`
     - No import; pure sRGB-to-relative-luminance WCAG 2.1 formula
     - _Requirements: 16.1, 16.2, 16.3_
-  - [~] 13.3 Create `packages/web/src/theme/tokens.css` with every color,
+  - [x] 13.3 Create `packages/web/src/theme/tokens.css` with every color,
         font-family, spacing, radius, shadow, and duration custom property from the
         design's palette table
     - _Requirements: 15.1, 15.2_
-  - [~] 13.4 Write `packages/web/test/theme/tokens.contrast.test.ts`
+  - [x] 13.4 Write `packages/web/test/theme/tokens.contrast.test.ts`
     - Parses the literal values from `tokens.css`, computes each `TOKEN_PAIRS` entry
       with `contrastRatio`, and fails below its stated minimum
     - _Requirements: 16.3, 16.4, 14.7_
-  - [~] 13.5 Create `packages/web/src/theme/motion.css` with every `@keyframes`/
+  - [x] 13.5 Create `packages/web/src/theme/motion.css` with every `@keyframes`/
         `animation`/`transition` declaration used by the app, each repeated inside a
         `prefers-reduced-motion: reduce` block that disables it
     - _Requirements: 15.9, 14.8_
-  - [~] 13.6 Write `packages/web/test/theme/motion.reduced.test.ts`
+  - [x] 13.6 Write `packages/web/test/theme/motion.reduced.test.ts`
     - Parses `motion.css` and asserts every declared animation/transition property
       name has a matching disabling rule in the reduced-motion block
     - _Requirements: 15.9, 14.8_
-  - [~] 13.7 Write `packages/web/test/theme/no-color-literal.static.test.ts`
+  - [x] 13.7 Write `packages/web/test/theme/no-color-literal.static.test.ts`
     - Scans every `.css` file other than `tokens.css` for a hex/`rgb()`/`hsl()`
       literal or a `@font-face` outside `tokens.css`
     - _Requirements: 15.1_
 
-- [ ] 14. Vendor the fonts
-  - [~] 14.1 Add the Spectral and Space Mono `.woff2` files under
+- [x] 14. Vendor the fonts
+  - [x] 14.1 Add the Spectral and Space Mono `.woff2` files under
         `packages/web/src/assets/fonts/spectral/` and
         `packages/web/src/assets/fonts/space-mono/`, each with its `OFL.txt`
     - _Requirements: 15.3, 15.4_
-  - [~] 14.2 Add `@font-face` declarations for both families in `tokens.css`
+  - [x] 14.2 Add `@font-face` declarations for both families in `tokens.css`
     - _Requirements: 15.3, 15.4_
-  - [~] 14.3 Write `packages/web/test/theme/fonts.license.test.ts`
+  - [x] 14.3 Write `packages/web/test/theme/fonts.license.test.ts`
     - Asserts `OFL.txt` exists beside each vendored font family's files
     - _Requirements: 15.4_
 
-- [~] 15. Checkpoint — ensure all tests pass
+- [x] 15. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 16. Build the zero-dependency ZIP writer

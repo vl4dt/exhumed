@@ -1,0 +1,129 @@
+/*
+ * Motion for the web app (Requirements 15.9, 14.8).
+ *
+ * Every @keyframes, animation, and transition declaration in the app is
+ * defined in this file and nowhere else. Durations and easing come from
+ * tokens.css. No colour literal appears here; colours are token references.
+ *
+ * Motion API (class and selector names that components apply):
+ *
+ *   .reveal                      Root element of the report document. Apply
+ *                                when the run phase becomes "done". Plays the
+ *                                unearthing reveal: opacity and a rising
+ *                                clip-path sweep over --duration-reveal (800 ms).
+ *   .stamp                       The Verdict stamp. Plays the stamp landing
+ *                                when it is first rendered. Reads the fixed
+ *                                per-Verdict angle from --stamp-rotation,
+ *                                which the component sets (default 0deg).
+ *   .intake-tray                 The intake tray. Transitions its glow and
+ *                                border colour.
+ *   .intake-tray--dragover       Added while a file is dragged over the tray.
+ *                                Shows the amber glow (--shadow-glow-amber).
+ *   .btn                         Any button-styled control. Transitions
+ *                                background, border colour, and shadow.
+ *   button, a, input, select,
+ *   textarea, summary            Transition outline colour and offset, so the
+ *                                focus ring from :focus-visible eases in.
+ *
+ * Reduced motion: the @media (prefers-reduced-motion: reduce) block at the end
+ * repeats every selector above with animation: none and transition: none. The
+ * animated properties are not hidden in the resting state, so with the
+ * animation removed each element is in its final state immediately.
+ */
+
+/* Unearthing reveal. The final state is the element's normal style. */
+@keyframes reveal-unearth {
+  from {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Stamp landing: starts oversized and faint, settles at its fixed rotation. */
+@keyframes stamp-land {
+  from {
+    opacity: 0;
+    transform: rotate(var(--stamp-rotation, 0deg)) scale(1.35);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(var(--stamp-rotation, 0deg)) scale(1);
+  }
+}
+
+.reveal {
+  animation: reveal-unearth var(--duration-reveal) var(--easing-standard) both;
+}
+
+.stamp {
+  animation: stamp-land var(--duration-base) var(--easing-standard) both;
+}
+
+.intake-tray {
+  transition:
+    box-shadow var(--duration-base) var(--easing-standard),
+    border-color var(--duration-base) var(--easing-standard);
+}
+
+.intake-tray--dragover {
+  box-shadow: var(--shadow-glow-amber);
+  border-color: var(--color-amber);
+}
+
+.btn {
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+button,
+a,
+input,
+select,
+textarea,
+summary {
+  transition:
+    outline-color var(--duration-fast) var(--easing-standard),
+    outline-offset var(--duration-fast) var(--easing-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+    opacity: 1;
+    clip-path: none;
+  }
+
+  .stamp {
+    animation: none;
+    opacity: 1;
+  }
+
+  .intake-tray {
+    transition: none;
+  }
+
+  .intake-tray--dragover {
+    transition: none;
+  }
+
+  .btn {
+    transition: none;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  summary {
+    transition: none;
+  }
+}
