@@ -790,6 +790,8 @@ export type AccessExhumation =
   | { ok: false; database: null; fileReport: AccessFileReport; tableReports: [] };
 export function exhumeAccess(bytes: Uint8Array): AccessExhumation;
 ```
+`tableReports[i]` is the `Report` for `database.tables[i]`, in table order. On `ok: false`,
+`database` is `null`, `fileReport` has outcome `UNREADABLE`, and `tableReports` is `[]`.
 
 ```ts
 function exhumeAccess(bytes) {
@@ -828,21 +830,29 @@ export interface AccessFileReport {
   outcome: 'RECOVERED' | 'UNREADABLE';
   source: {
     format: 'ACCESS';
-    engine: AccessEngine;
-    formatByte: string; // two-digit uppercase hex, same convention as ReportSourceVersion.byte
-    pageSize: 2048 | 4096;
-    encrypted: boolean;
+    engine: AccessEngine;           // 'UNKNOWN' when the parse failed
+    formatByte: string | null;      // two-digit uppercase hex; null when the parse failed
+    pageSize: 2048 | 4096 | null;   // null when the parse failed
+    encrypted: boolean | null;      // null when the parse failed
     input: { byteLength: number; sha256: string | null };
   };
-  tables: { name: string; tableDefPage: number; rowCount: number }[];
+  encoding: { codepage: number | null; textEncoding: string } | null; // null when the parse failed
+  tables: { index: number; name: string; tableDefPage: number; rowCount: number; diagnosticCount: number }[];
   skippedObjects: SkippedObject[];
-  diagnostics: ReportDiagnosticEntry[]; // file-level diagnostics: R1-R4 (header, encryption,
-                                        // catalog, usage-map fallback) — NOT per-table row/column
-                                        // diagnostics, which live in each table's own Report
+  diagnostics: ReportDiagnosticEntry[]; // diagnostics no table claims (see below)
   summary: { tableCount: number; skippedObjectCount: number; errorCount: number; warningCount: number };
 }
 export function buildAccessFileReport(result: ParseResult<AccessDatabase>, input: ReportInput): AccessFileReport;
 ```
+
+File-level `diagnostics` hold only the diagnostics that no table claims. `parseAccess` lists every
+diagnostic in the file-wide `warnings` and also copies each table's subset into
+`AccessTable.diagnostics`; the file report removes one equal entry (same code, offset, message,
+expected, found) from the file-wide list for each table diagnostic, so duplicates match one-for-one
+and every diagnostic is counted in exactly one report. When the parse failed, `error` comes first,
+`engine` is `'UNKNOWN'`, `formatByte`, `pageSize`, `encrypted` and `encoding` are `null`, and
+`tables` and `skippedObjects` are empty. `tables[i].index` is the position in `database.tables` and
+in `tableReports`, and `diagnosticCount` is the number of diagnostics attributed to that table.
 
 `buildAccessFileReport` is pure, never throws (wrapped the same guard style as `buildReport`), and
 does not mutate its arguments — matching verification-report R1.4/R1.6/R1.7 for this new type,
@@ -945,11 +955,21 @@ Recorded here rather than silently decided, so the user can weigh in during revi
    satisfy `buildReport`'s existing signature, which would be a backwards, lossy detour (an
    `AccessTable`'s `decimal` and `guid` normalized types have no `DbfColumn['type']` slot to sit
    in). This design assumes (a): refactor `report/build.ts` to add the smaller
-   `buildReportFromGeneric(generic: GenericTable, input: ReportInput): Report` function, reuse it
+   `buildReportFromGeneric(generic: GenericTable, input: ReportInput, context: GenericReportContext): Report` function, reuse it
    from both `buildReport` and the new Access path, with `buildReport`'s own exported signature,
    behavior, and every existing DBF test unaffected. This is listed as an open question because
    it is a structural change to an already-shipped file from a prior spec, not because its
    answer is in doubt.
+   As built, the third parameter is `GenericReportContext { source: { format; version; codepage };
+   diagnostics: readonly Diagnostic[]; recordOf?: (d: Diagnostic) => number | null }`. A
+   `GenericTable` carries neither the source metadata nor the diagnostics, so the caller supplies
+   them. `recordOf` absent means a null record for every diagnostic; the Access path omits it
+   because a diagnostic carries a byte offset only. `buildReport` supplies the DBF values and
+   keeps its signature. `buildReportFromGeneric` has the same defect guard as `buildReport`.
+   The per-table `Report.source.version` is `{ byte, family, note }` with `byte` the two-digit hex
+   format byte, `family` the engine name, and `note` concerning the engine only: `null` for a
+   recognized engine, and for `UNKNOWN` a statement that the format byte was not recognized. Code
+   page remarks belong to `source.codepage.note`.
 3. **`decimal` and `guid` are new `AccessColumn.type` values with no DBF equivalent.**
    `report/checks.ts`'s `checkValuesMatchNormalizedType`'s `PERMITTED` table (and the parallel
    type-name list inside `report/generic-table.ts`'s consumers) will need `decimal: ['string']`
@@ -972,6 +992,10 @@ Follows dbf-parser's two-tier model exactly (design.md "Error Handling" there): 
 - `MDB_INTERNAL_ERROR` (R13.8) is the top-level guard, structurally identical to
   `DBF_INTERNAL_ERROR`: it must never appear for generated input, and its presence in a real run
   is a defect report, not a format diagnosis.
+- `MDB_TABLE_INTERNAL_ERROR` is the per-table counterpart: a defect caught while reading one table
+  is confined to it. The table is returned empty with this warning (offset at its definition page)
+  and the rest of the database is unaffected. It never produces `ok: false`. `MDB_INTERNAL_ERROR`
+  is database-level and appears only as the `error` of an `ok: false` result, never as a warning.
 - Every other `MDB_*` code is a warning attached to the specific table/row/column it concerns,
   with its offset pointing into the one input buffer (there is no second buffer the way DBF has a
   memo sidecar, so `DiagnosticBuffer`'s existing `'dbf'` tag is reused for every Access code; see

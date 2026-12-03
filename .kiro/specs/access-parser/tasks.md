@@ -432,7 +432,7 @@ Conventions for every task:
     - **Property 7: Multi-table report parity**
     - **Validates: Requirements 16.5, 16.1, 16.4**
 
-- [~] 27. Real-sample verification against `samples/access/`
+- [x] 27. Real-sample verification against `samples/access/`
   - New `packages/cli/test/access-samples.test.ts`, not `packages/core/test`: `packages/cli/test`
     may use `node:fs`/`node:path` and already depends on `@exhumed/core`, while core tests keep
     the no-`Buffer`, no-`node:*` rule from testing.md unchanged. Read each file under
@@ -455,7 +455,7 @@ Conventions for every task:
     in `packages/core`; it does not replace or weaken Properties 1-7.
   - _Requirements: R4.2, R4.3, R4.5, R7.2, R7.3, R10, R14.1_
 
-- [~] 28. Final checkpoint - full cross-environment verification
+- [x] 28. Final checkpoint - full cross-environment verification
   - Run, each to its own log file with the exit code captured and echoed after the command:
     - `npm run test --workspace=@exhumed/core -- --run > /tmp/access-parser-vitest-node.log 2>&1; echo "vitest node exit: $?"`
     - `npm run test:browser --workspace=@exhumed/core > /tmp/access-parser-vitest-browser.log 2>&1; echo "vitest browser exit: $?"`

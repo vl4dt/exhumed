@@ -596,6 +596,12 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 - R13.8 WHEN an internal defect is caught by the top-level guard THEN the parser SHALL return
   `ok: false` with `MDB_INTERNAL_ERROR` at offset 0. This code SHALL NOT appear for any generated
   input.
+- R13.8a WHEN an internal defect is caught while reading one table THEN the parser SHALL confine
+  it to that table: the table is returned with no rows and columns, carrying the warning
+  `MDB_TABLE_INTERNAL_ERROR` (a per-table defect, severity warning, offset at that table's
+  definition page), and the rest of the database is returned unchanged. `MDB_TABLE_INTERNAL_ERROR`
+  never produces `ok: false`. `MDB_INTERNAL_ERROR` is database-level, appears only with
+  `ok: false`, and is never a warning. Neither code SHALL appear for any generated input.
 
 ## R14. Access_Table shape and parity with DBF
 
@@ -648,8 +654,28 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
   `CP1252` and `note` SHALL name the number and state that `CP1252` was assumed (matching
   `MDB_CODEPAGE_UNSUPPORTED`). WHEN the engine is `JET4`, `ACE_*` or `UNKNOWN` THEN `selection`
   SHALL be `'ACCESS_UCS2'`, `name` SHALL be `'UCS-2'`, and `note` SHALL state that text is stored
-  as UCS-2 and no code page applies. `source.version.note` SHALL concern the engine only. The
-  DBF values of `source.codepage` are unchanged (R17.1).
+  as UCS-2 and no code page applies. `source.version.note` SHALL concern the engine only: it is
+  `null` for every recognized engine, and for engine `UNKNOWN` it states that the format byte
+  was not recognized and the engine could not be determined. It never describes the code page,
+  which is carried by `source.codepage.note`. `source.version.byte` is the two-digit uppercase
+  hex format byte and `source.version.family` is the engine name. The DBF values of
+  `source.codepage` are unchanged (R17.1).
+- R16.6 `AccessFileReport` SHALL list in `diagnostics` only the diagnostics not attributed to a
+  table. Attribution is one-for-one: each entry of a table's `AccessTable.diagnostics` removes one
+  equal entry (same code, offset, message, expected, found) from the file-wide warning list, so
+  a diagnostic is counted in exactly one report. Each `AccessFileReport.tables[i]` carries `index`
+  (position in `database.tables` and in `tableReports`), `name`, `tableDefPage`, `rowCount`, and
+  `diagnosticCount` (the number attributed to that table). WHEN the parse failed, `error` is
+  listed first, and these facts SHALL be `null` (`source.formatByte`, `source.pageSize`,
+  `source.encrypted`, `encoding`) or `'UNKNOWN'` (`source.engine`), and `tables` and
+  `skippedObjects` SHALL be empty.
+- R16.7 `AccessExhumation` SHALL carry, in table order, one `Report` in `tableReports` per
+  element of `database.tables`; WHEN `ok` is `false` THEN `database` is `null` and `tableReports`
+  is `[]`. The format-neutral builder is `buildReportFromGeneric(generic, input, context)`, where
+  `context` is `GenericReportContext { source: { format, version, codepage }; diagnostics:
+  readonly Diagnostic[]; recordOf?: (diagnostic: Diagnostic) => number | null }`. `recordOf`
+  absent means every diagnostic has a null record. The Access path omits it, because a diagnostic
+  carries a byte offset and no row number can be derived from it without guessing.
 - R16.5 FOR ALL `AccessDatabase` values produced by `parseAccess`, `exhumeAccess(bytes).tableReports`
   SHALL have the same length as `database.tables`, in the same order, and
   `tableReports[i].rows.returned` SHALL equal `database.tables[i].rows.length`.
