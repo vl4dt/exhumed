@@ -93,5 +93,5 @@ absent driver and 950 unmappable bytes, documented above.
 ## Not included
 
 Northwind.mdb, Sample_Database.accdb, the Himalayan Database, and sample files
-of unclear provenance were not copied. The clone at `/tmp/dbfs-project` keeps
-those files out of its public repository for the same reason.
+of unclear provenance were not copied, because their redistribution is not
+clearly licensed.
