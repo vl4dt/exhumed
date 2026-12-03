@@ -22,20 +22,6 @@ import type { ColumnDecodeInput, ColumnDecodeResult } from '../rows.js';
 // A column too short for its type yields null and one diagnostic. All reads are little-endian
 // and named as such. Nothing here throws.
 
-/**
- * Codes this module raises, listed here because codes.ts does not register them yet:
- *   MDB_ROW_BOUNDS_INVALID  (also raised by rows.ts)
- *   MDB_NUMERIC_INVALID
- * Registered in codes.ts by task 22.1.
- */
-type NumericCode = 'MDB_ROW_BOUNDS_INVALID' | 'MDB_NUMERIC_INVALID';
-
-// Same temporary bridge as header.ts and rows.ts. Remove the cast once task 22.1 registers the
-// codes above.
-function code(c: NumericCode): DiagnosticCode {
-  return c as string as DiagnosticCode;
-}
-
 /** Widest NUMERIC magnitude formatted, in decimal digits (R12.3). */
 const MAX_NUMERIC_DIGITS = 28;
 /** Largest NUMERIC scale accepted (R12.3). */
@@ -69,7 +55,7 @@ function readFixed<T>(
     diagnostics: [
       makeDiag(
         src,
-        code('MDB_ROW_BOUNDS_INVALID'),
+        'MDB_ROW_BOUNDS_INVALID',
         page.offsetInFile + at,
         `${width} bytes for a ${typeName} value`,
         found,
@@ -79,7 +65,7 @@ function readFixed<T>(
   if (data === null || available < width || data.end > page.bytes.length || data.start < 0) {
     return fail(`${Math.max(0, available)} bytes in the column`);
   }
-  const r = read(makeSource(page.bytes), data.start, code('MDB_ROW_BOUNDS_INVALID'));
+  const r = read(makeSource(page.bytes), data.start, 'MDB_ROW_BOUNDS_INVALID');
   if (!r.ok) return fail('fewer bytes than the page holds');
   return { value: r.value as ColumnDecodeResult['value'], diagnostics: [] };
 }
@@ -132,7 +118,7 @@ export function decodeNumeric(input: ColumnDecodeInput, scale: number): ColumnDe
     return readFixed(input, 'NUMERIC', NUMERIC_SIZE, readU8);
   }
   const local = makeSource(page.bytes);
-  const c = code('MDB_ROW_BOUNDS_INVALID');
+  const c = 'MDB_ROW_BOUNDS_INVALID';
   const sign = readU8(local, base, c);
   const groups: number[] = [];
   for (let i = 0; i < 4; i++) {
@@ -146,7 +132,7 @@ export function decodeNumeric(input: ColumnDecodeInput, scale: number): ColumnDe
   const invalid = (expected: string): ColumnDecodeResult => ({
     value: null,
     diagnostics: [
-      makeDiag(src, code('MDB_NUMERIC_INVALID'), page.offsetInFile + base + 1, expected, hex(raw)),
+      makeDiag(src, 'MDB_NUMERIC_INVALID', page.offsetInFile + base + 1, expected, hex(raw)),
     ],
   });
 

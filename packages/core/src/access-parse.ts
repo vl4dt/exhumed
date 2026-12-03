@@ -33,14 +33,6 @@ export type { Diagnostic, ParseResult } from './result.js';
 // also copied to `AccessTable.diagnostics`, so a per-table report can list them without
 // filtering the file-wide list.
 
-/** Codes this module raises. Registered in codes.ts by task 22.1. */
-type AccessParseCode = 'MDB_INTERNAL_ERROR';
-
-// Same temporary bridge as access/header.ts. Remove the cast once task 22.1 registers the code.
-function code(c: AccessParseCode): DiagnosticCode {
-  return c as string as DiagnosticCode;
-}
-
 /** Absolute offset of column `i`'s TDEF block when it lies in the first TDEF page, else the page start. */
 function columnBlockOffset(
   header: DatabaseHeader,
@@ -127,7 +119,7 @@ function readTable(
   let pointerValue = 0;
   if (first !== null) {
     const at = tdefLayoutFor(header.engine).numRealIndexes + 4;
-    const read = readU32LE(makeSource(first.bytes), at, code('MDB_INTERNAL_ERROR'));
+    const read = readU32LE(makeSource(first.bytes), at, 'MDB_INTERNAL_ERROR');
     if (read.ok) pointerValue = read.value;
   }
   const pages = iterateTablePages(src, header, entry.id, {
@@ -159,7 +151,8 @@ function readTable(
  * Parses a `.mdb` or `.accdb` file. Never throws, never modifies `bytes`.
  *
  * The outer try/catch is a defect guard (R13.8), not control flow: a defect is reported as
- * `MDB_INTERNAL_ERROR` at offset 0. A defect inside one table is confined to that table.
+ * `MDB_INTERNAL_ERROR` at offset 0. A defect inside one table is confined to that table and
+ * reported as the warning `MDB_TABLE_INTERNAL_ERROR`.
  */
 export function parseAccess(bytes: Uint8Array): ParseResult<AccessDatabase> {
   const warnings: Diagnostic[] = [];
@@ -210,7 +203,7 @@ export function parseAccess(bytes: Uint8Array): ParseResult<AccessDatabase> {
         table = emptyTable(entry, [
           makeDiag(
             src,
-            code('MDB_INTERNAL_ERROR'),
+            'MDB_TABLE_INTERNAL_ERROR',
             at,
             'the table to be read without an internal defect',
             detail,
@@ -246,7 +239,7 @@ export function parseAccess(bytes: Uint8Array): ParseResult<AccessDatabase> {
       ok: false,
       error: makeDiag(
         makeSource(new Uint8Array(0)),
-        code('MDB_INTERNAL_ERROR'),
+        'MDB_INTERNAL_ERROR',
         0,
         'the parser to complete without an internal defect',
         detail,

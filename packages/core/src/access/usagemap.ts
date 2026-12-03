@@ -18,18 +18,6 @@ import { readRowSlot } from './rows.js';
 // [i * (pageSize - 4) * 8, (i + 1) * (pageSize - 4) * 8). A slot of 0 is absent.
 // The start page is used as stored. No alignment is assumed (R4.7).
 
-/**
- * Codes this module raises, listed here because codes.ts does not register them yet:
- *   MDB_USAGE_MAP_UNREADABLE
- * Registered in codes.ts by task 22.1.
- */
-type UsageMapCode = 'MDB_USAGE_MAP_UNREADABLE';
-
-// Same temporary bridge as header.ts. Remove the cast once task 22.1 registers the code above.
-function code(c: UsageMapCode): DiagnosticCode {
-  return c as string as DiagnosticCode;
-}
-
 const MAP_TYPE_INLINE = 0x00;
 const MAP_TYPE_REFERENCE = 0x01;
 const PAGE_TYPE_DATA = 0x01;
@@ -80,7 +68,7 @@ function unreadable(
     diagnostics: [
       makeDiag(
         src,
-        code('MDB_USAGE_MAP_UNREADABLE'),
+        'MDB_USAGE_MAP_UNREADABLE',
         Number.isSafeInteger(at) ? at : 0,
         expected,
         `${found} (usage map at page ${pointer.pageNumber} row ${pointer.rowNumber})`,
@@ -155,7 +143,7 @@ export function readUsageMap(
     const startPage = readU32LE(
       local,
       start + INLINE_START_PAGE_OFFSET,
-      code('MDB_USAGE_MAP_UNREADABLE'),
+      'MDB_USAGE_MAP_UNREADABLE',
     );
     if (!startPage.ok) return fail('an inline map start page', `${rowLength} bytes`);
     collector.addBitmap(page.bytes.subarray(start + INLINE_BITMAP_OFFSET, end), startPage.value);
@@ -166,7 +154,7 @@ export function readUsageMap(
       const pointer = readU32LE(
         local,
         start + REFERENCE_POINTERS_OFFSET + i * 4,
-        code('MDB_USAGE_MAP_UNREADABLE'),
+        'MDB_USAGE_MAP_UNREADABLE',
       );
       if (!pointer.ok) return fail('a bitmap page number', `${rowLength} bytes`);
       if (pointer.value === 0) continue;
@@ -200,7 +188,7 @@ export function readUsageMap(
     diagnostics.push(
       makeDiag(
         src,
-        code('MDB_USAGE_MAP_UNREADABLE'),
+        'MDB_USAGE_MAP_UNREADABLE',
         page.offsetInFile + start,
         `every page in the usage map inside the file of ${pageCount} pages`,
         `${collector.outside} pages beyond the file, the first being page ${collector.firstOutside}; they were not read`,
@@ -221,7 +209,7 @@ function scanForDataPages(src: Source, header: DatabaseHeader, tdefPageNumber: n
   for (let p = 0; p < count; p++) {
     const at = p * pageSize;
     if (src.bytes[at] !== PAGE_TYPE_DATA) continue;
-    const owner = readU32LE(src, at + DATA_PAGE_TDEF_OFFSET, code('MDB_USAGE_MAP_UNREADABLE'));
+    const owner = readU32LE(src, at + DATA_PAGE_TDEF_OFFSET, 'MDB_USAGE_MAP_UNREADABLE');
     if (owner.ok && owner.value === tdefPageNumber) pages.push(p);
   }
   return pages;

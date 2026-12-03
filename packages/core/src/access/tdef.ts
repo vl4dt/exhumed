@@ -9,47 +9,6 @@ import type { DatabaseHeader } from './header.js';
 import { CODE_PAGE_OFFSET } from './header.js';
 import { pageAt, pageType } from './page.js';
 import type { RowColumnLayout } from './rows.js';
-// Table_Definition_Page (TDEF) parsing (R5).
-//
-// Layout (Jackcess JetFormat / TableImpl, read as reference only). Every offset below is measured
-// from the start of the first TDEF page, so the Jet4 header block is 63 bytes long:
-//   0x00      page type, 0x02
-//   0x04      u32 next TDEF page, 0 for none
-//   0x08      u32 tdef_len
-//   0x10      u32 row count (Jet4; 0x0C for Jet3). Includes deleted rows; declared only (R5.7)
-//   0x28      u8 table type (0x4E user, 0x53 system)
-//   0x29      u16 max columns        0x2B u16 variable column count     0x2D u16 column count
-//   0x2F      u32 logical index slots   0x33 u32 real index count
-//   0x37      owned-pages usage map pointer   0x3B free-pages usage map pointer (not read here)
-//   0x3F      real-index entries, 12 bytes each in Jet4 (8 in Jet3)
-//   then      `numCols` column blocks of 25 bytes (18 in Jet3)
-//   then      `numCols` names, each a u16 byte length (u8 in Jet3) and the name bytes
-//   then      index column blocks, logical index info blocks and index names, never read here (R5.5)
-// A continuation page contributes its bytes from offset 8 onward, after the pointer at offset 4.
-//
-// The index definitions sit in two places. Only the short per-real-index entries lie between the
-// header and the column blocks, so they are the only index bytes skipped to reach the columns.
-// The 52-byte (Jet4) and 39-byte (Jet3) index column blocks follow the names and are not needed.
-//
-// Nothing here throws. Every read is checked against the gathered TDEF bytes, loops are bounded
-// by the bytes present, and nothing is allocated from a declared count.
-/**
- * Codes this module raises, listed here because codes.ts does not register them yet:
- *   MDB_TDEF_UNREADABLE
- *   MDB_TDEF_CHAIN_BROKEN
- *   MDB_TDEF_TRUNCATED
- *   MDB_TDEF_TABLE_TYPE_UNKNOWN
- * Registered in codes.ts by task 22.1.
- */
-type TdefCode =
-  | 'MDB_TDEF_UNREADABLE'
-  | 'MDB_TDEF_CHAIN_BROKEN'
-  | 'MDB_TDEF_TRUNCATED'
-  | 'MDB_TDEF_TABLE_TYPE_UNKNOWN';
-// Same temporary bridge as header.ts. Remove the cast once task 22.1 registers the codes above.
-function code(c: TdefCode): DiagnosticCode {
-  return c as string as DiagnosticCode;
-}
 const PAGE_TYPE_TDEF = 0x02;
 /** Page offset of the u32 next-page pointer, both engines. */
 const NEXT_PAGE_OFFSET = 4;
@@ -227,7 +186,7 @@ function gather(
   let total = first.bytes.length;
   const visited = new Set<number>([first.pageNumber]);
   const maxPages = Math.floor(src.length / pageSize) + 1;
-  let next = readU32LE(makeSource(first.bytes), NEXT_PAGE_OFFSET, code('MDB_TDEF_TRUNCATED'));
+  let next = readU32LE(makeSource(first.bytes), NEXT_PAGE_OFFSET, 'MDB_TDEF_TRUNCATED');
   let nextValue = next.ok ? next.value : 0;
   for (let followed = 0; nextValue !== 0 && followed < maxPages; followed++) {
     const page = pageAt(src, pageSize, nextValue);
@@ -235,7 +194,7 @@ function gather(
       diagnostics.push(
         makeDiag(
           src,
-          code('MDB_TDEF_TRUNCATED'),
+          'MDB_TDEF_TRUNCATED',
           nextValue * pageSize,
           `TDEF continuation page ${nextValue} inside the file`,
           'page beyond the end of the file',
@@ -247,7 +206,7 @@ function gather(
       diagnostics.push(
         makeDiag(
           src,
-          code('MDB_TDEF_CHAIN_BROKEN'),
+          'MDB_TDEF_CHAIN_BROKEN',
           page.offsetInFile,
           `TDEF continuation page (type 0x02) not read before, page ${nextValue}`,
           visited.has(nextValue)
@@ -266,7 +225,7 @@ function gather(
     });
     chunks.push(body);
     total += body.length;
-    next = readU32LE(makeSource(page.bytes), NEXT_PAGE_OFFSET, code('MDB_TDEF_TRUNCATED'));
+    next = readU32LE(makeSource(page.bytes), NEXT_PAGE_OFFSET, 'MDB_TDEF_TRUNCATED');
     nextValue = next.ok ? next.value : 0;
   }
   const stream = new Uint8Array(total);
@@ -282,7 +241,7 @@ function hex2(n: number): string {
 }
 /** Reads an unsigned value of `width` bytes at `pos` of the stream, or null when it overruns. */
 function readAt(s: Source, pos: number, width: 1 | 2 | 4): number | null {
-  const c = code('MDB_TDEF_TRUNCATED');
+  const c = 'MDB_TDEF_TRUNCATED';
   const r =
     width === 1 ? readU8(s, pos, c) : width === 2 ? readU16LE(s, pos, c) : readU32LE(s, pos, c);
   return r.ok ? r.value : null;
@@ -346,7 +305,7 @@ export function parseTableDefinition(
   const first = pageAt(src, header.pageSize, firstPageNumber);
   const unreadable = (offset: number, expected: string, found: string): ParseResult<TdefParse> => ({
     ok: false,
-    error: makeDiag(src, code('MDB_TDEF_UNREADABLE'), offset, expected, found),
+    error: makeDiag(src, 'MDB_TDEF_UNREADABLE', offset, expected, found),
     warnings: [],
   });
   if (first === null) {
@@ -388,7 +347,7 @@ export function parseTableDefinition(
     warnings.push(
       makeDiag(
         src,
-        code('MDB_TDEF_TABLE_TYPE_UNKNOWN'),
+        'MDB_TDEF_TABLE_TYPE_UNKNOWN',
         abs(layout.tableType),
         'a table type of 0x4E (user) or 0x53 (system)',
         hex2(tableType),
@@ -433,7 +392,7 @@ export function parseTableDefinition(
     warnings.push(
       makeDiag(
         src,
-        code('MDB_TDEF_TRUNCATED'),
+        'MDB_TDEF_TRUNCATED',
         abs(stoppedAt),
         `${numCols} column blocks of ${layout.columnBlockSize} bytes`,
         `${rawColumns.length} complete column blocks`,
@@ -474,7 +433,7 @@ function readNames(
       warnings.push(
         makeDiag(
           src,
-          code('MDB_TDEF_TRUNCATED'),
+          'MDB_TDEF_TRUNCATED',
           abs(Math.min(pos, s.length)),
           `${count} column names, name ${i} with ${length ?? layout.nameLengthSize} bytes`,
           `${names.length} complete column names`,

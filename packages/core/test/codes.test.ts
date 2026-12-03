@@ -3,11 +3,11 @@ import { CODES } from '../src/codes.js';
 import { LOSS_REASON_EXPLANATIONS } from '../src/report/loss.js';
 
 const REGISTRY_FILE = 'src/codes.ts';
-const KEY_PATTERN = /^(DBF|MEMO)_[A-Z0-9_]+$/;
+const KEY_PATTERN = /^(DBF|MEMO|MDB)_[A-Z0-9_]+$/;
 
 // A code literal is a quoted string that looks like a code. Comments and
 // identifiers such as a constant named DBF_X are not literals.
-const LITERAL = /(['"`])((?:DBF|MEMO)_[A-Z0-9_]+)\1/g;
+const LITERAL = /(['"`])((?:DBF|MEMO|MDB)_[A-Z0-9_]+)\1/g;
 
 function literalsIn(files: Record<string, string>): Map<string, string[]> {
   const found = new Map<string, string[]>();
@@ -22,7 +22,7 @@ function literalsIn(files: Record<string, string>): Map<string, string[]> {
   return found;
 }
 
-const COVERS_CALL = /\bcovers\(\s*'((?:DBF|MEMO)_[A-Z0-9_]+)'/g;
+const COVERS_CALL = /\bcovers\(\s*'((?:DBF|MEMO|MDB)_[A-Z0-9_]+)'/g;
 const TRIGGER_FILE = /^test\/codes\/[^/]+\.test\.ts$/;
 
 // code -> files that call covers() for it, from test/codes/*.test.ts.
@@ -62,15 +62,19 @@ describe('code registry', () => {
     expect(unregistered).toEqual([]);
   });
 
-  it('every CODES key matches ^(DBF|MEMO)_[A-Z0-9_]+$', () => {
+  it('every CODES key matches ^(DBF|MEMO|MDB)_[A-Z0-9_]+$', () => {
     const bad = Object.keys(CODES).filter((key) => !KEY_PATTERN.test(key));
     expect(bad).toEqual([]);
   });
 
   it('design.md section 8 matches CODES on code and severity', () => {
     const table = designTable(inject('designSection8'));
+    // Section 8 belongs to dbf-parser and lists DBF_ and MEMO_ codes only. The MDB_ codes come
+    // from access-parser, whose design.md has no code table to compare against.
     const registry = new Map<string, string>(
-      Object.entries(CODES).map(([code, info]) => [code, info.severity]),
+      Object.entries(CODES)
+        .filter(([code]) => !code.startsWith('MDB_'))
+        .map(([code, info]) => [code, info.severity]),
     );
     expect(table.size).toBeGreaterThan(0);
     const sorted = (m: Map<string, string>): Array<[string, string]> =>

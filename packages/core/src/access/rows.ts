@@ -18,25 +18,6 @@ import type { AccessValue } from './types.js';
 // truncated final page is bounds-checked against the bytes present, not the nominal page size.
 // Positions in the returned structures are page-local byte indexes into `page.bytes`.
 
-/**
- * Codes this module raises, listed here because codes.ts does not register them yet:
- *   MDB_ROW_BOUNDS_INVALID
- *   MDB_OVERFLOW_ROW_UNREADABLE
- *   MDB_RECORD_COUNT_MISMATCH
- *   MDB_DELETED_SLOT_EMPTY
- * Registered in codes.ts by task 22.1.
- */
-type RowsCode =
-  | 'MDB_ROW_BOUNDS_INVALID'
-  | 'MDB_OVERFLOW_ROW_UNREADABLE'
-  | 'MDB_RECORD_COUNT_MISMATCH'
-  | 'MDB_DELETED_SLOT_EMPTY';
-
-// Same temporary bridge as header.ts. Remove the cast once task 22.1 registers the code above.
-function code(c: RowsCode): DiagnosticCode {
-  return c as string as DiagnosticCode;
-}
-
 /** Offset mask of a row-offset-table slot. */
 export const ROW_OFFSET_MASK = 0x1fff;
 /** Slot flag: the row is deleted. */
@@ -76,13 +57,7 @@ function diag(
   expected: string,
   found: string,
 ): Diagnostic {
-  return makeDiag(
-    src,
-    code('MDB_ROW_BOUNDS_INVALID'),
-    page.offsetInFile + localOffset,
-    expected,
-    found,
-  );
+  return makeDiag(src, 'MDB_ROW_BOUNDS_INVALID', page.offsetInFile + localOffset, expected, found);
 }
 
 function fail<T>(diagnostic: Diagnostic): Read<T> {
@@ -134,7 +109,7 @@ function slotRange(
 
 function readSlotValue(page: Page, layout: DataPageLayout, rowNumber: number): number | null {
   const at = layout.slotTableOffset + rowNumber * 2;
-  const v = readU16LE(makeSource(page.bytes), at, code('MDB_ROW_BOUNDS_INVALID'));
+  const v = readU16LE(makeSource(page.bytes), at, 'MDB_ROW_BOUNDS_INVALID');
   return v.ok ? v.value : null;
 }
 
@@ -166,7 +141,7 @@ export function readRowSlots(src: Source, page: Page, fmt: RowFormat): RowSlotTa
   const local = makeSource(page.bytes);
   const diagnostics: Diagnostic[] = [];
 
-  const count = readU16LE(local, layout.rowCountOffset, code('MDB_ROW_BOUNDS_INVALID'));
+  const count = readU16LE(local, layout.rowCountOffset, 'MDB_ROW_BOUNDS_INVALID');
   if (!count.ok) {
     diagnostics.push(
       diag(
@@ -220,7 +195,7 @@ export function readRowSlot(
 ): Read<RowSlot> {
   const layout = layoutFor(fmt);
   const local = makeSource(page.bytes);
-  const count = readU16LE(local, layout.rowCountOffset, code('MDB_ROW_BOUNDS_INVALID'));
+  const count = readU16LE(local, layout.rowCountOffset, 'MDB_ROW_BOUNDS_INVALID');
   if (!count.ok) {
     return fail(
       diag(
@@ -287,12 +262,8 @@ export function readOverflowPointer(src: Source, page: Page, slot: RowSlot): Rea
     const length = slot.range === null ? 0 : slot.range.end - slot.range.start;
     return fail(diag(src, page, at, 'a 4-byte overflow pointer', `${length} bytes`));
   }
-  const raw = readU16LE(makeSource(page.bytes), slot.range.start, code('MDB_ROW_BOUNDS_INVALID'));
-  const high = readU16LE(
-    makeSource(page.bytes),
-    slot.range.start + 2,
-    code('MDB_ROW_BOUNDS_INVALID'),
-  );
+  const raw = readU16LE(makeSource(page.bytes), slot.range.start, 'MDB_ROW_BOUNDS_INVALID');
+  const high = readU16LE(makeSource(page.bytes), slot.range.start + 2, 'MDB_ROW_BOUNDS_INVALID');
   if (!raw.ok || !high.ok) {
     return fail(diag(src, page, slot.range.start, 'a 4-byte overflow pointer', 'fewer bytes'));
   }
@@ -314,7 +285,7 @@ export function readRowColumnCount(
   range: ByteRange,
 ): Read<number> {
   const local = makeSource(page.bytes);
-  const c = code('MDB_ROW_BOUNDS_INVALID');
+  const c = 'MDB_ROW_BOUNDS_INVALID';
   const r =
     layoutFor(fmt).countFieldSize === 1
       ? readU8(local, range.start, c)
@@ -424,7 +395,7 @@ export function readVarOffsetTable(
   maskLength: number,
 ): Read<VarOffsetTable> {
   const local = makeSource(page.bytes);
-  const c = code('MDB_ROW_BOUNDS_INVALID');
+  const c = 'MDB_ROW_BOUNDS_INVALID';
   const dataFloor = range.start + layoutFor(fmt).countFieldSize;
   const bad = (expected: string, found: string): Read<VarOffsetTable> =>
     fail(diag(src, page, range.start, expected, found));
@@ -706,7 +677,7 @@ function followOverflow(
     ok: false,
     diagnostic: makeDiag(
       src,
-      code('MDB_OVERFLOW_ROW_UNREADABLE'),
+      'MDB_OVERFLOW_ROW_UNREADABLE',
       page.offsetInFile + (slot.range?.start ?? 0),
       'a readable row at the overflow pointer target',
       found,
@@ -834,7 +805,7 @@ export function decodeTable(
       diagnostics.push(
         makeDiag(
           src,
-          code('MDB_ROW_BOUNDS_INVALID'),
+          'MDB_ROW_BOUNDS_INVALID',
           Number.isSafeInteger(at) ? at : 0,
           `data page ${pageNumber} inside the file`,
           `a file of ${src.length} bytes`,
@@ -846,7 +817,7 @@ export function decodeTable(
       diagnostics.push(
         makeDiag(
           src,
-          code('MDB_ROW_BOUNDS_INVALID'),
+          'MDB_ROW_BOUNDS_INVALID',
           page.offsetInFile,
           `data page ${pageNumber} with page type 0x01`,
           `page type ${pageType(page)}`,
@@ -886,7 +857,7 @@ export function decodeTable(
     diagnostics.push(
       makeDiag(
         src,
-        code('MDB_DELETED_SLOT_EMPTY'),
+        'MDB_DELETED_SLOT_EMPTY',
         firstEmptyDeletedAt,
         'a deleted record with recoverable bytes',
         `${emptyDeleted} empty deleted slots`,
@@ -898,7 +869,7 @@ export function decodeTable(
     diagnostics.push(
       makeDiag(
         src,
-        code('MDB_RECORD_COUNT_MISMATCH'),
+        'MDB_RECORD_COUNT_MISMATCH',
         declared.offset,
         String(rows.length),
         String(declared.value),

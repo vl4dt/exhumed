@@ -7,16 +7,6 @@ import type { ColumnDecodeInput, ColumnDecodeResult } from '../rows.js';
 // display order. The result is formatted {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX} in uppercase hex.
 // This is a pure byte rearrangement. Nothing here throws.
 
-/**
- * Code this module raises, listed here because codes.ts does not register it yet:
- *   MDB_ROW_BOUNDS_INVALID  (also raised by rows.ts)
- * Registered in codes.ts by task 22.1.
- */
-// Same temporary bridge as numeric.ts. Remove the cast once task 22.1 registers the code above.
-function boundsCode(): DiagnosticCode {
-  return 'MDB_ROW_BOUNDS_INVALID' as string as DiagnosticCode;
-}
-
 /** Stored REPID size in bytes. */
 const GUID_SIZE = 16;
 
@@ -54,7 +44,7 @@ export function decodeGuid(input: ColumnDecodeInput): ColumnDecodeResult {
       diagnostics: [
         makeDiag(
           src,
-          boundsCode(),
+          'MDB_ROW_BOUNDS_INVALID',
           page.offsetInFile + at,
           `${GUID_SIZE} bytes for a REPID value`,
           `${Math.max(0, available)} bytes in the column`,

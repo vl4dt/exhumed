@@ -179,7 +179,10 @@ parseAccess(bytes: Uint8Array): ParseResult<AccessDatabase>
 interface AccessDatabase {
   version: { formatByte: number; subVersionByte: number; engine: AccessEngine };
   pageSize: 2048 | 4096;
-  encoding: { codepage: number | null; textEncoding: 'CP1252' | 'UCS2' };
+  // textEncoding: the codepage actually used for Jet3 text (the DBF Codepage name, e.g. 'CP437',
+  // 'CP850', 'CP1252'; 'CP1252' with MDB_CODEPAGE_UNSUPPORTED when the number is not supported);
+  // 'UCS2' for Jet4/ACE.
+  encoding: { codepage: number | null; textEncoding: string };
   encrypted: boolean;
   tables: AccessTable[];
   skippedObjects: SkippedObject[];
@@ -212,7 +215,7 @@ interface AccessColumn {
       | 'integer' | 'double' | 'currency' | 'decimal' | 'guid' | 'binary' | 'unknown';
   length: number;
   decimals: number;
-  nullable: boolean; // Access columns are nullable unless marked required; see R8
+  nullable: boolean; // always true: TDEF flags carry no required bit; the Required property is out of scope; see R8.2
 }
 
 type AccessValue = string | number | boolean | Uint8Array | null;
@@ -476,9 +479,9 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 
 - R8.1 THE parser SHALL read a `BOOL` Column's value from the Null_Mask bit for that column
   number: bit `1` is `true`, bit `0` is `false`. A `BOOL` Column SHALL NOT be read from Row bytes.
-- R8.2 THE parser SHALL set `nullable: true` on every Column except one whose column flags byte
-  has the "required" semantics the column definition records (design.md names the exact bit);
-  `nullable` describes what the schema declares, not whether any value happens to be null today.
+- R8.2 THE parser SHALL set `AccessColumn.nullable` to `true` for every column, because the TDEF
+  column flags carry no required bit; the Required property lives in the column property map,
+  which is out of scope.
 
 ## R9. DATETIME decoding
 

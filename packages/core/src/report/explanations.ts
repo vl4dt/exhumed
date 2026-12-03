@@ -297,6 +297,206 @@ export const EXPLANATIONS: Readonly<Record<DiagnosticCode, Explanation>> = {
     action:
       'Run the conversion again. If the same result occurs, report the fault and the file type to the supplier of this tool. Do not send the file unless the owner of the data agrees.',
   },
+  MDB_HEADER_TRUNCATED: {
+    meaning: 'The file is shorter than the 21 bytes that every Access database file starts with.',
+    effect: 'No tables were produced. No rows or columns are available.',
+    action:
+      'Obtain a complete copy of the file from the original disk, backup, or sender and run the conversion again.',
+  },
+  MDB_ENGINE_UNRECOGNIZED: {
+    meaning:
+      'The engine name at the start of the file is neither of the two names used by Access database files.',
+    effect: 'No tables were produced. The file was not read further.',
+    action:
+      'Confirm that the file is an Access .mdb or .accdb database. If it is, obtain another copy, because the start of this one is damaged.',
+  },
+  MDB_VERSION_UNKNOWN: {
+    meaning:
+      'The version byte in the file header does not match any Access version known to this tool.',
+    effect:
+      'The file was read using the layout of the engine named in its header. Values are kept with this warning and may be misread if that layout does not apply.',
+    action:
+      'Open the original file in Access, if available, and compare row counts and a few values with the recovered table.',
+  },
+  MDB_DATABASE_ENCRYPTED: {
+    meaning: 'The file is encrypted, or carries an encryption descriptor.',
+    effect: 'No tables were produced. The file was not decrypted, and no data was read from it.',
+    action:
+      'Open the file in Access with its password and save an unencrypted copy, then run the conversion on that copy.',
+  },
+  MDB_SYSTEM_CATALOG_UNREADABLE: {
+    meaning:
+      'The internal list of tables, which Access stores on the second page of the file, cannot be read.',
+    effect: 'No tables were produced. Without the list, the tables in the file cannot be located.',
+    action:
+      'Obtain a complete copy of the file from the original disk, backup, or sender. Use the repair function in Access on the original file if it is available.',
+  },
+  MDB_USAGE_MAP_UNREADABLE: {
+    meaning:
+      'The record of which pages belong to a table cannot be read, or is inconsistent with the file.',
+    effect:
+      'The pages of the file were scanned instead to find the rows of the table. Rows are kept with this warning, and rows that lie outside the scan may be missing.',
+    action:
+      'Compare the row count in the report with the count shown in Access or in the source system.',
+  },
+  MDB_CATALOG_TABLES_CONTAINER_MISSING: {
+    meaning: 'The internal list of tables has no entry that groups the user tables.',
+    effect:
+      'Tables were identified without that grouping. Objects that are not user tables may have been included.',
+    action:
+      'Review the list of tables in the report and discard any that are not part of the original data.',
+  },
+  MDB_TABLE_HIDDEN: {
+    meaning: 'The table was marked hidden in Access.',
+    effect: 'The table is included in the output with its rows. It was not omitted.',
+    action: 'Confirm with the owner of the data whether the hidden table is wanted.',
+  },
+  MDB_CATALOG_ROW_UNREADABLE: {
+    meaning:
+      'An entry in the internal list of tables is damaged, or one of its values is not a number.',
+    effect:
+      'A damaged entry was left out of the list of tables. A non-numeric value was read as zero when the entry was classified. A table may be missing or misclassified.',
+    action:
+      'Compare the list of tables in the report with the tables shown in Access. Obtain another copy of the file if a table is missing.',
+  },
+  MDB_TDEF_UNREADABLE: {
+    meaning: 'The definition of a table, which lists its columns, cannot be read.',
+    effect:
+      'The table is listed with no columns and no rows. The other tables in the file were not affected.',
+    action:
+      'Obtain a complete copy of the file from the original disk, backup, or sender and run the conversion again.',
+  },
+  MDB_TDEF_CHAIN_BROKEN: {
+    meaning:
+      'The definition of a table continues on another page, and that page is not a table definition page.',
+    effect:
+      'Only the part of the definition before the break was used. Columns after the break may be missing.',
+    action:
+      'Compare the columns in the report with the columns in the original database. Obtain another copy of the file if columns are missing.',
+  },
+  MDB_TDEF_TRUNCATED: {
+    meaning:
+      'The definition of a table ends before all of its declared columns, or their names, are present.',
+    effect:
+      'Only the columns that are complete were produced. The table has no rows, because rows cannot be matched to an incomplete column list.',
+    action:
+      'Obtain a complete copy of the file from the original disk, backup, or sender and run the conversion again.',
+  },
+  MDB_RECORD_COUNT_MISMATCH: {
+    meaning:
+      'The row count stored in the table definition differs from the number of rows found in the file.',
+    effect:
+      'The rows found in the file were returned. The stored count was not used. Rows are kept with this warning.',
+    action:
+      'Compare the row count in the report with the count shown in Access. A difference may mean that rows are missing from the file.',
+  },
+  MDB_TDEF_TABLE_TYPE_UNKNOWN: {
+    meaning:
+      'The table type byte is neither the value for a user table nor the value for a system table.',
+    effect:
+      'The table definition was read as it stands. Columns and rows are kept with this warning.',
+    action:
+      'Confirm with the owner of the data that this table is wanted, and compare a few values with the original.',
+  },
+  MDB_ROW_BOUNDS_INVALID: {
+    meaning:
+      'A row, or an entry in a page that locates rows, points outside the page that holds it.',
+    effect:
+      'The affected row or value was set to empty, or the row was left out. Other rows on the page were read.',
+    action:
+      'Compare the row count in the report with the count shown in Access. Obtain another copy of the file if rows are missing.',
+  },
+  MDB_OVERFLOW_ROW_UNREADABLE: {
+    meaning:
+      'A row is stored across two pages, and the stored location of the second part cannot be read.',
+    effect: 'The row was left out of the output.',
+    action:
+      'Obtain a complete copy of the file from the original disk, backup, or sender and run the conversion again.',
+  },
+  MDB_DELETED_SLOT_EMPTY: {
+    meaning:
+      'The file holds one or more deleted rows whose contents were overwritten, so no data remains for them.',
+    effect:
+      'These deleted rows were not returned, because they have no data. One warning is raised per table.',
+    action: 'No action is needed unless the deleted rows were expected to hold data.',
+  },
+  MDB_COLUMN_TYPE_UNKNOWN: {
+    meaning: 'A column has a type code that this tool does not recognize.',
+    effect:
+      'The column is listed with an unknown type. Its values are returned as the bytes stored in the file, and are not converted.',
+    action:
+      'Check the column in Access to find its type. Convert the stored bytes by hand if the values are needed.',
+  },
+  MDB_COLUMN_TYPE_UNSUPPORTED: {
+    meaning: 'A column has a type that this tool does not convert.',
+    effect:
+      'The column is listed with an unknown type. Its values are returned as the bytes stored in the file, and are not converted.',
+    action:
+      'Export the column from Access by another route if the values are needed in a converted form.',
+  },
+  MDB_DATETIME_INVALID: {
+    meaning: 'A date and time value is not a valid calendar date and time.',
+    effect: 'The value was set to empty. The stored bytes are quoted in the diagnostic.',
+    action:
+      'Compare the affected values with the original source and enter them by hand if needed.',
+  },
+  MDB_CODEPAGE_UNSUPPORTED: {
+    meaning:
+      'The file names a text codepage that this tool does not support. The tool supports codepages 437, 850, 852, 866, and 1252.',
+    effect:
+      'Text was decoded as codepage 1252. Characters outside the range shared with that codepage may be wrong.',
+    action:
+      'Check text values that contain accented or non-English characters against the original source.',
+  },
+  MDB_CODEPAGE_UNMAPPABLE_BYTE: {
+    meaning: 'A text value holds a byte that the file codepage does not define.',
+    effect:
+      'The byte was replaced with the Unicode replacement character. One warning is raised per value.',
+    action:
+      'Check the affected values against the original source. Confirm that the file codepage is the one used when the data was entered.',
+  },
+  MDB_TEXT_UNPAIRED_SURROGATE: {
+    meaning: 'A text value holds half of a character pair that cannot be read on its own.',
+    effect:
+      'The half pair was replaced with the Unicode replacement character. One warning is raised per value.',
+    action:
+      'Check the affected values against the original source and enter them by hand if needed.',
+  },
+  MDB_TEXT_TRAILING_BYTE: {
+    meaning:
+      'A text value has an odd number of bytes where each character needs two. One byte is left over at the end.',
+    effect:
+      'The leftover byte was replaced with the Unicode replacement character. The characters before it were read.',
+    action: 'Check the end of the affected values against the original source.',
+  },
+  MDB_NUMERIC_INVALID: {
+    meaning:
+      'A decimal number has a scale or a number of digits outside the range this tool reads.',
+    effect: 'The value was set to empty. The stored bytes are quoted in the diagnostic.',
+    action:
+      'Compare the affected values with the original source and enter them by hand if needed.',
+  },
+  MDB_LONG_VALUE_TRUNCATED: {
+    meaning:
+      'A long text or binary value is shorter than its stored length, because part of it is missing from the file.',
+    effect:
+      'Only the bytes that were present were returned. The value is shorter than the original.',
+    action:
+      'Obtain a complete copy of the file from the original disk, backup, or sender and run the conversion again.',
+  },
+  MDB_TABLE_INTERNAL_ERROR: {
+    meaning: 'One table could not be read because of an unexpected condition in the tool.',
+    effect:
+      'That table has no rows in the output. The other tables in the file are not affected and were read normally.',
+    action:
+      'Run the conversion again. If the same table fails again, report the fault and the file type to the supplier of this tool, and obtain that table from another source. Do not send the file unless the owner of the data agrees.',
+  },
+  MDB_INTERNAL_ERROR: {
+    meaning: 'The tool stopped because of a fault in the tool itself while reading the database.',
+    effect: 'No tables were produced from this file.',
+    action:
+      'Run the conversion again. If the same result occurs, report the fault and the file type to the supplier of this tool. Do not send the file unless the owner of the data agrees.',
+  },
 };
 
 /** Fixed explanation for a code that is not registered (R11.7). */

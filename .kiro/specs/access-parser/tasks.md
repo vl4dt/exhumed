@@ -364,21 +364,21 @@ Conventions for every task:
   - Run `vitest --run`, `tsc --noEmit`, `eslint .`. Ask the user if questions arise before moving
     to the report layer.
 
-- [ ] 22. Codes, export surface, and Report type amendments
-  - [-] 22.1 Add every `MDB_*` code to `codes.ts`
+- [x] 22. Codes, export surface, and Report type amendments
+  - [x] 22.1 Add every `MDB_*` code to `codes.ts`
     - One entry per code referenced in R1-R13, each with `buffer: 'dbf'` (the sole-buffer tag
       reused for Access per design.md "Amendments to existing files" item 2) and a `requirement`
       string naming its criterion.
     - _Requirements: R1-R13 (every MDB_* code), design.md amendment 2_
-  - [~] 22.2 Amend `report/types.ts`: extend `SourceFormat`
+  - [x] 22.2 Amend `report/types.ts`: extend `SourceFormat`
     - `SourceFormat` becomes `'DBF' | 'ACCESS'`. No other existing field in `report/types.ts`
       changes shape or meaning (R17.1).
     - _Requirements: R16.2, R17.1, R17.2_
-  - [~] 22.3 Amend `src/index.ts`: add the new exports
+  - [x] 22.3 Amend `src/index.ts`: add the new exports
     - `exhumeAccess`, `AccessDatabase`, `AccessTable`, `AccessColumn`, `AccessValue`,
       `AccessExhumation`, `AccessFileReport`, removing nothing already exported.
     - _Requirements: R17.3_
-  - [~] 22.4 Run the existing `test/codes.test.ts` and `test/static/exports.test.ts` unchanged
+  - [x] 22.4 Run the existing `test/codes.test.ts` and `test/static/exports.test.ts` unchanged
     - Confirms the new `MDB_*` codes satisfy the existing registry-coverage checks and that
       nothing already exported from the root was removed.
     - _Requirements: R17.1, R17.3_

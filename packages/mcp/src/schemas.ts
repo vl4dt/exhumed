@@ -44,7 +44,7 @@ const ReportSourceCodepageSchema = z.object({
 });
 
 const ReportSourceSchema = z.object({
-  format: z.literal('DBF'),
+  format: z.enum(['DBF', 'ACCESS']),
   inputs: ReportSourceInputsSchema,
   version: ReportSourceVersionSchema.nullable(),
   codepage: ReportSourceCodepageSchema.nullable(),

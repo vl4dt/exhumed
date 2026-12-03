@@ -20,22 +20,6 @@ import type { ColumnDecodeInput, ColumnDecodeResult } from '../rows.js';
 // `planColumn` (index.ts) builds it with `unsupportedColumnDiagnostic`; the decoders here attach
 // no diagnostic of their own. Nothing here throws.
 
-/**
- * Codes this module raises, listed here because codes.ts does not register them yet:
- *   MDB_COLUMN_TYPE_UNSUPPORTED
- *   MDB_COLUMN_TYPE_UNKNOWN
- *   MDB_ROW_BOUNDS_INVALID  (also raised by rows.ts)
- * Registered in codes.ts by task 22.1.
- */
-type UnsupportedCode =
-  'MDB_COLUMN_TYPE_UNSUPPORTED' | 'MDB_COLUMN_TYPE_UNKNOWN' | 'MDB_ROW_BOUNDS_INVALID';
-
-// Same temporary bridge as numeric.ts and guid.ts. Remove the cast once task 22.1 registers the
-// codes above.
-function code(c: UnsupportedCode): DiagnosticCode {
-  return c as string as DiagnosticCode;
-}
-
 /** Source type byte of BINARY. */
 export const TYPE_BINARY = 0x09;
 /** Source type byte of BIGBINARY. */
@@ -79,7 +63,7 @@ function boundsFailure(input: ColumnDecodeInput, expected: string): ColumnDecode
     diagnostics: [
       makeDiag(
         src,
-        code('MDB_ROW_BOUNDS_INVALID'),
+        'MDB_ROW_BOUNDS_INVALID',
         page.offsetInFile + at,
         expected,
         `${available} bytes in the column, page of ${page.bytes.length} bytes`,
@@ -112,7 +96,7 @@ export function unsupportedColumnDiagnostic(
   if (name !== undefined) {
     return makeDiag(
       src,
-      code('MDB_COLUMN_TYPE_UNSUPPORTED'),
+      'MDB_COLUMN_TYPE_UNSUPPORTED',
       offset,
       `a column type this parser decodes${where}`,
       `${name} (source type ${hexByte(sourceType)}), values kept as raw bytes or raw id`,
@@ -120,7 +104,7 @@ export function unsupportedColumnDiagnostic(
   }
   return makeDiag(
     src,
-    code('MDB_COLUMN_TYPE_UNKNOWN'),
+    'MDB_COLUMN_TYPE_UNKNOWN',
     offset,
     `a known column type${where}`,
     `source type ${hexByte(sourceType)}, values kept as raw bytes`,
@@ -148,7 +132,7 @@ function rawValue(input: ColumnDecodeInput, sourceType: number): ColumnDecodeRes
   if (!dataInPage(input) || data === null || data.end - data.start < COMPLEX_ID_SIZE) {
     return boundsFailure(input, `${COMPLEX_ID_SIZE} bytes for a COMPLEX id`);
   }
-  const id = readI32LE(makeSource(page.bytes), data.start, code('MDB_ROW_BOUNDS_INVALID'));
+  const id = readI32LE(makeSource(page.bytes), data.start, 'MDB_ROW_BOUNDS_INVALID');
   if (!id.ok) return boundsFailure(input, `${COMPLEX_ID_SIZE} bytes for a COMPLEX id`);
   return { value: id.value, diagnostics: [] };
 }

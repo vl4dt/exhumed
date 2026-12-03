@@ -1,3 +1,11 @@
+export type {
+  AccessColumn,
+  AccessDatabase,
+  AccessEngine,
+  AccessTable,
+  AccessValue,
+  SkippedObject,
+} from './access/types.js';
 export type { DiagnosticCode } from './codes.js';
 export type { Codepage, DbfColumn, DbfTable, DbfValue, Family } from './dbf/types.js';
 export { exhumeDbf } from './exhume.js';

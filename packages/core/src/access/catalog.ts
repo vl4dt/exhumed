@@ -27,25 +27,6 @@ import { iterateTablePages } from './usagemap.js';
 //
 // Nothing here throws.
 
-/**
- * Codes this module raises, listed here because codes.ts does not register them yet:
- *   MDB_SYSTEM_CATALOG_UNREADABLE
- *   MDB_CATALOG_ROW_UNREADABLE
- *   MDB_CATALOG_TABLES_CONTAINER_MISSING
- *   MDB_TABLE_HIDDEN
- * Registered in codes.ts by task 22.1.
- */
-type CatalogCode =
-  | 'MDB_SYSTEM_CATALOG_UNREADABLE'
-  | 'MDB_CATALOG_ROW_UNREADABLE'
-  | 'MDB_CATALOG_TABLES_CONTAINER_MISSING'
-  | 'MDB_TABLE_HIDDEN';
-
-// Same temporary bridge as header.ts. Remove the cast once task 22.1 registers the codes above.
-function code(c: CatalogCode): DiagnosticCode {
-  return c as string as DiagnosticCode;
-}
-
 /** Fixed page number of the MSysObjects table definition (R4.1). */
 export const SYSTEM_CATALOG_PAGE = 2;
 
@@ -125,7 +106,7 @@ export function classify(entry: CatalogEntry): Classification {
 export function hiddenTableDiagnostic(src: Source, header: DatabaseHeader): Diagnostic {
   return makeDiag(
     src,
-    code('MDB_TABLE_HIDDEN'),
+    'MDB_TABLE_HIDDEN',
     SYSTEM_CATALOG_PAGE * header.pageSize,
     'a visible table',
     'hidden flag 0x08 set',
@@ -145,7 +126,7 @@ function unreadable(
     ok: false,
     error: makeDiag(
       src,
-      code('MDB_SYSTEM_CATALOG_UNREADABLE'),
+      'MDB_SYSTEM_CATALOG_UNREADABLE',
       SYSTEM_CATALOG_PAGE * header.pageSize,
       'a readable table-definition page',
       found,
@@ -213,7 +194,7 @@ export function readSystemCatalog(
         warnings.push(
           makeDiag(
             src,
-            code('MDB_CATALOG_ROW_UNREADABLE'),
+            'MDB_CATALOG_ROW_UNREADABLE',
             SYSTEM_CATALOG_PAGE * header.pageSize,
             'a catalog row with a numeric Id and Type and a text Name',
             `Id ${describe(id)}, Name ${describe(name)}, Type ${describe(type)}; the row was not listed`,
@@ -225,7 +206,7 @@ export function readSystemCatalog(
         warnings.push(
           makeDiag(
             src,
-            code('MDB_CATALOG_ROW_UNREADABLE'),
+            'MDB_CATALOG_ROW_UNREADABLE',
             SYSTEM_CATALOG_PAGE * header.pageSize,
             'a numeric Flags',
             `${describe(flags)} for ${JSON.stringify(name)}; treated as 0`,
@@ -236,7 +217,7 @@ export function readSystemCatalog(
         warnings.push(
           makeDiag(
             src,
-            code('MDB_CATALOG_ROW_UNREADABLE'),
+            'MDB_CATALOG_ROW_UNREADABLE',
             SYSTEM_CATALOG_PAGE * header.pageSize,
             'a numeric ParentId',
             `${describe(parentId)} for ${JSON.stringify(name)}; treated as 0`,
@@ -257,7 +238,7 @@ export function readSystemCatalog(
       warnings.push(
         makeDiag(
           src,
-          code('MDB_CATALOG_TABLES_CONTAINER_MISSING'),
+          'MDB_CATALOG_TABLES_CONTAINER_MISSING',
           SYSTEM_CATALOG_PAGE * header.pageSize,
           'a catalog row named "Tables" that is the parent of the table rows',
           `no such row among ${entries.length} catalog rows; every Type 1 row was considered`,
@@ -305,7 +286,7 @@ function decodeCatalogRows(
   let pointerOffset = SYSTEM_CATALOG_PAGE * header.pageSize;
   if (first !== null) {
     const at = tdefLayoutFor(header.engine).numRealIndexes + 4;
-    const read = readU32LE(makeSource(first.bytes), at, code('MDB_SYSTEM_CATALOG_UNREADABLE'));
+    const read = readU32LE(makeSource(first.bytes), at, 'MDB_SYSTEM_CATALOG_UNREADABLE');
     if (read.ok) pointerValue = read.value;
     pointerOffset = first.offsetInFile + at;
   }

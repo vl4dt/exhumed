@@ -14,12 +14,6 @@ import type { ColumnDecodeInput, ColumnDecodeResult } from '../rows.js';
 /** The part of the database header text decoding depends on. */
 export type TextHeader = Pick<DatabaseHeader, 'engine' | 'codepage'>;
 
-// Same temporary bridge as numeric.ts and guid.ts. Remove the cast once task 22.1 registers
-// MDB_ROW_BOUNDS_INVALID (also raised by rows.ts).
-function boundsCode(): DiagnosticCode {
-  return 'MDB_ROW_BOUNDS_INVALID' as string as DiagnosticCode;
-}
-
 /**
  * Decodes already-assembled text bytes. `absoluteOffset` is the offset of `bytes[0]` in `src`.
  *
@@ -58,7 +52,7 @@ export function decodeTextColumn(header: TextHeader, input: ColumnDecodeInput): 
       diagnostics: [
         makeDiag(
           src,
-          boundsCode(),
+          'MDB_ROW_BOUNDS_INVALID',
           page.offsetInFile + at,
           'a byte range inside the page for a TEXT value',
           data === null ? 'no byte range for the column' : `range ${data.start}..${data.end}`,

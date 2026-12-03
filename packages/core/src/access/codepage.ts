@@ -10,19 +10,6 @@ import type { Diagnostic } from '../result.js';
 // ACE text is UCS-2LE, optionally in the 0xFF 0xFE compressed form, decoded here by hand with
 // no TextDecoder. Nothing here throws and nothing depends on the host locale.
 
-/** Codes this module raises. Registered in codes.ts by task 22.1. */
-type CodepageCode =
-  | 'MDB_CODEPAGE_UNSUPPORTED'
-  | 'MDB_CODEPAGE_UNMAPPABLE_BYTE'
-  | 'MDB_TEXT_UNPAIRED_SURROGATE'
-  | 'MDB_TEXT_TRAILING_BYTE';
-
-// codes.ts does not yet list the MDB_ codes, and makeDiag takes the registry's code type.
-// Same bridge as header.ts. Remove the cast once task 22.1 registers the codes above.
-function code(c: CodepageCode): DiagnosticCode {
-  return c as string as DiagnosticCode;
-}
-
 const REPLACEMENT = 0xfffd;
 const CHUNK = 4096;
 
@@ -60,7 +47,7 @@ export function jet3CodepageFor(
     codepage: 'CP1252',
     diagnostic: makeDiag(
       src,
-      code('MDB_CODEPAGE_UNSUPPORTED'),
+      'MDB_CODEPAGE_UNSUPPORTED',
       fieldOffset,
       'a codepage of 437, 850, 852, 866 or 1252',
       String(codepageField),
@@ -88,7 +75,7 @@ export function decodeJet3Text(
     diagnostics: [
       makeDiag(
         src,
-        code('MDB_CODEPAGE_UNMAPPABLE_BYTE'),
+        'MDB_CODEPAGE_UNMAPPABLE_BYTE',
         baseOffset + firstUnmappable,
         `a byte defined in ${codepage}`,
         bad,
@@ -138,7 +125,7 @@ export function decodeJet4Text(
     }
     let i = start;
     for (; i + 2 <= end; i += 2) {
-      const r = readU16LE(own, i, code('MDB_TEXT_TRAILING_BYTE'));
+      const r = readU16LE(own, i, 'MDB_TEXT_TRAILING_BYTE');
       units[count++] = r.ok ? r.value : REPLACEMENT;
     }
     if (i < end) {
@@ -190,7 +177,7 @@ export function decodeJet4Text(
     diagnostics.push(
       makeDiag(
         src,
-        code('MDB_TEXT_TRAILING_BYTE'),
+        'MDB_TEXT_TRAILING_BYTE',
         baseOffset + trailingAt,
         'an even number of bytes in an uncompressed text segment',
         bytes.subarray(trailingAt, trailingAt + 1),
@@ -201,7 +188,7 @@ export function decodeJet4Text(
     diagnostics.push(
       makeDiag(
         src,
-        code('MDB_TEXT_UNPAIRED_SURROGATE'),
+        'MDB_TEXT_UNPAIRED_SURROGATE',
         baseOffset,
         'surrogate code units in high-then-low pairs',
         `unpaired surrogate ${hex4(firstLone)}`,

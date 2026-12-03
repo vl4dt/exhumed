@@ -1023,6 +1023,11 @@
         "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796282510736
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282945393
       }
     ],
     "22.2 Amend `report/types.ts`: extend `SourceFormat`": [
@@ -1030,6 +1035,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864558
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282512253
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282945449
       }
     ],
     "22.3 Amend `src/index.ts`: add the new exports": [
@@ -1037,6 +1052,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864594
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282513133
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282946148
       }
     ],
     "22.4 Run the existing `test/codes.test.ts` and `test/static/exports.test.ts` unchanged": [
@@ -1044,6 +1069,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864627
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282947168
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283173378
       }
     ],
     "23.1 Refactor `report/build.ts` to expose `buildReportFromGeneric`": [
@@ -1226,6 +1261,13 @@
         "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796282408349
+      }
+    ],
+    "22. Codes, export surface, and Report type amendments": [
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283173443
       }
     ]
   }

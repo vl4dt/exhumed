@@ -11,8 +11,8 @@ import type { DbfTable } from '../dbf/types.js';
  * changing the meaning of a field increases it.
  */
 
-/** Source formats. A later spec extends this union with 'ACCESS'. */
-export type SourceFormat = 'DBF';
+/** Source formats. */
+export type SourceFormat = 'DBF' | 'ACCESS';
 
 export type ReportOutcome = 'RECOVERED' | 'UNREADABLE';
 

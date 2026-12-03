@@ -20,20 +20,6 @@ import { decodeTextBytes } from './text.js';
 // joined once, so the output never exceeds what the file supplied. The chain loop is bounded by a
 // visited set and by a link cap. Nothing here throws.
 
-/**
- * Codes this module raises, listed here because codes.ts does not register them yet:
- *   MDB_LONG_VALUE_TRUNCATED
- *   MDB_ROW_BOUNDS_INVALID  (also raised by rows.ts)
- * Registered in codes.ts by task 22.1.
- */
-type LongValueCode = 'MDB_LONG_VALUE_TRUNCATED' | 'MDB_ROW_BOUNDS_INVALID';
-
-// Same temporary bridge as numeric.ts and guid.ts. Remove the cast once task 22.1 registers the
-// codes above.
-function code(c: LongValueCode): DiagnosticCode {
-  return c as string as DiagnosticCode;
-}
-
 /** Size of the in-row Long_Value header. */
 export const LONG_VALUE_HEADER_SIZE = 12;
 /** Mask of the 30-bit length in the first dword. */
@@ -65,7 +51,7 @@ export interface LongValueHeader {
 export function parseLongValueHeader(bytes: Uint8Array): LongValueHeader | null {
   if (bytes.length < LONG_VALUE_HEADER_SIZE) return null;
   const local = makeSource(bytes);
-  const c = code('MDB_ROW_BOUNDS_INVALID');
+  const c = 'MDB_ROW_BOUNDS_INVALID';
   const first = readU32LE(local, 0, c);
   const pointer = readU32LE(local, 4, c);
   if (!first.ok || !pointer.ok) return null;
@@ -140,7 +126,7 @@ function followChain(src: Source, header: RowFormat, lvh: LongValueHeader): Uint
     seen.add(key);
     const row = lvalRow(src, header, pageNumber, rowNumber);
     if (row === null || row.length < CHAIN_POINTER_SIZE) break;
-    const next = readU32LE(makeSource(row), 0, code('MDB_ROW_BOUNDS_INVALID'));
+    const next = readU32LE(makeSource(row), 0, 'MDB_ROW_BOUNDS_INVALID');
     if (!next.ok) break;
     const chunk = row.subarray(
       CHAIN_POINTER_SIZE,
@@ -183,7 +169,7 @@ export function resolveLongValue(
     diagnostics.push(
       makeDiag(
         src,
-        code('MDB_LONG_VALUE_TRUNCATED'),
+        'MDB_LONG_VALUE_TRUNCATED',
         inRowHeaderOffset,
         `${lvh.length} bytes`,
         `${bytes.length} bytes`,
@@ -217,7 +203,7 @@ function nullResult(
       diagnostics: [
         makeDiag(
           input.src,
-          code('MDB_ROW_BOUNDS_INVALID'),
+          'MDB_ROW_BOUNDS_INVALID',
           input.page.offsetInFile + at,
           expected,
           found,

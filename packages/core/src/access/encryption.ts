@@ -9,15 +9,6 @@ import { DATABASE_KEY_OFFSET, OFFICE_DESCRIPTOR_OFFSET } from './header.js';
 // and no page is decrypted. The function reads two fields that parseDatabaseDefinitionPage
 // already produced and never touches `src` beyond building the diagnostic.
 
-/** Codes this module raises. Registered in codes.ts by task 22.1. */
-type EncryptionCode = 'MDB_DATABASE_ENCRYPTED';
-
-// codes.ts does not yet list the MDB_ codes, and makeDiag takes the registry's code type.
-// Same bridge as header.ts. Remove the cast once task 22.1 registers the code above.
-function code(c: EncryptionCode): DiagnosticCode {
-  return c as string as DiagnosticCode;
-}
-
 export interface EncryptionCheck {
   encrypted: boolean;
   /** Non-null exactly when `encrypted` is true. */
@@ -35,7 +26,7 @@ function hex8(n: number): string {
 }
 
 function refuse(src: Source, offset: number, expected: string, found: string): EncryptionCheck {
-  const base = makeDiag(src, code('MDB_DATABASE_ENCRYPTED'), offset, expected, found);
+  const base = makeDiag(src, 'MDB_DATABASE_ENCRYPTED', offset, expected, found);
   // R3.4: the message states in plain words that the file is encrypted and was not read.
   const refusalDiagnostic: Diagnostic = {
     ...base,

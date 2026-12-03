@@ -9,16 +9,6 @@ import type { AccessEngine } from './types.js';
 // Database definition page (page 0): engine name, format and sub-version bytes, the masked
 // region holding the code page and database key, and the Office encryption descriptor length.
 
-/** Codes this module raises. Registered in codes.ts by task 22.1. */
-type HeaderCode = 'MDB_HEADER_TRUNCATED' | 'MDB_ENGINE_UNRECOGNIZED' | 'MDB_VERSION_UNKNOWN';
-
-// codes.ts does not yet list the MDB_ codes, and makeDiag and the read helpers take the
-// registry's code type. This is the only place the gap is bridged. Remove the cast once
-// task 22.1 registers the codes above.
-function code(c: HeaderCode): DiagnosticCode {
-  return c as string as DiagnosticCode;
-}
-
 export const ENGINE_NAME_OFFSET = 0x04;
 export const ENGINE_NAME_LENGTH = 15;
 export const FORMAT_BYTE_OFFSET = 0x14;
@@ -119,7 +109,7 @@ export function parseDatabaseDefinitionPage(src: Source): ParseResult<DatabaseHe
     return fail(
       makeDiag(
         src,
-        code('MDB_HEADER_TRUNCATED'),
+        'MDB_HEADER_TRUNCATED',
         src.length,
         String(MIN_HEADER_LENGTH),
         String(src.length),
@@ -128,18 +118,13 @@ export function parseDatabaseDefinitionPage(src: Source): ParseResult<DatabaseHe
   }
 
   // R1.2: compared as bytes, not decoded as text.
-  const name = sliceBytes(
-    src,
-    ENGINE_NAME_OFFSET,
-    ENGINE_NAME_LENGTH,
-    code('MDB_HEADER_TRUNCATED'),
-  );
+  const name = sliceBytes(src, ENGINE_NAME_OFFSET, ENGINE_NAME_LENGTH, 'MDB_HEADER_TRUNCATED');
   if (!name.ok) return fail(name.diagnostic);
   if (!matchesAscii(name.value, JET_NAME) && !matchesAscii(name.value, ACE_NAME)) {
     return fail(
       makeDiag(
         src,
-        code('MDB_ENGINE_UNRECOGNIZED'),
+        'MDB_ENGINE_UNRECOGNIZED',
         ENGINE_NAME_OFFSET,
         `"${JET_NAME}" or "${ACE_NAME}"`,
         name.value,
@@ -148,9 +133,9 @@ export function parseDatabaseDefinitionPage(src: Source): ParseResult<DatabaseHe
   }
 
   // R1.3-R1.5.
-  const format = readU8(src, FORMAT_BYTE_OFFSET, code('MDB_HEADER_TRUNCATED'));
+  const format = readU8(src, FORMAT_BYTE_OFFSET, 'MDB_HEADER_TRUNCATED');
   if (!format.ok) return fail(format.diagnostic);
-  const sub = readU8(src, SUBVERSION_BYTE_OFFSET, code('MDB_HEADER_TRUNCATED'));
+  const sub = readU8(src, SUBVERSION_BYTE_OFFSET, 'MDB_HEADER_TRUNCATED');
   if (!sub.ok) return fail(sub.diagnostic);
 
   const warnings: Diagnostic[] = [];
@@ -161,7 +146,7 @@ export function parseDatabaseDefinitionPage(src: Source): ParseResult<DatabaseHe
     warnings.push(
       makeDiag(
         src,
-        code('MDB_VERSION_UNKNOWN'),
+        'MDB_VERSION_UNKNOWN',
         FORMAT_BYTE_OFFSET,
         'a format byte of 0x00, 0x01, 0x02, 0x03, 0x05 or 0x06',
         `0x${hex2(formatByte)}`,
@@ -173,7 +158,7 @@ export function parseDatabaseDefinitionPage(src: Source): ParseResult<DatabaseHe
   const pageSize: 2048 | 4096 = engine === 'JET3' ? 2048 : 4096;
   if (src.length < pageSize) {
     return fail(
-      makeDiag(src, code('MDB_HEADER_TRUNCATED'), src.length, String(pageSize), String(src.length)),
+      makeDiag(src, 'MDB_HEADER_TRUNCATED', src.length, String(pageSize), String(src.length)),
     );
   }
 
@@ -186,15 +171,15 @@ export function parseDatabaseDefinitionPage(src: Source): ParseResult<DatabaseHe
   prefix.set(region, MASKED_REGION_OFFSET);
 
   // R2.3, R2.2.
-  const codepage = readU16LE(unmasked, CODE_PAGE_OFFSET, code('MDB_HEADER_TRUNCATED'));
+  const codepage = readU16LE(unmasked, CODE_PAGE_OFFSET, 'MDB_HEADER_TRUNCATED');
   if (!codepage.ok) return fail(codepage.diagnostic);
-  const key = readU32LE(unmasked, DATABASE_KEY_OFFSET, code('MDB_HEADER_TRUNCATED'));
+  const key = readU32LE(unmasked, DATABASE_KEY_OFFSET, 'MDB_HEADER_TRUNCATED');
   if (!key.ok) return fail(key.diagnostic);
 
   // Unmasked field past the masked region, read from the original bytes (R3.2).
   let descriptorLength: number | null = null;
   if (engine.startsWith('ACE_')) {
-    const d = readU16LE(src, OFFICE_DESCRIPTOR_OFFSET, code('MDB_HEADER_TRUNCATED'));
+    const d = readU16LE(src, OFFICE_DESCRIPTOR_OFFSET, 'MDB_HEADER_TRUNCATED');
     if (!d.ok) return fail(d.diagnostic);
     descriptorLength = d.value;
   }

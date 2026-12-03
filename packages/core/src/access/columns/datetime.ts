@@ -13,18 +13,6 @@ import type { ColumnDecodeInput, ColumnDecodeResult } from '../rows.js';
 // The calendar date comes from integer arithmetic on a day number. No `Date` object is used,
 // so the result does not depend on the host time zone or runtime.
 
-/**
- * Codes this module raises, listed here because codes.ts does not register them yet:
- *   MDB_DATETIME_INVALID
- * Registered in codes.ts by task 22.1.
- */
-type DatetimeCode = 'MDB_DATETIME_INVALID';
-
-// Same temporary bridge as header.ts. Remove the cast once task 22.1 registers the code above.
-function code(c: DatetimeCode): DiagnosticCode {
-  return c as string as DiagnosticCode;
-}
-
 const MS_PER_DAY = 86_400_000;
 /** Julian day number of the epoch 1899-12-30 (proleptic Gregorian). */
 const EPOCH_JULIAN_DAY = 2_415_019;
@@ -86,7 +74,7 @@ export function formatAccessDatetime(value: number): string | null {
 function invalid(input: ColumnDecodeInput, start: number, found: Uint8Array): ColumnDecodeResult {
   const d: Diagnostic = makeDiag(
     input.src,
-    code('MDB_DATETIME_INVALID'),
+    'MDB_DATETIME_INVALID',
     input.page.offsetInFile + start,
     EXPECTED,
     found,
@@ -109,7 +97,7 @@ export function decodeDatetime(input: ColumnDecodeInput): ColumnDecodeResult {
     const from = Math.min(Math.max(Number.isSafeInteger(start) ? start : 0, 0), bytes.length);
     return invalid(input, from, bytes.slice(from, Math.max(from, end)));
   }
-  const read = readF64LE(makeSource(bytes), start, code('MDB_DATETIME_INVALID'));
+  const read = readF64LE(makeSource(bytes), start, 'MDB_DATETIME_INVALID');
   // Unreachable after the length check above; kept so a read failure still reports an absolute
   // offset instead of the page-local one the reader would give.
   if (!read.ok) return invalid(input, start, bytes.slice(start, end));
