@@ -423,26 +423,26 @@ markers).
 - [x] 29. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 30. Build the row preview
-  - [~] 30.1 Add `packages/web/test/row-preview/arbitraries.ts`
+- [x] 30. Build the row preview
+  - [x] 30.1 Add `packages/web/test/row-preview/arbitraries.ts`
     - Generated rows of `DbfValue`/`AccessValue` including `null`, `0`, `-0`, `""`,
       arbitrary `Uint8Array`s, booleans, and strings longer than
       `Cell_Display_Limit` built from surrogate pairs
     - _Requirements: 11.2, 11.3, 11.4, 11.5_
-  - [~] 30.2 Write the value-distinction property test
+  - [x] 30.2 Write the value-distinction property test
     - **Property 25: The row preview distinguishes `null`, `0`, `""`, bytes, and
       booleans**
     - **Validates: Requirements 11.2, 11.3, 11.4**
-  - [~] 30.3 Write the cell-truncation property test
+  - [x] 30.3 Write the cell-truncation property test
     - **Property 26: Long preview cells are truncated with an accurate remainder
       count**
     - **Validates: Requirements 11.5**
-  - [~] 30.4 Implement `packages/web/src/components/RowPreview.tsx`
+  - [x] 30.4 Implement `packages/web/src/components/RowPreview.tsx`
     - Bounded row rendering, deleted-column marker, value-kind formatting, cell
       truncation, row-count statement, caption and scoped headers
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 14.6_
 
-- [~] 31. Checkpoint — ensure all tests pass
+- [x] 31. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 32. Build the Access table list

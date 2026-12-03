@@ -249,6 +249,12 @@ export const strings = {
     truncatedCell: (remaining: number): string =>
       `[${formatCount(remaining)} more characters not shown]`,
     deletedRow: 'Deleted',
+    deletedColumn: 'Record status',
+    nullValue: '[null]',
+    emptyString: '[empty text]',
+    trueValue: 'true',
+    falseValue: 'false',
+    noRows: 'The table holds no rows.',
     tablePicker: 'Tables in this file',
   },
   download: {

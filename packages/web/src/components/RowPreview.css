@@ -1,0 +1,67 @@
+/*
+ * Row preview (requirements 11, 14.6). Tokens only. Data is set in the mono font.
+ * The scroll container owns horizontal overflow so a wide table never widens the page.
+ */
+.row-preview {
+  max-inline-size: 100%;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+}
+.row-preview__scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-panel);
+}
+.row-preview__table {
+  border-collapse: collapse;
+  min-inline-size: 100%;
+}
+.row-preview__table caption {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+.row-preview__table th,
+.row-preview__table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: var(--border-width) solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+  max-inline-size: 40ch;
+  overflow-wrap: anywhere;
+}
+.row-preview__table thead th {
+  color: var(--color-text);
+  background: var(--color-raised);
+  border-bottom-width: var(--border-width-heavy);
+}
+.row-preview__deleted {
+  color: var(--color-amber);
+  white-space: nowrap;
+}
+.cell--null,
+.cell--empty {
+  color: var(--color-muted);
+  font-style: italic;
+}
+.cell--empty {
+  border-inline-start: var(--border-width-heavy) solid var(--color-border);
+}
+.cell--boolean {
+  color: var(--color-cold);
+}
+.row-preview__more {
+  margin-inline-start: var(--space-2);
+  color: var(--color-muted);
+  font-style: italic;
+}
+.row-preview__note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-muted);
+}
