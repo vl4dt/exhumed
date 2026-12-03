@@ -12,6 +12,8 @@ const CodepageSelectionSchema = z.enum([
   'LANGUAGE_DRIVER',
   'DEFAULT_DRIVER_ABSENT',
   'DEFAULT_DRIVER_UNSUPPORTED',
+  'ACCESS_HEADER',
+  'ACCESS_UCS2',
 ]);
 
 const CheckOutcomeSchema = z.enum(['passed', 'failed', 'not_run']);
@@ -38,7 +40,7 @@ const ReportSourceVersionSchema = z.object({
 
 const ReportSourceCodepageSchema = z.object({
   name: z.string(),
-  languageDriverByte: z.number(),
+  languageDriverByte: z.number().nullable(),
   selection: CodepageSelectionSchema,
   note: z.string().nullable(),
 });

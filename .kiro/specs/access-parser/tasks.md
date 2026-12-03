@@ -403,32 +403,32 @@ Conventions for every task:
 - [x] 24. Checkpoint - report-layer amendments pass, DBF reports unaffected
   - Run `vitest --run`, `tsc --noEmit`, `eslint .`. Ask the user if questions arise.
 
-- [ ] 25. Access report adapter and file-level report
-  - [~] 25.1 Implement `report/access-adapter.ts`
+- [x] 25. Access report adapter and file-level report
+  - [x] 25.1 Implement `report/access-adapter.ts`
     - `accessTableToGeneric(table: AccessTable): GenericTable`, parallel to `dbf-adapter.ts`:
       transposes rows into per-column values, copies `deleted`, `declaredRowCount`/
       `computedRowCount` from `table.header`, `hasDeletionConcept: true`.
     - _Requirements: R16.1_
-  - [~] 25.2 Implement `report/access-file-report.ts`
+  - [x] 25.2 Implement `report/access-file-report.ts`
     - `buildAccessFileReport(result, input)`: the `AccessFileReport` shape design.md specifies
       (`schemaVersion: 2`, reusing the shared `STATEMENT` constant, R16.2), the `ok: false` path
       (`outcome: 'UNREADABLE'`, empty `tableReports` is the caller's concern in `access-exhume.ts`,
       not this function's — this function only builds the file-level section, R16.3), and the
       top-level defect guard mirroring `buildReport`'s own (never throws).
     - _Requirements: R16.2, R16.3_
-  - [~] 25.3 Write unit tests for `buildAccessFileReport`
+  - [x] 25.3 Write unit tests for `buildAccessFileReport`
     - An `ok: true` result with two tables and one skipped object, and an `ok: false` result
       (encrypted file), asserting the shape and the `UNREADABLE` path.
     - _Requirements: R16.2, R16.3_
 
-- [ ] 26. `exhumeAccess` entry point
-  - [~] 26.1 Implement `access-exhume.ts`
+- [x] 26. `exhumeAccess` entry point
+  - [x] 26.1 Implement `access-exhume.ts`
     - `exhumeAccess(bytes)`: calls `parseAccess`, hashes `bytes`, builds the file report via task
       25.2, and for an `ok: true` result maps each `AccessTable` through `accessTableToGeneric`
       (task 25.1) and `buildReportFromGeneric` (task 23.1) into `tableReports: Report[]` in table
       order (R16.1, R16.4, R16.5); top-level `try`/`catch` guard mirroring `exhumeDbf`'s own.
     - _Requirements: R16.1, R16.3, R16.4, R16.5_
-  - [~] 26.2 Write property test for multi-table report parity
+  - [x] 26.2 Write property test for multi-table report parity
     - **Property 7: Multi-table report parity**
     - **Validates: Requirements 16.5, 16.1, 16.4**
 

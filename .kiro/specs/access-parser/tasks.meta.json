@@ -1171,6 +1171,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864823
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283627445
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796284035108
       }
     ],
     "25.2 Implement `report/access-file-report.ts`": [
@@ -1178,6 +1188,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864858
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283628222
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796284036591
       }
     ],
     "25.3 Write unit tests for `buildAccessFileReport`": [
@@ -1185,6 +1205,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864896
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796284043522
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796284171744
       }
     ],
     "26.1 Implement `access-exhume.ts`": [
@@ -1192,6 +1222,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864927
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796284044157
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796284170736
       }
     ],
     "26.2 Write property test for multi-table report parity": [
@@ -1199,6 +1239,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864961
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796284172543
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796284355409
       }
     ],
     "27. Real-sample verification against `samples/access/`": [
@@ -1325,6 +1375,20 @@
         "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796283528580
+      }
+    ],
+    "25. Access report adapter and file-level report": [
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796284171815
+      }
+    ],
+    "26. `exhumeAccess` entry point": [
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796284355460
       }
     ]
   }

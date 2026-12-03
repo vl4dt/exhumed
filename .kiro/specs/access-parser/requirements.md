@@ -641,6 +641,15 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
   and every DBF-specific field of `ReportSource`/`ReportColumn` populated from the Access table's
   equivalent facts through `report/access-adapter.ts`, so existing report-consuming code (CLI,
   MCP, web, once they exist) needs no Access-specific branch to render a single table's report.
+- R16.4a `source.codepage` of an Access `Report` SHALL be non-null whenever the parse succeeded,
+  and SHALL carry `languageDriverByte: null` (Access has no language driver byte). WHEN the engine
+  is `JET3` THEN `selection` SHALL be `'ACCESS_HEADER'` and `name` SHALL be the Codepage actually
+  used (`encoding.textEncoding`); WHEN the header number is unsupported THEN `name` SHALL be
+  `CP1252` and `note` SHALL name the number and state that `CP1252` was assumed (matching
+  `MDB_CODEPAGE_UNSUPPORTED`). WHEN the engine is `JET4`, `ACE_*` or `UNKNOWN` THEN `selection`
+  SHALL be `'ACCESS_UCS2'`, `name` SHALL be `'UCS-2'`, and `note` SHALL state that text is stored
+  as UCS-2 and no code page applies. `source.version.note` SHALL concern the engine only. The
+  DBF values of `source.codepage` are unchanged (R17.1).
 - R16.5 FOR ALL `AccessDatabase` values produced by `parseAccess`, `exhumeAccess(bytes).tableReports`
   SHALL have the same length as `database.tables`, in the same order, and
   `tableReports[i].rows.returned` SHALL equal `database.tables[i].rows.length`.

@@ -8,6 +8,15 @@ describe('package root export surface', () => {
     expect(typeof root.renderReportText).toBe('function');
   });
 
+  it('exports exhumeAccess as a function', () => {
+    expect(typeof root.exhumeAccess).toBe('function');
+  });
+
+  it('does not export parseAccess', () => {
+    expect(Object.prototype.hasOwnProperty.call(root, 'parseAccess')).toBe(false);
+    expect('parseAccess' in root).toBe(false);
+  });
+
   it('exports BANNED_TERMS as a frozen array of strings', () => {
     expect(Array.isArray(root.BANNED_TERMS)).toBe(true);
     expect(Object.isFrozen(root.BANNED_TERMS)).toBe(true);

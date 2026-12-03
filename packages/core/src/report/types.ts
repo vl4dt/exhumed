@@ -1,3 +1,4 @@
+import type { AccessDatabase, AccessEngine, SkippedObject } from '../access/types.js';
 import type { DbfTable } from '../dbf/types.js';
 
 /**
@@ -16,8 +17,17 @@ export type SourceFormat = 'DBF' | 'ACCESS';
 
 export type ReportOutcome = 'RECOVERED' | 'UNREADABLE';
 
+/**
+ * How the text encoding was chosen. The first three are DBF language-driver outcomes.
+ * ACCESS_HEADER: Jet3 text; the code page number was read from the Access header (offset 0x3C).
+ * ACCESS_UCS2: Jet4/ACE text; stored as UCS-2, no code page applies.
+ */
 export type CodepageSelection =
-  'LANGUAGE_DRIVER' | 'DEFAULT_DRIVER_ABSENT' | 'DEFAULT_DRIVER_UNSUPPORTED';
+  | 'LANGUAGE_DRIVER'
+  | 'DEFAULT_DRIVER_ABSENT'
+  | 'DEFAULT_DRIVER_UNSUPPORTED'
+  | 'ACCESS_HEADER'
+  | 'ACCESS_UCS2';
 
 export type CheckOutcome = 'passed' | 'failed' | 'not_run';
 
@@ -43,8 +53,10 @@ export interface ReportSourceVersion {
 }
 
 export interface ReportSourceCodepage {
+  /** The encoding used: a Codepage name, or 'UCS-2' for Jet4/ACE text. */
   name: string;
-  languageDriverByte: number;
+  /** Null when the format has no language driver byte (Access). */
+  languageDriverByte: number | null;
   selection: CodepageSelection;
   note: string | null;
 }
@@ -154,6 +166,65 @@ export interface ReportInput {
   dbfSha256?: string;
   memoSha256?: string;
 }
+
+/**
+ * File-level section of an Access report, schema version 2. It is a separate type from
+ * `Report` (schemaVersion 1), which is unchanged. Property order is the emission order.
+ *
+ * `source.engine`, `formatByte`, `pageSize`, `encrypted` and `encoding` are null or 'UNKNOWN'
+ * when the parse failed, because the parse result then carries no database facts.
+ */
+export interface AccessFileReportSource {
+  format: 'ACCESS';
+  engine: AccessEngine;
+  /** Two uppercase hexadecimal digits, or null when the parse failed. */
+  formatByte: string | null;
+  pageSize: 2048 | 4096 | null;
+  encrypted: boolean | null;
+  input: ReportInputFile;
+}
+
+export interface AccessFileReportEncoding {
+  /** Raw codepage number from the header; null when the file declares none. */
+  codepage: number | null;
+  /** The text encoding actually used to decode text values. */
+  textEncoding: string;
+}
+
+export interface AccessFileReportTable {
+  /** Position in `database.tables` and in `tableReports`. */
+  index: number;
+  name: string;
+  tableDefPage: number;
+  rowCount: number;
+  /** Number of diagnostics attributed to this table; listed in that table's own report. */
+  diagnosticCount: number;
+}
+
+export interface AccessFileReportSummary {
+  tableCount: number;
+  skippedObjectCount: number;
+  errorCount: number;
+  warningCount: number;
+}
+
+export interface AccessFileReport {
+  schemaVersion: 2;
+  statement: string;
+  outcome: ReportOutcome;
+  source: AccessFileReportSource;
+  /** Null when the parse failed. */
+  encoding: AccessFileReportEncoding | null;
+  tables: AccessFileReportTable[];
+  skippedObjects: SkippedObject[];
+  /** File-level diagnostics only: those not attributed to any table. */
+  diagnostics: ReportDiagnosticEntry[];
+  summary: AccessFileReportSummary;
+}
+
+export type AccessExhumation =
+  | { ok: true; database: AccessDatabase; fileReport: AccessFileReport; tableReports: Report[] }
+  | { ok: false; database: null; fileReport: AccessFileReport; tableReports: [] };
 
 export type Exhumation =
   { ok: true; table: DbfTable; report: Report } | { ok: false; table: null; report: Report };

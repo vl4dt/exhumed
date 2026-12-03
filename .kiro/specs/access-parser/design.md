@@ -146,7 +146,13 @@ packages/core/src/
   access-exhume.ts         exhumeAccess(bytes): AccessExhumation — hashing + multi-report assembly
   report/
     access-adapter.ts      accessTableToGeneric(table: AccessTable): GenericTable — parallel to
-                         dbf-adapter.ts; the only Access-specific function on the report path
+                         dbf-adapter.ts; the only Access-specific function on the report path.
+                         `accessReportContext` fills `source.codepage` with `languageDriverByte:
+                         null` and selection `ACCESS_HEADER` (Jet3: Codepage used, read from the
+                         header at 0x3C; unsupported number: CP1252 plus a note) or `ACCESS_UCS2`
+                         (Jet4/ACE: name `UCS-2`, note that no code page applies). `types.ts`
+                         widens `languageDriverByte` to `number | null` and `CodepageSelection`
+                         with those two values; DBF output is unchanged (R16.4a, R17.1).
     access-file-report.ts  buildAccessFileReport(result, input): AccessFileReport — the new,
                          Access-only file-level section (R16.2)
     types.ts (amended)     SourceFormat gains 'ACCESS' (already anticipated by a comment in this

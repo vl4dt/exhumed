@@ -90,9 +90,15 @@ function renderSource(out: string[], source: Rec): void {
     out.push('Codepage: not available');
   } else {
     const c = rec(codepage);
-    out.push(
-      `Codepage: ${str(c['name'])}, language driver byte ${num(c['languageDriverByte'])}, selection ${str(c['selection'])}`,
-    );
+    if (c['selection'] === 'ACCESS_HEADER') {
+      out.push(`Codepage: ${str(c['name'])}, read from the Access file header`);
+    } else if (c['selection'] === 'ACCESS_UCS2') {
+      out.push(`Text encoding: ${str(c['name'])}`);
+    } else {
+      out.push(
+        `Codepage: ${str(c['name'])}, language driver byte ${num(c['languageDriverByte'])}, selection ${str(c['selection'])}`,
+      );
+    }
     if (c['note'] !== null && c['note'] !== undefined) out.push(`Codepage note: ${str(c['note'])}`);
   }
 }
