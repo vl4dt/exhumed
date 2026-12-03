@@ -305,6 +305,8 @@ constructs the `Worker`, posts messages, and listens, never importing `exhumeDbf
 `exhumeAccess` itself (enforced by the same kind of static import test core/cli/mcp
 already run, scoped to `src/` outside `worker/exhume.worker.ts`).
 
+**Test seam (added with task 18.1).** The worker logic lives in `src/worker/handler.ts` as `createHandler(deps: { exhumeDbf(bytes, memo?): Exhumation; exhumeAccess(bytes): AccessExhumation }): (msg: WorkerRequest) => WorkerResponse`, which keeps the last run so `'preview'` can slice it; `handler.ts` also owns `WorkerRequest`/`WorkerResponse`, imports `classifyInput` and `buildOutputSet` directly (pure), and receives the two parsers only through `deps`, never by import. `exhume.worker.ts` imports the real `exhumeDbf`/`exhumeAccess`, calls `createHandler`, and only wires `self.onmessage`/`postMessage`, so it remains the one file the static test allows to import them. Tests (18.2 to 18.6) pass the counting fake from `test/worker/arbitraries.ts` as `deps`.
+
 ### 9. `packages/web/src/worker/client.ts` (new, runs on the main thread)
 
 ```ts
@@ -400,6 +402,7 @@ No new Core report schema. New plain types, all already shown above:
 `WorkerRequest`/`WorkerResponse` (web, worker protocol), `TokenPair` (web, theme),
 `ZipEntryInput`/`ZipResult` (web, zip).
 
+The type, `PREVIEW_LIMIT` (50), and the shared row-slicing helper `sliceTablePreview` live in `packages/web/src/model/table-preview.ts`.
 ```ts
 // packages/web/src/model/table-preview.ts
 export interface TablePreview {
