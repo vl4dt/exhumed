@@ -407,6 +407,29 @@ describe('writeAccess, other forms and engines', () => {
     expect(found).toBe(true);
   });
 
+  it('writes an owned-deleted overflow target on a page that carries the table TDEF pointer', () => {
+    const spec = baseSpec();
+    const row = spec.tables[0]?.rows[0];
+    if (row !== undefined) {
+      row.overflow = true;
+      row.overflowPlacement = 'owned-deleted';
+    }
+    const file = writeAccess(spec).bytes;
+    let stubs = 0;
+    for (let n = 0; n < file.length / PAGE; n++) {
+      const p = page(file, n);
+      if (u8(p, 0) !== 0x01 || u32(p, 4) !== 3) continue;
+      const slot = rowSlot(p, 0);
+      if ((slot.flags & 0x4000) === 0) continue;
+      stubs++;
+      const target = u32(slot.bytes, 0);
+      const targetPage = page(file, target >>> 8);
+      expect(u32(targetPage, 4)).toBe(3);
+      expect(rowSlot(targetPage, target & 0xff).flags).toBe(0x8000);
+    }
+    expect(stubs).toBe(1);
+  });
+
   it('writes an Ace file: engine name, format byte and the unmasked descriptor length at 0x299', () => {
     const spec: AccessSpec = {
       engine: 'ACE_2007',

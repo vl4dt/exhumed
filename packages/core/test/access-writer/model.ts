@@ -144,6 +144,8 @@ export type AccessCellSpec =
   /** Exact stored bytes for the column, written as given. For hostile or undecodable content. */
   | { kind: 'raw'; bytes: Uint8Array };
 
+export type OverflowPlacement = 'unowned' | 'owned-deleted';
+
 export interface AccessRowSpec {
   /** Sets the 0x8000 deleted flag on the row's slot. */
   deleted: boolean;
@@ -152,6 +154,13 @@ export interface AccessRowSpec {
    * the 0x4000 flag. Combined with `deleted` it exercises R6.8.
    */
   overflow?: boolean;
+  /**
+   * Where the overflow target sits. `unowned` (default): a page with TDEF pointer 0 that the
+   * owned-pages map does not list. `owned-deleted`: a page the table owns (TDEF pointer set, in
+   * the owned-pages map), the target slot flagged `0x8000`, the Jackcess layout. Both placements
+   * flag the target slot deleted. Ignored unless `overflow` is set.
+   */
+  overflowPlacement?: OverflowPlacement;
   /** One entry per `AccessTableSpec.columns` entry. A missing entry is treated as null. */
   cells: AccessCellSpec[];
   /**
@@ -171,6 +180,8 @@ export interface AccessTableSpec {
   dataPageCount?: number;
   /** Extra TDEF continuation pages to chain, for R5.2 tests. Defaults to 0. */
   tdefContinuationPages?: number;
+  /** Real indexes to declare: 12-byte entries before the column blocks (Jackcess Jet4 sizes). */
+  realIndexCount?: number;
 }
 
 /**

@@ -278,6 +278,11 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796274707747
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796274879594
       }
     ],
     "7.2 Write unit tests for each encryption branch": [
@@ -285,6 +290,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863072
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796274880595
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275059872
       }
     ],
     "7.3 Write property test for encryption refusal and no page reads beyond page 0": [
@@ -292,6 +307,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863106
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796274882099
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275060220
       }
     ],
     "8.1 Implement `access/rows.ts` row-boundary and null-mask helpers": [
@@ -299,6 +324,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863139
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796274882376
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275061730
       }
     ],
     "8.2 Implement `decodeRow` and `decodeTable` in `access/rows.ts`": [
@@ -306,6 +341,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863174
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275061969
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275249881
       }
     ],
     "8.3 Write property test for truncation safety over row decoding": [
@@ -313,6 +358,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863206
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275250618
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275529112
       }
     ],
     "9.1 Implement `access/columns/boolean.ts`": [
@@ -320,6 +375,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863240
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275251592
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275529628
       }
     ],
     "9.2 Implement `access/columns/numeric.ts`": [
@@ -327,6 +392,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863275
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275253077
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275531136
       }
     ],
     "9.3 Write unit tests for `NUMERIC` sign, scale, and overflow": [
@@ -334,6 +409,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863320
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275642579
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276039666
       }
     ],
     "9.4 Implement `access/columns/datetime.ts`": [
@@ -341,6 +426,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863353
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275253466
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275532629
       }
     ],
     "9.5 Implement `access/codepage.ts`": [
@@ -348,6 +443,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863389
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275265759
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275533192
       }
     ],
     "9.6 Implement `access/columns/text.ts`": [
@@ -355,6 +460,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863422
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275643574
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276039710
       }
     ],
     "9.7 Implement `access/columns/guid.ts`": [
@@ -362,6 +477,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863455
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275544360
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275633953
       }
     ],
     "9.8 Write property test for round-trip fidelity across column types": [
@@ -376,6 +501,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863524
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276057857
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276334179
       }
     ],
     "10.1 Implement `access/columns/longvalue.ts`": [
@@ -383,6 +518,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863556
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275645073
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276039773
       }
     ],
     "10.2 Write unit tests for each Long_Value form and for truncation": [
@@ -390,6 +535,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863603
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276056397
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276334254
       }
     ],
     "10.3 Implement `access/columns/unsupported.ts`": [
@@ -397,6 +552,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863637
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276055169
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276334547
       }
     ],
     "10.4 Implement `access/columns/index.ts`": [
@@ -425,6 +590,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863762
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275646073
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276040753
       }
     ],
     "12.2 Write unit tests for TDEF parsing": [
@@ -432,6 +607,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863795
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276055106
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276336084
       }
     ],
     "12.3 Write property test for bounds safety over TDEF parsing": [
@@ -446,6 +631,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863862
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275646667
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276041293
       }
     ],
     "13.2 Write unit tests for both map types and the fallback": [
@@ -453,6 +648,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863897
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276057432
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276336781
       }
     ],
     "14.1 Implement `access/catalog.ts`": [
@@ -712,6 +917,27 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796274606992
+      }
+    ],
+    "7. Encryption detection": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275060286
+      }
+    ],
+    "8. Row and column primitives shared by catalog and table reading": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796275529193
+      }
+    ],
+    "13. Page usage maps and table page discovery": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276336814
       }
     ]
   }

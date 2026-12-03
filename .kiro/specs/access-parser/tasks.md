@@ -129,30 +129,32 @@ Conventions for every task:
   - Run `vitest --run`, `tsc --noEmit`, `eslint .`. Confirm `parseDatabaseDefinitionPage` reads
     back every field the writer wrote for a Jet4 fixture. Ask the user if questions arise.
 
-- [ ] 7. Encryption detection
-  - [-] 7.1 Implement `access/encryption.ts`
-    - `detectEncryption`: R3.1 (Jet4 non-zero database key), R3.2 (Ace non-zero encryption
+- [x] 7. Encryption detection
+  - [x] 7.1 Implement `access/encryption.ts`
+    - `detectEncryption`: R3.1 (non-zero database key, any engine incl. Ace/Unknown), R3.2 (Ace non-zero encryption
       descriptor length), R3.3 (neither, proceed). Never computes an RC4 or AES key.
     - _Requirements: R3_
-  - [~] 7.2 Write unit tests for each encryption branch
+  - [x] 7.2 Write unit tests for each encryption branch
     - A zero-key Jet4 file (not encrypted), a non-zero-key Jet4 file (`MDB_DATABASE_ENCRYPTED` at
-      `0x3E`), an Ace file with a zero-length descriptor (not encrypted), an Ace file with a
-      non-zero-length descriptor (`MDB_DATABASE_ENCRYPTED` at `0x299`).
+      `0x3E`), an Ace file and an Unknown-engine file with a non-zero key
+      (`MDB_DATABASE_ENCRYPTED` at `0x3E`), an Ace file with a zero-length descriptor (not
+      encrypted), an Ace file with a non-zero-length descriptor (`MDB_DATABASE_ENCRYPTED` at
+      `0x299`).
     - _Requirements: R3.1, R3.2, R3.3, R3.4_
-  - [~] 7.3 Write property test for encryption refusal and no page reads beyond page 0
+  - [x] 7.3 Write property test for encryption refusal and no page reads beyond page 0
     - **Property 6: Encryption refusal**
     - **Validates: Requirements 3.1, 3.2, 3.3**
     - Instrument `pageAt` in the test only to assert it is never called with `pageNumber >= 1`
       for a file `detectEncryption` marks encrypted.
 
-- [ ] 8. Row and column primitives shared by catalog and table reading
-  - [~] 8.1 Implement `access/rows.ts` row-boundary and null-mask helpers
+- [x] 8. Row and column primitives shared by catalog and table reading
+  - [x] 8.1 Implement `access/rows.ts` row-boundary and null-mask helpers
     - The row-offset-table lookup (shared between Data_Pages and Lval_Pages, per design.md "Long
       Value resolution"), deleted/overflow flag masks (`0x8000`/`0x4000`/`0x1FFF`), Null_Mask
       read for a given column count (R6.1), and the Jet4 2-byte / Jet3 1-byte-plus-jump-table
       variable-offset-table decode (R6.3).
     - _Requirements: R6.1, R6.3, R6.6, R6.7, R6.8_
-  - [~] 8.2 Implement `decodeRow` and `decodeTable` in `access/rows.ts`
+  - [x] 8.2 Implement `decodeRow` and `decodeTable` in `access/rows.ts`
     - Dispatches each column through its `ColumnPlan.decode` closure (task 9), applies R6.2/R6.4
       (fixed columns read regardless of the row's declared count; a column beyond the row's own
       count is `null` with no diagnostic), R6.5 (bounds failure degrades to `null` plus
@@ -163,7 +165,7 @@ Conventions for every task:
       never counted as deleted (R6.11, R6.12). The TDEF `num_rows` is a declared count only,
       compared with the rows found (R5.7).
     - _Requirements: R6_
-  - [~] 8.3 Write property test for truncation safety over row decoding
+  - [x] 8.3 Write property test for truncation safety over row decoding
     - **Property 1: Truncation safety**
     - Extend `test/access-writer/` `RowSpec` with an overflow-target placement option: `unowned`
       (the current layout) and `owned-deleted` (target on a page the table owns, slot flag
@@ -172,35 +174,35 @@ Conventions for every task:
     - **Validates: Requirements 13.1, 13.2, 13.3, 1.1, 1.6, 4.6, 5.6**
 
 - [ ] 9. Column type dispatch: numeric, boolean, datetime, text, guid
-  - [~] 9.1 Implement `access/columns/boolean.ts`
+  - [x] 9.1 Implement `access/columns/boolean.ts`
     - `BOOL` read from the Null_Mask bit only (R8.1).
     - _Requirements: R8.1_
-  - [~] 9.2 Implement `access/columns/numeric.ts`
+  - [x] 9.2 Implement `access/columns/numeric.ts`
     - `BYTE`, `INT`, `LONGINT`, `FLOAT`, `DOUBLE` as bounds-checked fixed-width little-endian
       reads; `MONEY` via the shared decimal helper (task 1.3) (R12.1); `NUMERIC` via the 1-byte
       sign plus 16-byte four-group-reversed magnitude, scaled by declared scale, bounded to
       0-28 digits (R12.2, R12.3).
     - _Requirements: R7 (numeric rows), R12.1, R12.2, R12.3_
-  - [~] 9.3 Write unit tests for `NUMERIC` sign, scale, and overflow
+  - [x] 9.3 Write unit tests for `NUMERIC` sign, scale, and overflow
     - A positive value, a negative value, scale 0, scale 28, and a magnitude that exceeds the
       28-digit bound (`MDB_NUMERIC_INVALID`).
     - _Requirements: R12.2, R12.3_
-  - [~] 9.4 Implement `access/columns/datetime.ts`
+  - [x] 9.4 Implement `access/columns/datetime.ts`
     - `DATETIME`: float64 read, non-negative-fraction day/time split (R9.1), pure-arithmetic
       calendar conversion from the 1899-12-30 epoch (no `Date` object), millisecond formatting
       (R9.2), NaN/Infinite handling (R9.3).
     - _Requirements: R9_
-  - [~] 9.5 Implement `access/codepage.ts`
+  - [x] 9.5 Implement `access/codepage.ts`
     - `jet3CodepageFor` (reusing `dbf/codepage/driver.ts`'s mapping where codepage numbers
       coincide, R10.1), `decodeJet3Text` (reusing `dbf/codepage/decode.ts` directly), and
       `decodeJet4Text` (hand-written UCS-2LE decode with the `0xFF 0xFE` compressed-mode toggle,
       R10.3, and unpaired-surrogate substitution, R10.5).
     - _Requirements: R10.1, R10.2, R10.3, R10.4, R10.5_
-  - [~] 9.6 Implement `access/columns/text.ts`
+  - [x] 9.6 Implement `access/columns/text.ts`
     - `TEXT` dispatch to `access/codepage.ts` by engine (Jet3 vs Jet4/Ace), shared by the
       Long_Value `MEMO` path (task 10).
     - _Requirements: R10.1, R10.2_
-  - [~] 9.7 Implement `access/columns/guid.ts`
+  - [x] 9.7 Implement `access/columns/guid.ts`
     - `REPID`: 4-2-2-8 byte-swap and braced-hyphenated-uppercase-hex formatting (R12.4).
     - _Requirements: R12.4_
   - [~] 9.8 Write property test for round-trip fidelity across column types
@@ -211,22 +213,22 @@ Conventions for every task:
       Long_Value header. The generator draws overflow rows in both target placements (task 8.3);
       each written row reads back once and the deleted count equals the writer's deleted rows.
     - **Validates: Requirements 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 7.1, 8.1, 9.1, 9.2, 10.1, 10.2, 10.3, 10.6, 11.2, 11.3, 11.4, 11.6, 12.1, 12.2, 12.4, 14.1, 14.3**
-  - [~] 9.9 Write property test for codepage stability
+  - [x] 9.9 Write property test for codepage stability
     - **Property 5: Codepage stability**
     - **Validates: Requirements 10.1, 10.3, 10.4, 10.5**
 
 - [ ] 10. Long Value (memo/OLE) resolution
-  - [~] 10.1 Implement `access/columns/longvalue.ts`
+  - [x] 10.1 Implement `access/columns/longvalue.ts`
     - `parseLongValueHeader` (12-byte header, length/type-tag split, R11.1), `resolveLongValue`
       covering inline (R11.2), single-page (R11.3, reusing task 8.1's row-boundary helper), and
       chained (R11.4) forms, truncation handling (R11.5), and the compressed-text check applied
       to assembled bytes (R11.6).
     - _Requirements: R11_
-  - [~] 10.2 Write unit tests for each Long_Value form and for truncation
+  - [x] 10.2 Write unit tests for each Long_Value form and for truncation
     - Inline, single-page, chained (2+ links), and a chain that ends early
       (`MDB_LONG_VALUE_TRUNCATED` with the gathered-length `found` value).
     - _Requirements: R11.2, R11.3, R11.4, R11.5_
-  - [~] 10.3 Implement `access/columns/unsupported.ts`
+  - [x] 10.3 Implement `access/columns/unsupported.ts`
     - `BINARY`/`OLE`/`BIGBINARY` as copied raw bytes with `type: 'unknown'` and no diagnostic
       (R11.7); `BIGBINARY` reads the column's declared-length bytes from the area its fixed flag
       selects and is never parsed as a Long_Value header (R7.4); `COMPLEX` as the raw id plus
@@ -248,7 +250,7 @@ Conventions for every task:
     produce round-trips through `planColumn` and `decodeRow`. Ask the user if questions arise.
 
 - [ ] 12. Table definition (TDEF) parsing
-  - [~] 12.1 Implement `access/tdef.ts`
+  - [x] 12.1 Implement `access/tdef.ts`
     - `parseTableDefinition`: per-version TDEF header field reads (R5.1), `next_pg` chain
       following with the continuation-page-type check (R5.2), column header block and column
       name reads at the per-version byte offsets design.md's constants table gives (R5.3, R5.4),
@@ -256,7 +258,7 @@ Conventions for every task:
       (R5.6). Fixed versus variable storage for every column comes from the column flags byte bit
       `0x01`, never from the type code (R6.9); `planColumn` uses that bit.
     - _Requirements: R5_
-  - [~] 12.2 Write unit tests for TDEF parsing
+  - [x] 12.2 Write unit tests for TDEF parsing
     - A single-page TDEF, a TDEF spanning two pages via `next_pg`, a `next_pg` pointing at a
       non-TDEF page (`MDB_TDEF_CHAIN_BROKEN`), and a TDEF truncated mid-column-block
       (`MDB_TDEF_TRUNCATED`).
@@ -265,14 +267,14 @@ Conventions for every task:
     - **Property 3: Bounds safety**
     - **Validates: Requirements 6.5, 11.5, 13.4, 13.5, 5.2, 4.4**
 
-- [ ] 13. Page usage maps and table page discovery
-  - [~] 13.1 Implement `access/usagemap.ts`
+- [x] 13. Page usage maps and table page discovery
+  - [x] 13.1 Implement `access/usagemap.ts`
     - `readUsageMap` (type 0 inline, type 1 reference, per the bitmap layout design.md
       describes), `iterateTablePages` using it, with the page-type-and-`tdef_pg`-matching linear
       scan fallback bounded by `src.length / pageSize` (R4.4). The map's start page is used as
       stored, with no multiple-of-8 alignment assumed (R4.7).
     - _Requirements: R4.4_
-  - [~] 13.2 Write unit tests for both map types and the fallback
+  - [x] 13.2 Write unit tests for both map types and the fallback
     - A type-0 map, a type-1 map with two reference pages, and a deliberately unreadable map that
       exercises the fallback scan (`MDB_USAGE_MAP_UNREADABLE`).
     - _Requirements: R4.4_

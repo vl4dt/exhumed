@@ -268,10 +268,14 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 
 ## R3. Encryption detection and refusal
 
-- R3.1 WHEN Database_Key is non-zero and `version.engine` is `JET3` or `JET4` THEN the parser
-  SHALL set `encrypted: true`, return `ok: false` with `MDB_DATABASE_ENCRYPTED`, offset `0x3E`,
+- R3.1 WHEN Database_Key is non-zero, for any `version.engine` value including `ACE_*` and
+  `UNKNOWN`, THEN the parser SHALL set `encrypted: true`, return `ok: false` with `MDB_DATABASE_ENCRYPTED`, offset `0x3E`,
   expected `the 4-byte database key to be zero`, found the non-zero key as 8 hexadecimal digits,
-  and SHALL NOT attempt to derive the RC4 per-page key or decrypt any Page.
+  and SHALL NOT attempt to derive the RC4 per-page key or decrypt any Page. Reference: Jackcess
+  `DefaultCodecProvider.java` treats a non-zero key at `0x3E` as encrypted for both the Jet and
+  Office codecs, so the check is not limited to Jet engines. A non-zero key on an engine this
+  parser cannot decrypt is refused rather than read as plain bytes (product.md: a loud refusal
+  over a clean-looking wrong result). All real samples in `samples/` have key 0.
 - R3.2 WHEN `version.engine` is an `ACE_*` value and the unmasked bytes starting at absolute
   offset `0x299` begin with a 2-byte length field followed by a non-empty structure (an
   `EncryptionInfo` stream, per Requirement "Sources consulted") THEN the parser SHALL set
@@ -446,15 +450,17 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 ## R9. DATETIME decoding
 
 - R9.1 THE parser SHALL decode a `DATETIME` value as a float64 little-endian number of days since
-  1899-12-30, where the integer part is the date and the fractional part is the time of day as a
-  non-negative fraction of a day, regardless of the sign of the whole value (per "Sources
-  consulted": a date before the epoch has a negative whole-day part and a still-positive
-  fractional part).
+  1899-12-30, where the day count is the value truncated toward zero and the time of day is the
+  absolute value's fractional part (`abs(value) % 1`), always a non-negative fraction of a day,
+  regardless of the sign of the whole value. This matches Jackcess (`ColumnImpl`
+  `fromLocalDateDouble` / `durationFromLocalDateDouble`). Example: `-1.25` decodes to
+  `1899-12-29T06:00:00.000` (day count -1, time of day 0.25 day).
 - R9.2 THE parser SHALL format the decoded value as `YYYY-MM-DDTHH:MM:SS.mmm`, rounding the
   fractional day to the nearest millisecond, with no zone suffix, matching dbf-parser's `datetime`
   encoding (dbf-parser requirements.md, Value encodings).
-- R9.3 WHEN the float64 value is NaN or infinite THEN the value SHALL be `null` and the parser
-  SHALL emit `MDB_DATETIME_INVALID`.
+- R9.3 WHEN the float64 value is NaN or infinite, or is finite but decodes to a year outside
+  0001-9999, THEN the value SHALL be `null` and the parser SHALL emit `MDB_DATETIME_INVALID` with
+  the raw 8 bytes in `found`.
 
 ## R10. Text decoding and codepages
 
@@ -467,16 +473,25 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
   and `MEMO` values as UCS-2 little-endian (UTF-16LE), ignoring `encoding.codepage` for decoding
   (per "Sources consulted": the Jet4 default-codepage field is present but text is Unicode there).
 - R10.3 WHEN a Jet4/Ace text value begins with the two bytes `0xFF 0xFE` THEN the parser SHALL
-  decode it as compressed text: starting in compressed mode, each byte with a following high byte
-  of `0x00` is a single-byte character; a bare `0x00` byte toggles between compressed and
-  uncompressed mode without itself producing a character; decoding continues to the end of the
-  value in whichever mode it last switched to.
+  decode it as compressed text, following Jackcess `ColumnImpl.decodeTextValue`: the value is
+  compressed only if it starts with `0xFF 0xFE` and its length is greater than 1; decoding starts
+  in compressed mode after the two marker bytes; every `0x00` byte, in either mode, ends the
+  current segment, emits no character, and flips the mode; a byte in a compressed segment is its
+  own UTF-16 code unit (Latin-1 style); a two-byte pair in an uncompressed segment is one
+  little-endian UTF-16 code unit; the trailing segment is flushed at the end of the value. A
+  surrogate pair containing a `0x00` byte is split by the toggle, as in Jackcess, and the halves
+  are then handled by R10.5.
 - R10.4 WHEN a Jet3 text byte has no mapping in the selected codepage THEN the parser SHALL
   substitute U+FFFD and emit `MDB_CODEPAGE_UNMAPPABLE_BYTE` at the first such byte's offset, one
   diagnostic per value, matching dbf-parser R9.4.
 - R10.5 WHEN a Jet4/Ace text value contains an unpaired UTF-16 surrogate THEN the parser SHALL
   substitute U+FFFD for it and emit `MDB_TEXT_UNPAIRED_SURROGATE` at the value's start offset, one
   diagnostic per value.
+- R10.6 WHEN an uncompressed segment of a Jet4/Ace text value has an odd number of bytes THEN the
+  parser SHALL replace the dangling byte with U+FFFD, keep the rest of the value, and emit
+  `MDB_TEXT_TRAILING_BYTE` at the absolute offset of the dangling byte, with `expected` `an even
+  number of bytes in an uncompressed UCS-2 segment` and `found` the segment's byte count. Jackcess
+  substitutes silently; this parser reports the substitution.
 
 ## R11. Long Value (memo/OLE) resolution
 

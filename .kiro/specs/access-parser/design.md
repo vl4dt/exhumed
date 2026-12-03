@@ -259,7 +259,7 @@ export interface DatabaseHeader {
   formatByte: number;
   subVersionByte: number;
   pageSize: 2048 | 4096;
-  databaseKey: number; // uint32, 0 means unencrypted (Jet3/Jet4 sense)
+  databaseKey: number; // uint32, 0 means no key; non-zero is refused for every engine (R3.1)
   codepage: number; // uint16 at masked offset 0x3C
   officeEncryptionDescriptorLength: number | null; // non-null only when present (ACE, R3.2)
 }
@@ -302,12 +302,14 @@ export interface EncryptionCheck {
 export function detectEncryption(src: Source, header: DatabaseHeader): EncryptionCheck;
 ```
 
-- R3.1: `header.engine` is `JET3` or `JET4` and `header.databaseKey !== 0` →
+- R3.1: `header.databaseKey !== 0`, checked first, for every engine including `ACE_*` and
+  `UNKNOWN` (Jackcess `DefaultCodecProvider.java` treats a non-zero key at `0x3E` as encrypted
+  for both the Jet and Office codecs; the real samples all have key 0) →
   `encrypted: true`, diagnostic `MDB_DATABASE_ENCRYPTED` at offset `0x3E`, `found` the key as
   `0x` plus 8 uppercase hex digits. No RC4 per-page key is ever computed; this function reads
   only the already-unmasked `databaseKey` field `parseDatabaseDefinitionPage` produced.
-- R3.2: `header.engine` is any `ACE_*` value and `officeEncryptionDescriptorLength` is non-null
-  and greater than zero → `encrypted: true`, diagnostic `MDB_DATABASE_ENCRYPTED` at offset
+- R3.2: checked only when R3.1 did not fire. `header.engine` is any `ACE_*` value and
+  `officeEncryptionDescriptorLength` is non-null and greater than zero → `encrypted: true`, diagnostic `MDB_DATABASE_ENCRYPTED` at offset
   `0x299`. The function reads the 2-byte length only; it never reads, parses, or holds the
   `EncryptionInfo` bytes themselves, which is the line this design draws against doing any
   cryptographic work (Assumption 2).
@@ -531,13 +533,15 @@ per table instead of looked up per value, since Access column layout is the same
   produce a fixed-fraction-digit decimal string. A magnitude requiring more than 28 decimal digits
   to represent, or a scale outside `0-28`, yields `MDB_NUMERIC_INVALID` (R12.3).
 - `columns/datetime.ts`: `DATETIME` reads `readF64LE`, then separates integer and fractional day
-  parts per R9.1's non-negative-fraction rule (`Math.floor` of the value, not truncation toward
-  zero, so a negative value's fractional part stays positive), converts the day count from the
+  parts per R9.1: the day count is the value truncated toward zero (`Math.trunc`) and the time of
+  day is `abs(value) % 1`, always positive, matching Jackcess `ColumnImpl.fromLocalDateDouble` /
+  `durationFromLocalDateDouble` (`-1.25` → `1899-12-29T06:00:00.000`). It converts the day count from the
   1899-12-30 epoch to a calendar date with a fixed proleptic-Gregorian day-count algorithm (the
   same kind of pure-arithmetic calendar conversion dbf-parser's `D`/`T` decoders already use, no
   `Date` object — tech.md's "no DOM globals" plus `Date`'s host-timezone dependence rule it out
   for the same reason the DBF parser avoids it), and formats as `YYYY-MM-DDTHH:MM:SS.mmm` (R9.2).
-  NaN/Infinite → `null` plus `MDB_DATETIME_INVALID` (R9.3).
+  NaN, Infinite, or a finite value outside years 0001-9999 → `null` plus `MDB_DATETIME_INVALID`
+  with the raw 8 bytes in `found` (R9.3).
 - `columns/text.ts`: dispatches to `access/codepage.ts` for the byte-to-string decode (Jet3
   codepage path or Jet4/Ace UCS-2/compressed path); shared by the inline `TEXT` path and by
   `longvalue.ts`'s `MEMO` path once the Long_Value's bytes are assembled, so compression (R10.3)
@@ -659,11 +663,19 @@ export function decodeJet4Text(bytes: Uint8Array): { text: string; diagnostics: 
   is a new *code* wrapping the exact same decode behavior `DBF_CODEPAGE_UNMAPPABLE_BYTE` already
   has, raised from `access/` instead of `dbf/`).
 - `decodeJet4Text` implements UCS-2LE decode and the `0xFF 0xFE` compressed-text toggle (R10.3) as
-  one pass over the bytes, hand-written (no `TextDecoder`, tech.md rule 2): each two-byte unit in
-  uncompressed mode is one UTF-16 code unit read via `DataView.getUint16(offset, true)`; in
-  compressed mode each single byte with an implicit zero high byte is one code unit; a bare `0x00`
-  byte (only possible while scanning in either mode, per R10.3's toggle rule) switches mode without
-  emitting a character. After assembling the UTF-16 code units, an unpaired surrogate is detected
+  one pass over the bytes, hand-written (no `TextDecoder`, tech.md rule 2), following Jackcess
+  `ColumnImpl.decodeTextValue`. The value is compressed only if it starts with `FF FE` and has
+  length > 1; decoding then starts in compressed mode after the marker. Every `0x00` byte, in
+  either mode, ends the current segment, emits nothing, and flips the mode. In a compressed
+  segment each byte is its own UTF-16 code unit; in an uncompressed segment each two-byte pair is
+  one code unit read via `DataView.getUint16(offset, true)`. The trailing segment is flushed at the
+  end. A surrogate pair containing a `0x00` byte is split by the toggle (same as Jackcess); the
+  halves fall to the unpaired-surrogate rule below. When an uncompressed segment has an odd byte
+  count, the dangling byte becomes U+FFFD and `MDB_TEXT_TRAILING_BYTE` is raised at that byte's
+  absolute offset, `expected` `an even number of bytes in an uncompressed UCS-2 segment`, `found`
+  the segment's byte count; the rest of the value is kept (R10.6). Jackcess substitutes silently;
+  product.md forbids that. New diagnostic code: `MDB_TEXT_TRAILING_BYTE`, registered in
+  `codes.ts` with the other `MDB_*` codes. After assembling the UTF-16 code units, an unpaired surrogate is detected
   the same way `report/render.ts`'s `escapeControlAndSurrogates` already detects one (adjacent
   code-unit range check) and substituted with U+FFFD plus `MDB_TEXT_UNPAIRED_SURROGATE` (R10.5) —
   this reuses the *logic*, not the renderer's escaping function itself, since the renderer
@@ -1046,8 +1058,8 @@ substituted with U+FFFD on decode, identically on every run.
 
 ### Property 6: Encryption refusal
 
-*For any* file the writer marks encrypted (non-zero database key for Jet3/Jet4, or a non-empty
-Office-encryption descriptor length for Ace), `parseAccess` SHALL return `ok: false` with
+*For any* file the writer marks encrypted (non-zero database key for any engine including Ace and unknown, or a
+non-empty Office-encryption descriptor length for Ace), `parseAccess` SHALL return `ok: false` with
 `MDB_DATABASE_ENCRYPTED` and SHALL NOT have read any byte at or beyond the first page after Page 0
 (checked by instrumenting `pageAt` in the test only, counting calls for page numbers `>= 1`).
 

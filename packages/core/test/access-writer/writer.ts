@@ -37,7 +37,10 @@
 //                column k holds a value. For BOOL the bit is the value.
 //   `declaredColumnCount` replaces the count written at the start of the row and sizes the null
 //   mask as ceil(count / 8); fixed and variable data are unchanged (R6.4).
-//   TDEF         63-byte header, 25-byte column blocks, then 2-byte-length UCS-2 names. No indexes.
+//   TDEF         63-byte header, `realIndexCount` 12-byte real-index entries (default 0), 25-byte
+//                column blocks, 2-byte-length UCS-2 names, then one 52-byte index column block per
+//                real index. No logical indexes. The first page is filled to the page size before
+//                spilling; continuation pages carry their content from offset 8.
 //                `num_rows` is the number of rows written, deleted rows included.
 //   Usage map    64-byte row. Type 0 inline: u32 start page then a bitmap, least significant bit
 //                first. Type 1 reference: up to 15 u32 numbers of type 0x05 bitmap pages.
@@ -93,6 +96,10 @@ const MAX_PAGE_NUMBER = 0xffffff;
 
 const TDEF_HEADER = 63;
 const TDEF_COLUMN_BLOCK = 25;
+// Jackcess Jet4 sizes: one real-index entry before the column blocks, one index column block
+// (per real index) after the names.
+const TDEF_REAL_INDEX_ENTRY = 12;
+const TDEF_INDEX_COLUMN_BLOCK = 52;
 const TDEF_CONTINUATION_HEADER = 8;
 const TABLE_TYPE_USER = 0x4e;
 const TABLE_TYPE_SYSTEM = 0x53;
@@ -543,6 +550,8 @@ interface RowImage {
   bytes: Uint8Array;
   deleted: boolean;
   overflow: boolean;
+  /** Overflow target sits on a page the table owns. */
+  ownedTarget: boolean;
 }
 
 /** Splits `items` into `count` contiguous slices, the first `items.length % count` one longer. */
@@ -595,6 +604,7 @@ interface TableJob {
   system: boolean;
   tdefPages: number[];
   tdefExtra: number;
+  realIndexCount: number;
   streamLength: number;
   ownedPages: number[];
   owned: UsageRowRef | null;
@@ -632,8 +642,11 @@ function columnBlock(col: ColumnLayout, out: Uint8Array, at: number): void {
 /** The logical TDEF byte stream, including the 8-byte page header and the next pointer slot. */
 function buildTdefStream(job: TableJob, minLength: number): Uint8Array {
   const names = job.layout.columns.map((c) => ucs2le(c.spec.name));
-  let length = TDEF_HEADER + TDEF_COLUMN_BLOCK * job.layout.columns.length;
+  const indexes = job.realIndexCount;
+  const blocksStart = TDEF_HEADER + TDEF_REAL_INDEX_ENTRY * indexes;
+  let length = blocksStart + TDEF_COLUMN_BLOCK * job.layout.columns.length;
   for (const n of names) length += 2 + n.length;
+  length += TDEF_INDEX_COLUMN_BLOCK * indexes;
   const out = new Uint8Array(Math.max(length, minLength));
   const view = new DataView(out.buffer);
   out[0] = PAGE_TYPE_TDEF;
@@ -646,43 +659,41 @@ function buildTdefStream(job: TableJob, minLength: number): Uint8Array {
   view.setUint16(43, job.layout.varCount, true);
   view.setUint16(45, n, true);
   view.setUint32(47, 0, true);
-  view.setUint32(51, 0, true);
+  view.setUint32(51, indexes, true);
   view.setUint32(55, job.owned === null ? 0 : rowPointer(job.owned.page, job.owned.index), true);
   view.setUint32(59, job.free === null ? 0 : rowPointer(job.free.page, job.free.index), true);
   job.layout.columns.forEach((col, i) =>
-    columnBlock(col, out, TDEF_HEADER + TDEF_COLUMN_BLOCK * i),
+    columnBlock(col, out, blocksStart + TDEF_COLUMN_BLOCK * i),
   );
-  let at = TDEF_HEADER + TDEF_COLUMN_BLOCK * n;
+  // Real-index entries: unknown u32, the index's row count, unknown u32. Content is not read.
+  for (let i = 0; i < indexes; i++) {
+    view.setUint32(TDEF_HEADER + TDEF_REAL_INDEX_ENTRY * i + 4, job.rowCount >>> 0, true);
+  }
+  let at = blocksStart + TDEF_COLUMN_BLOCK * n;
   names.forEach((name) => {
     view.setUint16(at, name.length, true);
     out.set(name, at + 2);
     at += 2 + name.length;
   });
+  // Index column blocks follow the names. Filler only: the first byte of each is non-zero.
+  for (let i = 0; i < indexes; i++) out[at + TDEF_INDEX_COLUMN_BLOCK * i] = 0xff;
   return out;
 }
 
-/** Splits the stream over the job's TDEF pages. First page holds a prefix, the rest follow. */
+/**
+ * Splits the stream over the job's TDEF pages the way Jackcess fills them: the first page takes
+ * `pageSize` bytes, each continuation page takes `pageSize - 8` bytes after its 8-byte prefix.
+ * Requested pages beyond what the stream needs stay chained and empty.
+ */
 function tdefPageImages(
   job: TableJob,
   pageSize: number,
   problems: string[],
 ): Map<number, Uint8Array> {
-  const extra = job.tdefPages.length - 1;
-  const stream = buildTdefStream(job, TDEF_HEADER + extra + 1);
+  const stream = buildTdefStream(job, 0);
   const room = pageSize - TDEF_CONTINUATION_HEADER;
-  let chunk = stream.length;
-  let first = stream.length;
-  if (extra > 0) {
-    chunk = Math.max(1, Math.floor((stream.length - TDEF_HEADER) / (extra + 1)));
-    first = stream.length - extra * chunk;
-    if (first > pageSize || chunk > room) {
-      // Natural fill: the first page takes what fits, the rest go to the continuations.
-      first = Math.min(stream.length, pageSize);
-      chunk = room;
-      if (first + extra * chunk < stream.length) {
-        problems.push(`${job.name}: TDEF does not fit in ${extra + 1} pages.`);
-      }
-    }
+  if (stream.length > pageSize + (job.tdefPages.length - 1) * room) {
+    problems.push(`${job.name}: TDEF does not fit in ${job.tdefPages.length} pages.`);
   }
   const pages = new Map<number, Uint8Array>();
   let at = 0;
@@ -691,13 +702,13 @@ function tdefPageImages(
     const view = new DataView(page.buffer);
     const next = job.tdefPages[i + 1] ?? 0;
     if (i === 0) {
-      const part = stream.subarray(0, Math.min(first, pageSize));
+      const part = stream.subarray(0, pageSize);
       page.set(part, 0);
       at = part.length;
     } else {
       page[0] = PAGE_TYPE_TDEF;
       page[1] = 0x01;
-      const part = stream.subarray(at, Math.min(at + chunk, stream.length, at + room));
+      const part = stream.subarray(at, Math.min(at + room, stream.length));
       page.set(part, TDEF_CONTINUATION_HEADER);
       at += part.length;
     }
@@ -730,6 +741,7 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
     system: boolean,
     tdefFirst: number | null,
     extraRequested: number,
+    realIndexCount = 0,
   ): TableJob => {
     const job: TableJob = {
       name,
@@ -739,6 +751,7 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
       system,
       tdefPages: [],
       tdefExtra: 0,
+      realIndexCount,
       streamLength: 0,
       ownedPages: [],
       owned: null,
@@ -757,7 +770,15 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
 
   const catalogJob = newJob('MSysObjects', CATALOG_COLUMNS, 0, true, CATALOG_TDEF_PAGE, 0);
   const tableJobs = spec.tables.map((t) =>
-    newJob(t.name, t.columns, t.rows.length, false, null, t.tdefContinuationPages ?? 0),
+    newJob(
+      t.name,
+      t.columns,
+      t.rows.length,
+      false,
+      null,
+      t.tdefContinuationPages ?? 0,
+      t.realIndexCount ?? 0,
+    ),
   );
   jobs.push(catalogJob, ...tableJobs);
 
@@ -798,7 +819,12 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
     const images: RowImage[] = [];
     table.rows.forEach((row, i) => {
       const bytes = buildRow(job.layout, row, pool, problems, `${table.name} row ${i}`);
-      images.push({ bytes, deleted: row.deleted, overflow: row.overflow === true });
+      images.push({
+        bytes,
+        deleted: row.deleted,
+        overflow: row.overflow === true,
+        ownedTarget: row.overflowPlacement === 'owned-deleted',
+      });
     });
 
     // Drop rows that cannot fit on an empty page, with a problem.
@@ -827,18 +853,23 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
 
     // Overflow targets, packed greedily onto overflow pages.
     const overflowSlots = new Map<RowImage, { page: number; row: number }>();
-    const overflowPages: { rows: RowImage[] }[] = [];
-    for (const img of kept) {
-      if (!img.overflow) continue;
+    const overflowPages: { rows: RowImage[]; owned: boolean }[] = [];
+    // Unowned pages are allocated before owned ones, so a spec with only unowned targets lays out
+    // exactly as before this option existed.
+    const placements = [false, true];
+    for (const img of placements.flatMap((owned) =>
+      kept.filter((r) => r.overflow && r.ownedTarget === owned),
+    )) {
       let page = overflowPages[overflowPages.length - 1];
       if (
         page === undefined ||
+        page.owned !== img.ownedTarget ||
         !entriesFit(
           pageSize,
           [...page.rows, img].map((r) => r.bytes.length),
         )
       ) {
-        page = { rows: [] };
+        page = { rows: [], owned: img.ownedTarget };
         overflowPages.push(page);
       }
       page.rows.push(img);
@@ -847,7 +878,10 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
 
     const regularNumbers = slices.map(() => alloc());
     const overflowNumbers = overflowPages.map(() => alloc());
-    job.ownedPages = regularNumbers;
+    job.ownedPages = [
+      ...regularNumbers,
+      ...overflowNumbers.filter((_, i) => overflowPages[i]?.owned === true),
+    ];
 
     slices.forEach((slice, i) => {
       const entries: PageEntry[] = slice.map((img) => {
@@ -869,7 +903,10 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
         bytes: img.bytes,
         flags: SLOT_DELETED,
       }));
-      pages.set(overflowNumbers[i] ?? 0, buildRowPage(pageSize, 0, entries));
+      pages.set(
+        overflowNumbers[i] ?? 0,
+        buildRowPage(pageSize, page.owned ? tdefPage : 0, entries),
+      );
     });
   };
 
