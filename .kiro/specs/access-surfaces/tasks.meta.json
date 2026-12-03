@@ -1,0 +1,327 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Write the property test for byte classification": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293110894
+      }
+    ],
+    "1.2 Implement `classifyInput` in `packages/core/src/classify.ts`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293110927
+      }
+    ],
+    "1.3 Export `classifyInput` and `InputFormat` from `packages/core/src/index.ts`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111000
+      }
+    ],
+    "2.1 Write property tests for slug shape and ordering": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111043
+      }
+    ],
+    "2.2 Write property tests for collision-freedom and manifest round-trip": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111069
+      }
+    ],
+    "2.3 Write the property test for determinism": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111096
+      }
+    ],
+    "2.4 Implement `slugifyTableNames` in `packages/core/src/report/table-naming.ts`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111126
+      }
+    ],
+    "2.5 Export `slugifyTableNames` and `TableNamingEntry` from": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111153
+      }
+    ],
+    "3. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111185
+      }
+    ],
+    "4.1 Write the property test for determinism, statement-first, and section": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111221
+      }
+    ],
+    "4.2 Write the property test for diagnostic explanations": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111270
+      }
+    ],
+    "4.3 Write the property test for escaping and totality": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111299
+      }
+    ],
+    "4.4 Write the property test for banned-term hygiene": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111329
+      }
+    ],
+    "4.5 Implement `renderAccessFileReportText` in": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111361
+      }
+    ],
+    "4.6 Export `renderAccessFileReportText` from `packages/core/src/index.ts`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111394
+      }
+    ],
+    "5. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111423
+      }
+    ],
+    "6.1 Build a synthetic `AccessExhumation` arbitrary in": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111451
+      }
+    ],
+    "6.2 Implement `dispatchExhumation` in `packages/cli/src/dispatch.ts`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111477
+      }
+    ],
+    "6.3 Write a unit test asserting Access inputs skip memo sidecar lookup": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111506
+      }
+    ],
+    "7.1 Implement `computeAccessOutputPaths` in": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111535
+      }
+    ],
+    "8.1 Write the property test for write completeness": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111568
+      }
+    ],
+    "8.2 Write the property test for the no-orphan-CSV rule": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111600
+      }
+    ],
+    "8.3 Write the property test for all-or-nothing overwrite protection": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111634
+      }
+    ],
+    "8.4 Write the unit test for the UNREADABLE case": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111668
+      }
+    ],
+    "8.5 Implement `writeAccessOutputSet` in `packages/cli/src/access-write.ts`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111703
+      }
+    ],
+    "9. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111738
+      }
+    ],
+    "10.1 Write the property test for the exit-code lookup": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111794
+      }
+    ],
+    "10.2 Implement `resolveAccessOutcome` in `packages/cli/src/access-outcome.ts`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111827
+      }
+    ],
+    "10.3 Write the property test for the capped summary line": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111861
+      }
+    ],
+    "10.4 Implement `formatAccessSummaryLine` in `packages/cli/src/messages.ts`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111895
+      }
+    ],
+    "10.5 Write a unit test extending the existing usage-error short-circuit": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111935
+      }
+    ],
+    "11.1 Branch `runUnguarded` on `dispatchExhumation`'s `format`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293111969
+      }
+    ],
+    "11.2 Extend `packages/cli/test/access-samples.test.ts` to run the full CLI": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112005
+      }
+    ],
+    "11.3 Update `packages/cli/src/messages.ts` usage text and `README.md`'s CLI": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112036
+      }
+    ],
+    "12. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112086
+      }
+    ],
+    "13.1 Write the property test for schema acceptance and output validation": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112118
+      }
+    ],
+    "13.2 Implement `AccessFileReportSchema`, `TableNamingEntrySchema`,": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112153
+      }
+    ],
+    "13.3 Add the compile-time `Identical`/`AssertEqual` check for": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112186
+      }
+    ],
+    "13.4 Widen `RenderInputSchema` to accept `Report` or `AccessFileReport`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112219
+      }
+    ],
+    "14.1 Implement `tableNotFound`, `notAnAccessFile`, and any new": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112254
+      }
+    ],
+    "14.2 Write a data-driven unit test extending the existing banned-term/lint": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112288
+      }
+    ],
+    "15. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112319
+      }
+    ],
+    "16.1 Write the property test for single-table, bounded preview": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112348
+      }
+    ],
+    "16.2 Write the property test for unmatched selector rejection": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112381
+      }
+    ],
+    "16.3 Write a unit test for the default-first-table rule against real samples": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112418
+      }
+    ],
+    "16.4 Write a unit test for the path-safety check reusing the existing": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112453
+      }
+    ]
+  }
+}
