@@ -411,7 +411,27 @@ Conventions for every task:
     - **Property 7: Multi-table report parity**
     - **Validates: Requirements 16.5, 16.1, 16.4**
 
-- [ ] 27. Final checkpoint - full cross-environment verification
+- [ ] 27. Real-sample verification against `samples/access/`
+  - New `packages/cli/test/access-samples.test.ts`, not `packages/core/test`: `packages/cli/test`
+    may use `node:fs`/`node:path` and already depends on `@exhumed/core`, while core tests keep
+    the no-`Buffer`, no-`node:*` rule from testing.md unchanged. Read each file under
+    `samples/access/` and call only the public `parseAccess`/`exhumeAccess` API.
+  - Assert the table names and row counts recorded in `samples/README.md`'s "Independent
+    validation" table: `access-examples/Access_Example_VBA.accdb` (11 user tables, including the
+    empty `tblContacts` and `tblFileList`), `jackcess/testV1997.mdb` (Jet3), `test2V2000.mdb`,
+    `overflowTestV2000.mdb`, `testTurkishV2003.mdb` (including the `İstanbul` table), the Ace
+    `testV2007.accdb` and `testEmoticonsV2010.accdb` (emoticon/unicode text), and
+    `unsupportedFieldsTestV2007.accdb`. Those counts come from mdbtools 1.0.1 and are an
+    independent oracle, not Exhumed output; do not regenerate them from the parser.
+  - For `unsupportedFieldsTestV2007.accdb`, where the parser supports the column type, assert the
+    `MDB_COLUMN_TYPE_UNSUPPORTED` warning (R7.3); in every case assert no silent skipping: every
+    table named in `samples/README.md` is present and every row of `Test` (3) is returned, with
+    unsupported columns carried as raw values rather than dropped.
+  - This is a separate, file-backed suite, not part of the synthetic writer-based property suite
+    in `packages/core`; it does not replace or weaken Properties 1-7.
+  - _Requirements: R4.2, R4.3, R4.5, R7.2, R7.3, R10, R14.1_
+
+- [ ] 28. Final checkpoint - full cross-environment verification
   - Run, each to its own log file with the exit code captured and echoed after the command:
     - `npm run test --workspace=@exhumed/core -- --run > /tmp/access-parser-vitest-node.log 2>&1; echo "vitest node exit: $?"`
     - `npm run test:browser --workspace=@exhumed/core > /tmp/access-parser-vitest-browser.log 2>&1; echo "vitest browser exit: $?"`
@@ -440,6 +460,10 @@ Conventions for every task:
   each such point.
 - Checkpoints are placed after each phase (shared amendments, Jet4 feature-complete, Jet3 added,
   Ace added, report-layer amendments, report adapter) per R18.1's build order.
+- Sample fixtures under `samples/` are separate from the synthetic writer-based suite and are not
+  client data. `samples/README.md` records their provenance, licenses, and the independent
+  mdbtools row counts used by task 27; `packages/core/test` keeps its synthetic, no-`Buffer`,
+  no-`node:*` rule unchanged.
 
 ## Task Dependency Graph
 
@@ -483,7 +507,8 @@ Conventions for every task:
     { "id": 34, "tasks": ["25.1", "25.2"] },
     { "id": 35, "tasks": ["25.3", "26.1"] },
     { "id": 36, "tasks": ["26.2"] },
-    { "id": 37, "tasks": ["27"] }
+    { "id": 37, "tasks": ["27"] },
+    { "id": 38, "tasks": ["28"] }
   ]
 }
 ```

@@ -872,6 +872,21 @@ Parallel to dbf-parser's `test/arbitraries.ts`:
 - Failing seeds are committed to `test/corpus/` the same way dbf-parser's are, as `.hex.json`
   fixtures with a one-line `note`, never real client data (`testing.md`, `product.md`).
 
+### Real-world samples (`samples/`)
+
+`samples/access/` holds legally cleared real files, separate from the synthetic writer output
+above: `access/access-examples/Access_Example_VBA.accdb` (MIT, ACE) and `access/jackcess/`
+(Apache-2.0), which covers Jet3 (`testV1997.mdb`), Jet4 (`test2V2000.mdb`,
+`overflowTestV2000.mdb`, `testTurkishV2003.mdb`), and ACE (`testV2007.accdb`,
+`testEmoticonsV2010.accdb`, `unsupportedFieldsTestV2007.accdb`). `samples/README.md` records
+provenance, licenses, and independent table names and row counts for each file.
+
+The counts were read with mdbtools 1.0.1 (`mdb-tables`, `mdb-export`) on 2026-12-03. They are an
+independent oracle, not the writer's own output: they check the parser against what a separate
+implementation reads from files a real Access engine wrote. The verification task lives in
+`packages/cli/test`, where `node:fs`/`node:path` read the files; `packages/core/test` keeps its
+synthetic, no-`Buffer`, no-`node:*` rule unchanged.
+
 ## Correctness Properties
 
 *A property is a characteristic or behavior that should hold true across all valid executions of
