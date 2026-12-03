@@ -362,6 +362,29 @@ contain non-ASCII table names. Entry count is capped at 65 535 (ZIP's non-ZIP64 
 and total/entry size at 4 294 967 295 bytes; `buildZip` returns `{ ok: false }` rather
 than silently writing a wrapping/truncated ZIP64-shaped value it does not implement.
 
+Limit checking is a separate pure export, called by `buildZip` before it allocates anything:
+
+```ts
+export type ZipLimitReason =
+  | 'TOO_MANY_ENTRIES' | 'INVALID_SIZE' | 'UNSAFE_NAME'
+  | 'DUPLICATE_NAME' | 'ENTRY_TOO_LARGE' | 'ARCHIVE_TOO_LARGE';
+export function checkZipLimits(
+  descriptors: readonly { name: string; size: number }[],
+): { ok: true } | { ok: false; reason: ZipLimitReason };
+```
+
+`ZipResult`'s `reason` is a `ZipLimitReason` and equals the code `checkZipLimits` returns for the same
+entries. Neither function throws, for any input. Checks run in this order and the first failure
+is reported: more than 65 535 entries (`TOO_MANY_ENTRIES`); a size that is not a non-negative
+integer, including NaN and Infinity (`INVALID_SIZE`); a name that is empty, `.`, `..`, contains
+`/`, `\` or NUL, or exceeds 65 535 bytes once UTF-8 encoded (`UNSAFE_NAME`); two names equal after
+UTF-8 encoding (`DUPLICATE_NAME`); an entry over 4 294 967 295 bytes (`ENTRY_TOO_LARGE`); an
+archive over 4 294 967 295 bytes (`ARCHIVE_TOO_LARGE`). The archive size is computed exactly as
+22 (end-of-central-directory) plus, per entry, 30 + name bytes (local header) + size + 46 + name
+bytes (central header), so the central-directory offset and every header offset also fit in 32 bits.
+An entry of exactly 4 294 967 295 bytes therefore reports `ARCHIVE_TOO_LARGE`, because the headers
+push the archive over the same limit.
+
 ### 12. `packages/web/vite.config.ts`, `index.html`, `index.tsx`
 
 Standard Vite + React setup. `index.html` carries the CSP `<meta>` tag (Requirement

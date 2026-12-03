@@ -221,34 +221,34 @@ markers).
 - [x] 15. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 16. Build the zero-dependency ZIP writer
-  - [~] 16.1 Add `packages/web/test/zip/zip-arbitraries.ts`
+- [x] 16. Build the zero-dependency ZIP writer
+  - [x] 16.1 Add `packages/web/test/zip/zip-arbitraries.ts`
     - Entry-name generators (ASCII, non-ASCII, empty) and byte-content generators
       (empty, small, varying), plus a size-descriptor mode for the limit tests
     - _Requirements: 9.2, 9.4, 9.5_
-  - [~] 16.2 Write the ZIP round-trip property test
+  - [x] 16.2 Write the ZIP round-trip property test
     - Implement a minimal test-only ZIP reader (local header + central directory
       walk) as the oracle
     - **Property 36: ZIP round trip — every entry's name and bytes are recovered**
     - **Validates: Requirements 9.2, 9.3, 9.4**
-  - [~] 16.3 Write the determinism property test
+  - [x] 16.3 Write the determinism property test
     - **Property 37: Calling `buildZip` twice on equal input produces identical
       bytes**
     - **Validates: Requirements 9.3**
-  - [~] 16.4 Write the limits-and-totality property test
+  - [x] 16.4 Write the limits-and-totality property test
     - Use size descriptors rather than real multi-gigabyte buffers
     - **Property 38: `buildZip` fails closed over its stated limits, without
       throwing**
     - **Validates: Requirements 9.5, 9.7**
-  - [~] 16.5 Implement `buildZip` in `packages/web/src/zip/writer.ts`
+  - [x] 16.5 Implement `buildZip` in `packages/web/src/zip/writer.ts`
     - STORE method, table-based CRC-32, UTF-8 name flag, fixed 1980-01-01 DOS
       timestamp, 65,535-entry and 4,294,967,295-byte limits
     - _Requirements: 9.2, 9.3, 9.4, 9.5, 9.6, 9.7_
-  - [~] 16.6 Write `packages/web/test/zip/deps.static.test.ts`
+  - [x] 16.6 Write `packages/web/test/zip/deps.static.test.ts`
     - Confirms `writer.ts` imports nothing beyond relative paths
     - _Requirements: 9.6_
 
-- [~] 17. Checkpoint — ensure all tests pass
+- [x] 17. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 18. Build the worker protocol and client
