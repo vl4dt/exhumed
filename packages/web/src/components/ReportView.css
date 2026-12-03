@@ -10,6 +10,13 @@
   box-shadow: var(--shadow-paper);
   font-family: var(--font-body);
   font-size: var(--font-size-base);
+  overflow-x: auto;
+  min-width: 0;
+}
+@media (max-width: 40rem) {
+  .report-view {
+    padding: var(--space-4);
+  }
 }
 .report-view__title,
 .report-view__heading {
@@ -58,6 +65,7 @@
 }
 .report-view__table {
   width: 100%;
+  min-width: 38rem;
   border-collapse: collapse;
   margin: 0 0 var(--space-4);
 }
@@ -73,10 +81,24 @@
   text-align: left;
   vertical-align: top;
   border-bottom: var(--border-width) solid var(--color-paper-muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .report-view__table tbody th {
   font-weight: 600;
+}
+.report-view__table td > .report-view__checksum {
+  display: block;
+  min-width: 12rem;
+  overflow-wrap: anywhere;
+}
+/* Short columns keep their width instead of collapsing beside the checksum. */
+.report-view__table td:nth-child(1),
+.report-view__table td:nth-child(5) {
+  min-width: 3rem;
+}
+.report-view__table td:nth-child(3),
+.report-view__table td:nth-child(4) {
+  min-width: 5rem;
 }
 .report-view__reasons {
   margin: var(--space-1) 0 0;

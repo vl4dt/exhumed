@@ -6,11 +6,15 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: var(--space-4);
+  /* Own row. The padding leaves room for the rotation (at most 3deg) and the outline. */
+  padding: var(--space-5) var(--space-6) var(--space-4) var(--space-5);
+  min-width: 0;
 }
 .stamp {
   display: inline-block;
   padding: var(--space-2) var(--space-4);
+  background: var(--color-paper);
   color: var(--stamp-ink);
   border: var(--border-width-heavy) solid var(--stamp-ink);
   outline: var(--border-width-heavy) solid var(--stamp-ink);
@@ -23,6 +27,8 @@
   text-transform: uppercase;
   transform: rotate(var(--stamp-rotation, 0deg));
   user-select: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .stamp--ok {
   --stamp-ink: var(--color-stamp-ok);
@@ -35,7 +41,7 @@
 }
 .stamp-verdict {
   margin: 0;
-  color: var(--color-paper-ink);
+  color: var(--color-text);
   font-family: var(--font-body);
   font-size: var(--font-size-base);
 }

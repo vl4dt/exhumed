@@ -15,6 +15,10 @@
   border-radius: var(--radius-sm);
   background: var(--color-panel);
 }
+.row-preview__scroll:focus-visible {
+  outline: var(--border-width-heavy) solid var(--color-focus-dark);
+  outline-offset: var(--space-1);
+}
 .row-preview__table {
   border-collapse: collapse;
   min-inline-size: 100%;
@@ -33,8 +37,9 @@
   border-bottom: var(--border-width) solid var(--color-border);
   font-family: var(--font-mono);
   font-size: var(--font-size-small);
+  min-inline-size: 6rem;
   max-inline-size: 40ch;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .row-preview__table thead th {
   color: var(--color-text);

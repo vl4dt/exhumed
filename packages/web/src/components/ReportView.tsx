@@ -36,9 +36,9 @@ function Section({ heading, children }: SectionProps): JSX.Element {
   const id = useId();
   return (
     <section className="report-view__section" aria-labelledby={id}>
-      <h3 id={id} className="report-view__heading">
+      <h4 id={id} className="report-view__heading">
         {heading}
-      </h3>
+      </h4>
       {children}
     </section>
   );
@@ -52,6 +52,12 @@ function hexByte(byte: number): string {
   return `0x${byte.toString(16).toUpperCase().padStart(2, '0')}`;
 }
 
+/** Distinct non-empty sentences in first-seen order; a repeated sentence appears once. */
+function distinct(items: readonly (string | null)[]): string[] {
+  const seen = new Set<string>();
+  for (const item of items) if (item !== null && item.trim() !== '') seen.add(item);
+  return [...seen];
+}
 function digest(sha256: string | null): string {
   return sha256 === null ? strings.report.notRecorded : printable(sha256);
 }
@@ -110,18 +116,14 @@ function TableReportView({ report }: { report: Report }): JSX.Element {
                 <span>{printable(source.codepage.name)}</span>
                 <span className="report-view__note">
                   {' '}
-                  {strings.report.selection[source.codepage.selection]}
+                  {distinct([
+                    strings.report.selection[source.codepage.selection],
+                    source.codepage.languageDriverByte !== null
+                      ? `${strings.report.languageDriverLabel} ${hexByte(source.codepage.languageDriverByte)}`
+                      : null,
+                    source.codepage.note !== null ? printable(source.codepage.note) : null,
+                  ]).join(' ')}
                 </span>
-                {source.codepage.languageDriverByte !== null ? (
-                  <span className="report-view__note">
-                    {' '}
-                    {strings.report.languageDriverLabel}{' '}
-                    {hexByte(source.codepage.languageDriverByte)}
-                  </span>
-                ) : null}
-                {source.codepage.note !== null ? (
-                  <span className="report-view__note"> {printable(source.codepage.note)}</span>
-                ) : null}
               </>
             )}
           </Fact>
@@ -198,15 +200,19 @@ function TableReportView({ report }: { report: Report }): JSX.Element {
                   ) : null}
                 </td>
                 <td>
-                  <span className="report-view__mono">
+                  <span className="report-view__mono report-view__checksum">
                     {printable(c.checksum.algorithm)} {printable(c.checksum.value)}
-                  </span>{' '}
-                  <span className="report-view__note">{printable(c.checksum.encodingNote)}</span>
+                  </span>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        {report.columns.length === 0 ? null : (
+          <p className="report-view__note">
+            {distinct(report.columns.map((c) => printable(c.checksum.encodingNote))).join(' ')}
+          </p>
+        )}
       </Section>
 
       <Section heading={strings.report.diagnosticsHeading}>
@@ -317,7 +323,7 @@ function AccessReportView({ report }: { report: AccessFileReport }): JSX.Element
 export function ReportView({ report }: ReportViewProps): JSX.Element {
   return (
     <article className="report-view">
-      <h2 className="report-view__title">{strings.report.heading}</h2>
+      <h3 className="report-view__title">{strings.report.heading}</h3>
       <p className="report-view__statement">{printable(report.statement)}</p>
       {report.schemaVersion === 1 ? (
         <TableReportView report={report} />

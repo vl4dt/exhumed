@@ -1,0 +1,15 @@
+/*
+ * Local-only notice (requirement 1.6). Tokens only. No motion.
+ */
+.site-footer {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+}
+.site-footer__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

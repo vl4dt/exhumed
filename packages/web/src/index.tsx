@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
 import './theme/tokens.css';
+import './theme/base.css';
 import './theme/motion.css';
 
 // design.md does not specify behavior for a missing mount point.

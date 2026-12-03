@@ -63,9 +63,9 @@ const ui = (fg: string, bg: string, context: string): TokenPair => ({
 
 /** Every pair in design.md's "Palette and contrast table", in the same order. */
 export const TOKEN_PAIRS: readonly TokenPair[] = [
-  text('text', 'ink', 'body text'),
+  text('text', 'ink', 'body text, headings on ink, stamp verdict line'),
   text('text', 'panel', 'body text'),
-  text('text', 'raised', 'body text'),
+  text('text', 'raised', 'body text, Start over and download button labels'),
   text('muted', 'ink', 'secondary text'),
   text('muted', 'panel', 'secondary text'),
   text('muted', 'raised', 'secondary text'),
@@ -73,10 +73,10 @@ export const TOKEN_PAIRS: readonly TokenPair[] = [
   text('amber', 'panel', 'links, active labels'),
   text('cold', 'ink', 'informational text'),
   text('cold', 'panel', 'informational text'),
-  text('btn-text', 'amber', 'primary button label'),
+  text('btn-text', 'amber', 'Start button label on the amber fill'),
   ui('focus-dark', 'ink', 'focus ring (UI boundary)'),
   ui('focus-dark', 'panel', 'focus ring (UI boundary)'),
-  text('paper-ink', 'paper', 'report body text'),
+  text('paper-ink', 'paper', 'report body text and headings on paper'),
   text('paper-muted', 'paper', 'report secondary text'),
   text('paper-null', 'paper', 'NULL/"" marker'),
   text('stamp-ok', 'paper', 'RECOVERED stamp'),
@@ -84,6 +84,9 @@ export const TOKEN_PAIRS: readonly TokenPair[] = [
   text('stamp-bad', 'paper', 'UNREADABLE stamp'),
   ui('focus-paper', 'paper', 'focus ring on paper (UI boundary)'),
   ui('border', 'ink', 'panel border (UI boundary only, never text)'),
+  ui('focus-dark', 'raised', 'focus ring on Start over and download buttons (UI boundary)'),
+  ui('amber', 'raised', 'button hover border (UI boundary)'),
+  ui('muted', 'raised', 'button border (UI boundary)'),
   {
     fg: '--color-border',
     bg: '--color-panel',

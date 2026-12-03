@@ -68,13 +68,21 @@ function expectation(files: readonly OutputFile[]): Expectation {
   return { withheld, offered: files.filter((f) => !withheld.includes(f)) };
 }
 
-function zipButton(container: HTMLElement, stem: string): HTMLButtonElement | undefined {
-  const prefix = normalize(strings.download.zipLabel(`${stem}.exhumed.zip`, 0)).split(', ')[0];
-  const found = Array.from(container.querySelectorAll('button')).filter((b) => {
-    const name = accessibleName(b);
-    return prefix !== undefined && name.startsWith(`${prefix}, `);
-  });
-  return found[0];
+/**
+ * The archive button is the last button in the panel and carries the exact label for the stem and
+ * the number of offered files. File names can repeat or contain the label's own separator (the stem
+ * ", "), so the lookup matches the whole name, never a prefix, and takes the last match.
+ */
+function zipButton(
+  container: HTMLElement,
+  stem: string,
+  zippedCount: number,
+): HTMLButtonElement | undefined {
+  const expected = normalize(strings.download.zipLabel(`${stem}.exhumed.zip`, zippedCount));
+  const found = Array.from(container.querySelectorAll('button')).filter(
+    (b) => accessibleName(b) === expected,
+  );
+  return found[found.length - 1];
 }
 
 async function checkCase(c: DownloadCase, harness: DownloadHarness): Promise<void> {
@@ -87,7 +95,9 @@ async function checkCase(c: DownloadCase, harness: DownloadHarness): Promise<voi
   for (const section of sections) {
     const names = Array.from(section.querySelectorAll('button')).map(accessibleName);
     for (const csv of c.files.filter((f) => f.kind === 'CSV')) {
-      const csvAt = names.indexOf(labelOf(csv));
+      // Labels repeat when names and sizes repeat. The CSV is the last button carrying its label
+      // and a report is the first one, so identical labels still order reports before the CSV.
+      const csvAt = names.lastIndexOf(labelOf(csv));
       if (csvAt < 0 || withheld.includes(csv)) continue;
       const reportAt = (kind: OutputFile['kind']): number[] =>
         c.files
@@ -114,7 +124,7 @@ async function checkCase(c: DownloadCase, harness: DownloadHarness): Promise<voi
   }
 
   // Archive: same containment, and no withheld CSV.
-  const button = zipButton(container, c.stem);
+  const button = zipButton(container, c.stem, offered.length);
   if (offered.length === 0) return;
   expect(button).toBeDefined();
   if (button === undefined) return;
@@ -162,6 +172,25 @@ async function runCase(c: DownloadCase): Promise<void> {
     harness.restore();
   }
 }
+
+describe('Property 33 regression cases (duplicate and separator-bearing names)', () => {
+  it('seed 881872474: three files named CLIENTS.DBF with identical labels', async () => {
+    const files: OutputFile[] = [
+      { name: 'CLIENTS.DBF', kind: 'CSV', tableIndex: 1, text: '' },
+      { name: 'CLIENTS.DBF', kind: 'REPORT_TEXT', tableIndex: 1, text: '' },
+      { name: 'CLIENTS.DBF', kind: 'REPORT_JSON', tableIndex: 1, text: '' },
+    ];
+    await runCase({ label: 'regression:identical-labels', stem: 'CLIENTS', files });
+  });
+
+  it('seed 964236985: stem ", " puts the label separator inside the archive name', async () => {
+    const files: OutputFile[] = [
+      { name: ', .report.txt', kind: 'REPORT_TEXT', tableIndex: null, text: 'report' },
+      { name: ', .csv', kind: 'CSV', tableIndex: null, text: 'a,b\r\n1,2\r\n' },
+    ];
+    await runCase({ label: 'regression:separator-stem', stem: ', ', files });
+  });
+});
 
 describe('Property 33: no CSV without both of its reports', () => {
   it('holds for real, hostile, orphan, and partial-report lists', async () => {

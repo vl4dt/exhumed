@@ -498,32 +498,32 @@ markers).
 - [x] 35. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 36. Build the Footer and accessibility scaffolding
-  - [~] 36.1 Implement `packages/web/src/components/Footer.tsx`
+- [x] 36. Build the Footer and accessibility scaffolding
+  - [x] 36.1 Implement `packages/web/src/components/Footer.tsx`
     - _Requirements: 1.6_
-  - [~] 36.2 Write the accessible-name property test
+  - [x] 36.2 Write the accessible-name property test
     - **Property 29: Every interactive control has a correct, non-empty accessible
       name**
     - **Validates: Requirements 14.2**
-  - [~] 36.3 Write the tab-order property test
+  - [x] 36.3 Write the tab-order property test
     - **Property 30: Tab order reaches every interactive control regardless of
       count**
     - **Validates: Requirements 14.1**
-  - [~] 36.4 Wire heading levels and landmark regions (`header`, `main`, `footer`)
+  - [x] 36.4 Wire heading levels and landmark regions (`header`, `main`, `footer`)
         across `App.tsx` and its children
     - _Requirements: 14.5_
-  - [~] 36.5 Write a unit test for heading-level and landmark structure in each
+  - [x] 36.5 Write a unit test for heading-level and landmark structure in each
         run phase
     - _Requirements: 14.5_
-  - [~] 36.6 Write a unit test for the focus-indicator CSS class presence on every
+  - [x] 36.6 Write a unit test for the focus-indicator CSS class presence on every
         interactive element
     - _Requirements: 14.3_
-  - [~] 36.7 Write a unit test for live-region announcement and focus movement
+  - [x] 36.7 Write a unit test for live-region announcement and focus movement
     - For each terminal state (done, failed, cancelled), asserts the live region's
       text updates and that focus moves to the result heading or the message
     - _Requirements: 14.4_
 
-- [~] 37. Checkpoint — ensure all tests pass
+- [x] 37. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 38. Build the visual texture components

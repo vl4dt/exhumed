@@ -2,8 +2,8 @@
 // state and the worker client. Contract: design.md, sections "App" and "RunState".
 import { outputStem } from '@exhumed/core';
 import type { AccessFileReport } from '@exhumed/core';
-import { useReducer, useRef, useState } from 'react';
-import type { JSX } from 'react';
+import { useEffect, useId, useReducer, useRef, useState } from 'react';
+import type { JSX, RefObject } from 'react';
 import { initialRunState, reduceRun } from '../model/run-state.js';
 import type { RunResult, RunSelection } from '../model/run-state.js';
 import { sizeCheck } from '../model/size-check.js';
@@ -15,6 +15,7 @@ import { createWorkerClient } from '../worker/client.js';
 import type { WorkerClient } from '../worker/client.js';
 import type { WorkerResponse } from '../worker/handler.js';
 import { DownloadPanel } from './DownloadPanel.js';
+import { Footer } from './Footer.js';
 import { IntakeTray } from './IntakeTray.js';
 import { ReportView } from './ReportView.js';
 import { RowPreview } from './RowPreview.js';
@@ -29,6 +30,7 @@ interface ResultViewProps {
   selectedIndex: number | null;
   preview: TablePreview | null;
   onSelectTable: (index: number) => void;
+  headingRef: RefObject<HTMLHeadingElement | null>;
 }
 
 /** The done-phase view: stamp, reports, table list, preview, downloads. */
@@ -38,7 +40,9 @@ function ResultView({
   selectedIndex,
   preview,
   onSelectTable,
+  headingRef,
 }: ResultViewProps): JSX.Element {
+  const headingId = useId();
   const main = result.reports.file;
   let verdict: Verdict;
   let accessReport: AccessFileReport | null = null;
@@ -66,7 +70,10 @@ function ResultView({
     main.outcome !== 'UNREADABLE' && (accessReport === null || accessReport.tables.length > 0);
 
   return (
-    <section className="app-result" aria-label={strings.a11y.resultHeading}>
+    <section className="app-result" aria-labelledby={headingId}>
+      <h2 id={headingId} ref={headingRef} tabIndex={-1} className="app-result__heading">
+        {strings.a11y.resultHeading}
+      </h2>
       <Stamp verdict={verdict} />
       <ReportView report={main} />
       {accessReport === null ? null : (
@@ -116,6 +123,20 @@ export function App({ createClient }: AppProps) {
   const [tableSelection, setTableSelection] = useState<{ runId: number; index: number } | null>(
     null,
   );
+
+  // 14.4: focus moves on a phase transition only. Never on initial load or during selection.
+  const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const failureRef = useRef<HTMLParagraphElement | null>(null);
+  const startRef = useRef<HTMLButtonElement | null>(null);
+  const previousPhase = useRef(state.phase);
+  useEffect(() => {
+    const before = previousPhase.current;
+    previousPhase.current = state.phase;
+    if (before === state.phase) return;
+    if (state.phase === 'done') resultHeadingRef.current?.focus();
+    else if (state.phase === 'failed') failureRef.current?.focus();
+    else if (state.phase === 'selecting' && before === 'running') startRef.current?.focus();
+  }, [state.phase]);
 
   const clientRef = useRef<WorkerClient | null>(null);
   function client(): WorkerClient {
@@ -212,36 +233,55 @@ export function App({ createClient }: AppProps) {
 
   const file = state.phase === 'idle' ? null : state.file;
   return (
-    <main>
-      <IntakeTray key={trayKey} onChange={onSelect} disabled={running || noWorker} />
-      {file === null ? null : <SizeAdvisory name={file.name} size={file.size} />}
-      {noWorker ? <p role="alert">{strings.run.noWorkerSupport}</p> : null}
-      {readError === null ? null : <p role="alert">{readError}</p>}
-      <RunStatus
-        phase={state.phase}
-        {...(file === null ? {} : { fileName: file.name })}
-        {...(state.phase === 'failed' ? { message: state.message } : {})}
-        onCancel={onCancel}
-      />
-      {noWorker ? null : (
-        <button type="button" className="btn" disabled={!canStart} onClick={() => void onStart()}>
-          {strings.intake.startButton}
-        </button>
-      )}
-      {state.phase === 'done' ? (
-        <ResultView
-          result={state.result}
-          stem={outputStem(state.file.name)}
-          selectedIndex={selectedIndex}
-          preview={shownPreview}
-          onSelectTable={onSelectTable}
+    <div className="app-shell">
+      <header className="app-header">
+        <h1 className="app-header__title">{strings.app.title}</h1>
+        <p className="app-header__tagline">{strings.app.tagline}</p>
+      </header>
+      <main className="app-main">
+        <IntakeTray key={trayKey} onChange={onSelect} disabled={running || noWorker} />
+        {file === null ? null : <SizeAdvisory name={file.name} size={file.size} />}
+        {noWorker ? <p role="alert">{strings.run.noWorkerSupport}</p> : null}
+        {readError === null ? null : <p role="alert">{readError}</p>}
+        <RunStatus
+          phase={state.phase}
+          {...(file === null ? {} : { fileName: file.name })}
+          {...(state.phase === 'failed' ? { message: state.message } : {})}
+          onCancel={onCancel}
         />
-      ) : null}
-      {state.phase === 'done' || state.phase === 'failed' ? (
-        <button type="button" className="btn" onClick={onStartOver}>
-          {strings.intake.startOverButton}
-        </button>
-      ) : null}
-    </main>
+        {noWorker ? null : (
+          <button
+            type="button"
+            className="btn btn--primary app-start"
+            ref={startRef}
+            disabled={!canStart}
+            onClick={() => void onStart()}
+          >
+            {strings.intake.startButton}
+          </button>
+        )}
+        {state.phase === 'done' ? (
+          <ResultView
+            result={state.result}
+            stem={outputStem(state.file.name)}
+            selectedIndex={selectedIndex}
+            preview={shownPreview}
+            onSelectTable={onSelectTable}
+            headingRef={resultHeadingRef}
+          />
+        ) : null}
+        {state.phase === 'failed' ? (
+          <p ref={failureRef} tabIndex={-1} className="app-failure">
+            {state.message}
+          </p>
+        ) : null}
+        {state.phase === 'done' || state.phase === 'failed' ? (
+          <button type="button" className="btn app-start-over" onClick={onStartOver}>
+            {strings.intake.startOverButton}
+          </button>
+        ) : null}
+      </main>
+      <Footer />
+    </div>
   );
 }
