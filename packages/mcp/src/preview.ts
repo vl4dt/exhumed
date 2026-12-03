@@ -1,4 +1,4 @@
-import type { DbfColumn, DbfTable, DbfValue } from '@exhumed/core';
+import type { DbfValue } from '@exhumed/core';
 
 /** Tagged, JSON-representable encoding of a DBF cell value (Requirement 3.5). */
 export type PreviewValue =
@@ -7,6 +7,16 @@ export type PreviewValue =
   | { kind: 'number'; value: number }
   | { kind: 'boolean'; value: boolean }
   | { kind: 'bytes'; hex: string };
+
+/** The part of a table a preview reads. Satisfied by DbfTable and AccessTable. */
+export interface PreviewSource {
+  readonly columns: readonly {
+    readonly index: number;
+    readonly name: string;
+    readonly type: string;
+  }[];
+  readonly rows: readonly { readonly values: readonly DbfValue[] }[];
+}
 
 export interface PreviewColumn {
   readonly index: number;
@@ -43,7 +53,7 @@ export function encodePreviewValue(value: DbfValue): PreviewValue {
 }
 
 /** Shapes the table's columns, in order, into `index`, `name`, `type` records. */
-export function shapePreviewColumns(columns: readonly DbfColumn[]): PreviewColumn[] {
+export function shapePreviewColumns(columns: PreviewSource['columns']): PreviewColumn[] {
   return columns.map((c) => ({ index: c.index, name: c.name, type: c.type }));
 }
 
@@ -64,7 +74,11 @@ function clampMaxRows(requested: number | undefined): number {
   return Math.min(MAX_PREVIEW_ROWS, Math.max(0, Math.floor(requested)));
 }
 
-function assemble(columns: PreviewColumn[], table: DbfTable, includedRows: number): TablePreview {
+function assemble(
+  columns: PreviewColumn[],
+  table: PreviewSource,
+  includedRows: number,
+): TablePreview {
   const rows: PreviewValue[][] = [];
   for (let i = 0; i < includedRows; i++) {
     const row = table.rows[i];
@@ -89,7 +103,7 @@ function assemble(columns: PreviewColumn[], table: DbfTable, includedRows: numbe
  * `rowsOmitted` always state the truth.
  */
 export function buildTablePreview(
-  table: DbfTable,
+  table: PreviewSource,
   requestedMaxRows: number | undefined,
   byteLimit: number,
 ): TablePreview {

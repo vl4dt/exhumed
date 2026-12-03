@@ -210,30 +210,30 @@ tasks, including test tasks, are required (no `*` markers).
 - [x] 15. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 16. Implement the `exhume_access` preview path in `packages/mcp`
-  - [~] 16.1 Write the property test for single-table, bounded preview
+- [x] 16. Implement the `exhume_access` preview path in `packages/mcp`
+  - [x] 16.1 Write the property test for single-table, bounded preview
     - **Property 14: `exhume_access` previews exactly one table, bounded in size**
     - **Validates: Requirements 6.2, 6.3, 6.4**
-  - [~] 16.2 Write the property test for unmatched selector rejection
+  - [x] 16.2 Write the property test for unmatched selector rejection
     - Use an injected call-counting fake for the `exhumeAccess`-calling dependency
     - **Property 15: An unmatched table selector is rejected without a second parse
       call**
     - **Validates: Requirements 6.5**
-  - [~] 16.3 Write a unit test for the default-first-table rule against real samples
+  - [x] 16.3 Write a unit test for the default-first-table rule against real samples
     - Reuse fixtures from `samples/access/`
     - _Requirements: 6.2_
-  - [~] 16.4 Write a unit test for the path-safety check reusing the existing
+  - [x] 16.4 Write a unit test for the path-safety check reusing the existing
         `resolveRealPathWithinRoot` property coverage pattern
     - _Requirements: 6.1_
-  - [~] 16.5 Write a unit test for the `notAnAccessFile` rejection on a `.dbf` input
+  - [x] 16.5 Write a unit test for the `notAnAccessFile` rejection on a `.dbf` input
     - _Requirements: 6.1_
-  - [~] 16.6 Implement the no-`outputDir` branch of `handleExhumeAccess` in
+  - [x] 16.6 Implement the no-`outputDir` branch of `handleExhumeAccess` in
         `packages/mcp/src/tools/exhume-access.ts`
     - Path resolution, classification, table selection (name, then index, then
       default to 0), preview construction via the existing `buildTablePreview`
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
-- [~] 17. Checkpoint — ensure all tests pass
+- [x] 17. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 18. Implement the `exhume_access` `outputDir` write path in `packages/mcp`

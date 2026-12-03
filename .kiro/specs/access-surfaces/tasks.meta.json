@@ -721,6 +721,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112348
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296384227
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296500864
       }
     ],
     "16.2 Write the property test for unmatched selector rejection": [
@@ -728,6 +738,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112381
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296384318
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296500946
       }
     ],
     "16.3 Write a unit test for the default-first-table rule against real samples": [
@@ -735,6 +755,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112418
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296385001
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296502171
       }
     ],
     "16.4 Write a unit test for the path-safety check reusing the existing": [
@@ -742,6 +772,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112453
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296386003
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296502704
       }
     ],
     "16.5 Write a unit test for the `notAnAccessFile` rejection on a `.dbf` input": [
@@ -749,6 +789,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112485
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296386695
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296503730
       }
     ],
     "16.6 Implement the no-`outputDir` branch of `handleExhumeAccess` in": [
@@ -756,6 +806,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112518
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296507325
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296744574
       }
     ],
     "17. Checkpoint — ensure all tests pass": [
@@ -763,6 +823,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112553
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296747681
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296836789
       }
     ],
     "18.1 Write the property test for Output_Set completeness via `outputDir`": [
@@ -952,6 +1022,13 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796296285130
+      }
+    ],
+    "16. Implement the `exhume_access` preview path in `packages/mcp`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296744667
       }
     ]
   }

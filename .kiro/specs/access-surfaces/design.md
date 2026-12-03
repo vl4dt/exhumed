@@ -341,6 +341,10 @@ mismatch worth its own fixed error rather than silently exhuming it as DBF); cal
   index match, else — when `table` is omitted — index 0); build its preview with the
   existing `buildTablePreview`; return `{ outcome, fileReport, naming, notes,
   preview, writtenFiles: null }`.
+  Selector rule: a string matches a table name exactly (case-sensitive, no trimming); a
+  number matches a zero-based index; the two are not coerced (the string `"0"` is a name,
+  not an index). When Core returns no tables, `preview` is `null` and an omitted `table`
+  is not an error.
 - Present: run the shared path/parent/symlink checks `checkOutputTarget` already
   implements, generalized to a list of targets (one per planned Output_Set file,
   mirroring the CLI's `access-write.ts`); on success write every file and return

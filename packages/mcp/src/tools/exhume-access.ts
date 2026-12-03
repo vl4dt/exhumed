@@ -1,0 +1,152 @@
+import { classifyInput, exhumeAccess, slugifyTableNames } from '@exhumed/core';
+import type { AccessExhumation, AccessTable } from '@exhumed/core';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+
+import type { ServerDeps } from '../deps.js';
+import {
+  notAnAccessFileError,
+  pathFailureError,
+  tableNotFoundError,
+  toToolError,
+  unreadableError,
+} from '../errors.js';
+import { resolveRealPathWithinRoot } from '../paths.js';
+import { buildTablePreview, DEFAULT_PREVIEW_BYTE_LIMIT, MAX_PREVIEW_ROWS } from '../preview.js';
+import type { ExhumeAccessInput, ExhumeAccessOutput } from '../schemas.js';
+
+const utf8 = new TextEncoder();
+
+function byteLength(value: unknown): number {
+  return utf8.encode(JSON.stringify(value)).length;
+}
+
+type Outcome = ExhumeAccessOutput['outcome'];
+
+/** Same precedence as the CLI's resolveAccessOutcome: UNREADABLE, then warnings, then clean. */
+function resolveOutcome(exhumation: AccessExhumation): Outcome {
+  if (exhumation.fileReport.outcome === 'UNREADABLE') return 'unreadable';
+  if (
+    exhumation.fileReport.summary.warningCount > 0 ||
+    exhumation.tableReports.some((report) => report.summary.warningCount > 0)
+  ) {
+    return 'recovered_with_warnings';
+  }
+  return 'recovered_clean';
+}
+
+/** Fixed-text notes. Dry tone; no exclamation marks. */
+export const ACCESS_NOTE_TEXTS = Object.freeze({
+  rowsOmitted: (included: number, total: number): string =>
+    `The preview holds ${included} of ${total} rows. Supply outputDir to obtain the full table.`,
+  previewReduced: (included: number): string =>
+    `The preview was reduced to ${included} rows to fit the response size limit.`,
+  noTableRecovered: 'No table was recovered, so no preview was produced.',
+});
+
+/** Fixed summary for the outputDir branch until writing is implemented (task 18.5). */
+export const OUTPUT_DIR_NOT_AVAILABLE =
+  'Writing an output set is not available in this version of the tool. No file was written. Omit outputDir to preview one table.';
+
+/**
+ * Selects the table to preview. A string matches a table name exactly (case-sensitive, no
+ * trimming). A number matches a zero-based index. The two are not coerced into each other.
+ * An omitted selector means index 0.
+ */
+function selectTable(
+  tables: readonly AccessTable[],
+  selector: ExhumeAccessInput['table'],
+): AccessTable | undefined {
+  if (selector === undefined) return tables[0];
+  if (typeof selector === 'string') return tables.find((table) => table.name === selector);
+  return tables[selector];
+}
+
+function toResult(output: ExhumeAccessOutput): CallToolResult {
+  return {
+    content: [{ type: 'text', text: JSON.stringify(output) }],
+    structuredContent: output,
+  };
+}
+
+/**
+ * Handles an `exhume_access` call. Callers register it wrapped in `withErrorBoundary`.
+ * Calls Core's `exhumeAccess` exactly once, and not at all when the call is rejected
+ * before Core is reached.
+ */
+export async function handleExhumeAccess(
+  deps: ServerDeps,
+  input: ExhumeAccessInput,
+): Promise<CallToolResult> {
+  const resolved = await resolveRealPathWithinRoot(deps.allowedRoot, input.path, deps.realpath);
+  if (!resolved.ok) return pathFailureError(resolved.reason, input.path);
+
+  let bytes: Uint8Array;
+  try {
+    bytes = await deps.readFile(resolved.realPath);
+  } catch {
+    return unreadableError(input.path);
+  }
+
+  if (classifyInput(bytes) === 'DBF') return notAnAccessFileError(input.path);
+
+  const exhumation = exhumeAccess(bytes);
+  const outcome = resolveOutcome(exhumation);
+  const naming = slugifyTableNames(exhumation.fileReport.tables.map((table) => table.name));
+  const notes: string[] = [];
+
+  if (input.outputDir !== undefined) {
+    // Task 18.5 replaces this branch with the write path. Nothing is written here.
+    return toToolError({ summary: OUTPUT_DIR_NOT_AVAILABLE });
+  }
+
+  if (!exhumation.ok) {
+    // Requirements 6.2 and 6.5 are silent on a file with no tables. The preview is null and no
+    // table lookup is made, so a supplied `table` is not reported as unmatched.
+    notes.push(ACCESS_NOTE_TEXTS.noTableRecovered);
+    return toResult({
+      outcome,
+      fileReport: exhumation.fileReport,
+      naming,
+      notes,
+      preview: null,
+      writtenFiles: null,
+    });
+  }
+
+  const table = selectTable(exhumation.database.tables, input.table);
+  if (table === undefined) {
+    // An omitted selector on a file with zero tables is not a mismatch: return the file report.
+    if (input.table !== undefined) return tableNotFoundError(input.table);
+    notes.push(ACCESS_NOTE_TEXTS.noTableRecovered);
+    return toResult({
+      outcome,
+      fileReport: exhumation.fileReport,
+      naming,
+      notes,
+      preview: null,
+      writtenFiles: null,
+    });
+  }
+
+  // The result is serialized twice (text block and structured content), so the preview gets
+  // half of the byte bound minus everything else.
+  const reserve = 512;
+  const base: ExhumeAccessOutput = {
+    outcome,
+    fileReport: exhumation.fileReport,
+    naming,
+    notes,
+    preview: null,
+    writtenFiles: null,
+  };
+  const limit = Math.floor(DEFAULT_PREVIEW_BYTE_LIMIT / 2) - byteLength(base) - reserve;
+  const preview = buildTablePreview(table, MAX_PREVIEW_ROWS, Math.max(0, limit));
+  if (preview.includedRows < Math.min(MAX_PREVIEW_ROWS, preview.totalRows)) {
+    notes.push(ACCESS_NOTE_TEXTS.previewReduced(preview.includedRows));
+  }
+  if (preview.rowsOmitted) {
+    notes.push(ACCESS_NOTE_TEXTS.rowsOmitted(preview.includedRows, preview.totalRows));
+  }
+
+  return toResult({ ...base, notes, preview });
+}
