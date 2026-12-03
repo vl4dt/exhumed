@@ -373,6 +373,18 @@ selection and classifies by running core's `classifyInput` on `file.slice(0, 19)
 - Styles are in `components/IntakeTray.css` (tokens only). Transitions and the drag-over
   glow stay in `theme/motion.css`.
 
+#### ReportView contract
+
+`ReportView` is a named export with props `{ report: Report | AccessFileReport }`, told apart
+by `schemaVersion` (1 or 2). It renders the statement, then sections headed by
+`strings.report.*Heading`, with `DiagnosticList` for diagnostics. Every `<table>` has a caption,
+`th scope="col"` headers and `th scope="row"` row headers. Escaping rule: file-derived text
+goes through `printable`, which is core's `escapeControlAndSurrogates` (exported from the core
+root) followed by a web-only step that writes the bidirectional controls in the same
+`\u{XXXX}` notation, so web and text reports escape control characters identically.
+Styles are in `components/ReportView.css` (tokens only, paper surface and `--shadow-paper`);
+the reveal motion is added later in `theme/motion.css`.
+
 `ReportView`, `DiagnosticList`, `RowPreview`, `TableList`, `DownloadPanel`, `Stamp` are
 pure functions of props (a `Report`/`AccessFileReport`/`OutputFile[]`/`TablePreview`),
 so component tests render them directly with generated data without needing a real

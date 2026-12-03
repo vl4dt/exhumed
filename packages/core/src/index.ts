@@ -20,6 +20,7 @@ export { buildOutputSet, outputStem } from './output-set.js';
 export { buildReport } from './report/build.js';
 export type { Explanation } from './report/explanations.js';
 export { explanationFor } from './report/explanations.js';
+export { escapeControlAndSurrogates } from './report/escape.js';
 export { renderAccessFileReportOutput } from './report/access-output.js';
 export { renderAccessFileReportText } from './report/render-access.js';
 export { renderReportText } from './report/render.js';

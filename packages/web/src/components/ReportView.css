@@ -1,0 +1,86 @@
+/*
+ * Report view (requirements 10.3, 10.4, 14.6). Tokens only. The aged-paper document surface.
+ * No motion here: the reveal class is applied from theme/motion.css.
+ */
+.report-view {
+  padding: var(--space-6);
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-paper);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+}
+.report-view__title,
+.report-view__heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-serif);
+  color: var(--color-paper-ink);
+}
+.report-view__title {
+  font-size: var(--font-size-heading);
+}
+.report-view__heading {
+  font-size: var(--font-size-large);
+}
+.report-view__statement {
+  margin: 0 0 var(--space-5);
+  overflow-wrap: anywhere;
+}
+.report-view__section {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-paper-muted);
+}
+.report-view__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+.report-view__fact {
+  display: contents;
+}
+.report-view__facts dt {
+  color: var(--color-paper-muted);
+}
+.report-view__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.report-view__mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+}
+.report-view__note {
+  color: var(--color-paper-muted);
+  font-size: var(--font-size-small);
+}
+.report-view__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 var(--space-4);
+}
+.report-view__table caption {
+  padding-bottom: var(--space-2);
+  text-align: left;
+  color: var(--color-paper-muted);
+  font-size: var(--font-size-small);
+}
+.report-view__table th,
+.report-view__table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: var(--border-width) solid var(--color-paper-muted);
+  overflow-wrap: anywhere;
+}
+.report-view__table tbody th {
+  font-weight: 600;
+}
+.report-view__reasons {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-5);
+  color: var(--color-paper-muted);
+  font-size: var(--font-size-small);
+}

@@ -1,0 +1,73 @@
+/*
+ * Diagnostic list (requirements 10.5 to 10.7). Tokens only. Sits on the paper surface.
+ */
+.diagnostic-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  color: var(--color-paper-ink);
+}
+.diagnostic-list__pager {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.diagnostic-list__pager button {
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-raised);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+}
+.diagnostic-list__pager button:disabled {
+  color: var(--color-muted);
+}
+.diagnostic-list__pager button:focus-visible {
+  outline: var(--border-width-heavy) solid var(--color-focus-paper);
+  outline-offset: var(--space-1);
+}
+.diagnostic-list__status {
+  margin: 0;
+  color: var(--color-paper-muted);
+  font-size: var(--font-size-small);
+}
+.diagnostic-list__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding-left: var(--space-6);
+}
+.diagnostic-list__item {
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-paper-muted);
+}
+.diagnostic-list__head,
+.diagnostic-list__message {
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+.diagnostic-list__code {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-base);
+}
+.diagnostic-list__severity {
+  font-weight: 600;
+}
+.diagnostic-list__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+.diagnostic-list__facts dt {
+  color: var(--color-paper-muted);
+}
+.diagnostic-list__facts dd {
+  margin: 0;
+}
+.diagnostic-list__empty {
+  margin: 0;
+  color: var(--color-paper-muted);
+}

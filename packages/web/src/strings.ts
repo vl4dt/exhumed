@@ -2,6 +2,7 @@
 // Each leaf is a string or a pure function of typed arguments that returns a string.
 // Templates use only their arguments: file names, sizes, codes. Never an error message.
 // Text copied from an input file and text produced by core are shown as-is elsewhere.
+import type { AccessFileReport, Report } from '@exhumed/core';
 import type { ZipLimitReason } from './zip/writer.js';
 
 /** Notes a size above this many bytes (32 MiB) before the run (requirement 4.8). */
@@ -11,6 +12,30 @@ export const SIZE_LIMIT = 536_870_912;
 
 export type Verdict = 'RECOVERED' | 'RECOVERED_WITH_WARNINGS' | 'UNREADABLE';
 export type DetectedFormat = 'DBF' | 'ACCESS';
+type CheckOutcome = Report['checks'][number]['outcome'];
+type CodepageSelection = NonNullable<Report['source']['codepage']>['selection'];
+type SkippedType = AccessFileReport['skippedObjects'][number]['type'];
+
+const CHECK_OUTCOMES: Readonly<Record<CheckOutcome, string>> = {
+  passed: 'passed',
+  failed: 'failed',
+  not_run: 'not run',
+};
+const SELECTIONS: Readonly<Record<CodepageSelection, string>> = {
+  LANGUAGE_DRIVER: 'Chosen from the language driver byte.',
+  DEFAULT_DRIVER_ABSENT: 'Default codepage used. The file carries no language driver byte.',
+  DEFAULT_DRIVER_UNSUPPORTED:
+    'Default codepage used. The language driver byte is not a supported value.',
+  ACCESS_HEADER: 'Read from the Access file header.',
+  ACCESS_UCS2: 'Text is stored as UCS-2. No codepage applies.',
+};
+const SKIPPED_TYPES: Readonly<Record<SkippedType, string>> = {
+  QUERY: 'Query',
+  LINKED_TABLE: 'Linked table',
+  LINKED_ODBC_TABLE: 'Linked ODBC table',
+  SYSTEM_TABLE: 'System table',
+  OTHER: 'Other object',
+};
 
 const UNITS: readonly string[] = ['bytes', 'KiB', 'MiB', 'GiB', 'TiB'];
 
@@ -149,6 +174,73 @@ export const strings = {
       `Diagnostics page ${formatCount(page)} of ${formatCount(pages)}. Total: ${formatCount(total)}.`,
     previousPage: 'Previous page',
     nextPage: 'Next page',
+    severityError: 'Error',
+    severityWarning: 'Warning',
+    offsetLabel: 'Offset',
+    offsetHexLabel: 'Offset (hexadecimal)',
+    recordLabel: 'Record',
+    notAvailable: 'not available',
+    meaningLabel: 'Meaning',
+    effectLabel: 'Effect',
+    actionLabel: 'Action',
+    expectedLabel: 'Expected',
+    foundLabel: 'Found',
+    notRecorded: 'Not recorded',
+    none: 'None',
+    sizeLabel: 'Input size',
+    memoSizeLabel: 'Memo file size',
+    sha256Label: 'SHA-256',
+    memoSha256Label: 'Memo file SHA-256',
+    formatLabel: 'Format',
+    versionLabel: 'Version',
+    versionByteLabel: 'Version byte',
+    codepageLabel: 'Text encoding',
+    selectionLabel: 'Encoding selection',
+    selection: SELECTIONS,
+    languageDriverLabel: 'Language driver byte',
+    engineLabel: 'Engine',
+    formatByteLabel: 'Format byte',
+    pageSizeLabel: 'Page size',
+    encryptedLabel: 'Encrypted',
+    yes: 'Yes',
+    no: 'No',
+    encodingLabel: 'Text encoding',
+    codepageNumberLabel: 'Codepage number',
+    rowsDeclared: 'Declared',
+    rowsComputed: 'Computed',
+    rowsReturned: 'Returned',
+    rowsDeleted: 'Deleted',
+    rowsLive: 'Live',
+    errorsLabel: 'Errors',
+    warningsLabel: 'Warnings',
+    failedChecksLabel: 'Checks failed',
+    checksCaption: 'Checks run and their results',
+    checkId: 'Check',
+    checkResult: 'Result',
+    checkDescription: 'Description',
+    checkDetail: 'Detail',
+    outcome: CHECK_OUTCOMES,
+    columnsCaption: 'Columns of the table and how each was converted',
+    columnPosition: 'Position',
+    columnName: 'Name',
+    columnSourceType: 'Source type',
+    columnNormalizedType: 'Normalized type',
+    columnLength: 'Length',
+    columnConversion: 'Conversion',
+    columnChecksum: 'Checksum',
+    lossy: 'Loss reported',
+    notLossy: 'No loss reported',
+    tablesHeading: 'Tables',
+    tablesCaption: 'Tables found in the file',
+    tableName: 'Name',
+    tableRows: 'Rows',
+    tableDefPage: 'Definition page',
+    tableDiagnostics: 'Diagnostics',
+    skippedHeading: 'Skipped objects',
+    skippedCaption: 'Objects in the file that were not recovered',
+    skippedName: 'Name',
+    skippedType: 'Type',
+    skippedKind: SKIPPED_TYPES,
   },
   preview: {
     heading: 'Table preview',

@@ -57,6 +57,10 @@ describe('package root export surface', () => {
     expect(typeof x.action).toBe('string');
   });
 
+  it('exports escapeControlAndSurrogates as a function', () => {
+    expect(typeof root.escapeControlAndSurrogates).toBe('function');
+    expect(root.escapeControlAndSurrogates('a\u0001b')).toBe('a\\u{01}b');
+  });
   it('does not export parseAccess', () => {
     expect(Object.prototype.hasOwnProperty.call(root, 'parseAccess')).toBe(false);
     expect('parseAccess' in root).toBe(false);

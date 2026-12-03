@@ -390,37 +390,37 @@ markers).
 - [x] 27. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 28. Build the Report_View and diagnostic rendering
-  - [~] 28.1 Add `packages/web/test/report-view/arbitraries.ts`
+- [x] 28. Build the Report_View and diagnostic rendering
+  - [x] 28.1 Add `packages/web/test/report-view/arbitraries.ts`
     - Generated `Report`/`AccessFileReport` values reusing
       `core/test/report/arbitraries.ts`'s hostile-text and hostile-diagnostic
       generators, including unregistered diagnostic codes
     - _Requirements: 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10_
-  - [~] 28.2 Write the report-completeness property test
+  - [x] 28.2 Write the report-completeness property test
     - **Property 22: The Report_View shows every stated fact of a report**
     - **Validates: Requirements 10.3, 10.4, 10.5, 10.6, 10.8, 10.10**
-  - [~] 28.3 Write the diagnostic-paging property test
+  - [x] 28.3 Write the diagnostic-paging property test
     - **Property 23: Diagnostic paging always reaches every diagnostic, with an
       accurate count**
     - **Validates: Requirements 10.7, 10.11**
-  - [~] 28.4 Write the no-markup-injection property test
+  - [x] 28.4 Write the no-markup-injection property test
     - **Property 24: Hostile report text is never parsed as markup**
     - **Validates: Requirements 10.9**
-  - [~] 28.5 Write the scoped-header/caption property test for rendered data tables
+  - [x] 28.5 Write the scoped-header/caption property test for rendered data tables
     - **Property 31: Rendered data tables carry a caption and scoped header cells**
     - **Validates: Requirements 14.6**
-  - [~] 28.6 Implement `packages/web/src/components/DiagnosticList.tsx`
+  - [x] 28.6 Implement `packages/web/src/components/DiagnosticList.tsx`
     - Paged rendering, `explanationFor` lookup, monospaced code, severity as a word
     - _Requirements: 10.5, 10.6, 10.7, 10.11, 14.6_
-  - [~] 28.7 Implement `packages/web/src/components/ReportView.tsx`
+  - [x] 28.7 Implement `packages/web/src/components/ReportView.tsx`
     - Statement, source, rows, checks, columns sections; renders all text as text
       (no `dangerouslySetInnerHTML`/`innerHTML`/`insertAdjacentHTML`)
     - _Requirements: 10.3, 10.4, 10.9, 10.10, 14.6_
-  - [~] 28.8 Write `packages/web/test/static/no-raw-html.static.test.ts`
+  - [x] 28.8 Write `packages/web/test/static/no-raw-html.static.test.ts`
     - Scans source for `dangerouslySetInnerHTML`, `innerHTML`, `insertAdjacentHTML`
     - _Requirements: 10.9_
 
-- [~] 29. Checkpoint — ensure all tests pass
+- [x] 29. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 30. Build the row preview
