@@ -1,5 +1,5 @@
 import { basename } from 'node:path';
-import { renderAccessFileReportText, renderReportText } from '@exhumed/core';
+import { renderAccessFileReportOutput, renderReportText } from '@exhumed/core';
 import type { AccessExhumation } from '@exhumed/core';
 import type { AccessOutputPaths } from './access-outputs.js';
 import { tableToCsv } from './csv/write-csv.js';
@@ -18,40 +18,6 @@ export interface AccessWriteResult {
  */
 export type AccessWriteOutcome =
   { ok: true; value: AccessWriteResult } | { ok: false; reason: string; path: string };
-
-/** Section heading of the manifest appended to the file-level text report. */
-const MANIFEST_HEADING = 'OUTPUT FILES';
-
-/** Makes a table name printable on one line: control characters and lone surrogates become \u escapes. */
-function printableName(name: string): string {
-  let out = '';
-  for (const ch of name) {
-    const cp = ch.codePointAt(0) ?? 0;
-    const lone = cp >= 0xd800 && cp <= 0xdfff;
-    out +=
-      cp < 0x20 || (cp >= 0x7f && cp <= 0x9f) || lone
-        ? `\\u${cp.toString(16).toUpperCase().padStart(4, '0')}`
-        : ch;
-  }
-  return out;
-}
-
-function fileReportJson(paths: AccessOutputPaths, exhumation: AccessExhumation): string {
-  const tables = exhumation.fileReport.tables.map((table) => {
-    const entry = paths.tables.find((p) => p.index === table.index);
-    if (entry === undefined) throw new Error(`no output paths for table ${table.index}`);
-    return { ...table, slug: entry.slug };
-  });
-  return JSON.stringify({ ...exhumation.fileReport, tables });
-}
-
-function fileReportText(paths: AccessOutputPaths, exhumation: AccessExhumation): string {
-  const lines = [MANIFEST_HEADING];
-  for (const entry of paths.tables) {
-    lines.push(`Table ${entry.index}: ${printableName(entry.name)}, CSV ${basename(entry.csv)}`);
-  }
-  return `${renderAccessFileReportText(exhumation.fileReport)}\n${lines.join('\n')}\n`;
-}
 
 /**
  * Writes the Access Output_Set: the file-level report pair, then for each table both reports
@@ -101,16 +67,21 @@ export function writeAccessOutputSet(
     }
   }
 
+  const fileOutput = renderAccessFileReportOutput(
+    exhumation.fileReport,
+    paths.tables.map((t) => ({ index: t.index, name: t.name, slug: t.slug })),
+    paths.tables.map((t) => basename(t.csv)),
+  );
   const filePlan: PlannedWrite[] = [
     {
       kind: 'reportJson',
       path: paths.fileReportJson,
-      content: () => fileReportJson(paths, exhumation),
+      content: () => fileOutput.json,
     },
     {
       kind: 'reportText',
       path: paths.fileReportText,
-      content: () => fileReportText(paths, exhumation),
+      content: () => fileOutput.text,
     },
   ];
 

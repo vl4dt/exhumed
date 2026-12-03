@@ -1,20 +1,13 @@
-import { dirname } from 'node:path';
-
 import { exhumeDbf } from '@exhumed/core';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import { tableToCsv } from '../csv.js';
 import type { ServerDeps } from '../deps.js';
-import {
-  outputDirectoryMissingError,
-  outputExistsError,
-  outputIsSymlinkError,
-  outputUnwritableError,
-  pathFailureError,
-  unreadableError,
-} from '../errors.js';
+import { outputUnwritableError, pathFailureError, unreadableError } from '../errors.js';
 import { findMemoSidecar } from '../memo-lookup.js';
-import { resolveRealPathWithinRoot, resolveWithinRoot } from '../paths.js';
+import { checkOutputTarget, isTarget } from '../output-target.js';
+import type { OutputTarget } from '../output-target.js';
+import { resolveRealPathWithinRoot } from '../paths.js';
 import { buildTablePreview, DEFAULT_PREVIEW_BYTE_LIMIT, MAX_PREVIEW_ROWS } from '../preview.js';
 import type { ExhumeInput, ExhumeOutput } from '../schemas.js';
 
@@ -99,63 +92,6 @@ async function loadMemo(
   return { bytes: read, notes };
 }
 
-interface OutputTarget {
-  readonly writePath: string;
-}
-
-/**
- * Checks Output_Path before Core is called: location, parent directory, and
- * existence against `overwrite`. Creates nothing.
- */
-async function checkOutputTarget(
-  deps: ServerDeps,
-  input: ExhumeInput,
-  outputPath: string,
-): Promise<OutputTarget | CallToolResult> {
-  const located = resolveWithinRoot(deps.allowedRoot, outputPath);
-  if (!located.ok) return pathFailureError(located.reason, outputPath);
-
-  const parent = dirname(located.realPath);
-  const parentResolved = await resolveRealPathWithinRoot(deps.allowedRoot, parent, deps.realpath);
-  if (!parentResolved.ok) {
-    if (parentResolved.reason === 'not_found') return outputDirectoryMissingError(parent);
-    return pathFailureError(parentResolved.reason, outputPath);
-  }
-  let parentStat: Awaited<ReturnType<ServerDeps['stat']>>;
-  try {
-    parentStat = await deps.stat(parentResolved.realPath);
-  } catch {
-    return unreadableError(parent);
-  }
-  if (parentStat === null || !parentStat.isDirectory()) return outputDirectoryMissingError(parent);
-
-  // `stat` follows links, so a link (dangling or not) at the final component
-  // is checked first with `lstat`, whatever `overwrite` says.
-  try {
-    const link = await deps.lstat(located.realPath);
-    if (link !== null && link.isSymbolicLink()) return outputIsSymlinkError(outputPath);
-  } catch {
-    return unreadableError(outputPath);
-  }
-
-  let existing: Awaited<ReturnType<ServerDeps['stat']>>;
-  try {
-    existing = await deps.stat(located.realPath);
-  } catch {
-    return unreadableError(outputPath);
-  }
-  if (existing === null) return { writePath: located.realPath };
-  if (input.overwrite !== true) return outputExistsError(outputPath);
-
-  const real = await resolveRealPathWithinRoot(deps.allowedRoot, located.realPath, deps.realpath);
-  if (!real.ok) return pathFailureError(real.reason, outputPath);
-  return { writePath: real.realPath };
-}
-
-function isTarget(value: OutputTarget | CallToolResult): value is OutputTarget {
-  return 'writePath' in value;
-}
-
 function isMemoInput(value: MemoInput | CallToolResult): value is MemoInput {
   return 'notes' in value && 'bytes' in value;
 }
@@ -187,7 +123,7 @@ export async function handleExhume(deps: ServerDeps, input: ExhumeInput): Promis
 
   let target: OutputTarget | undefined;
   if (input.outputPath !== undefined) {
-    const checked = await checkOutputTarget(deps, input, input.outputPath);
+    const checked = await checkOutputTarget(deps, input.overwrite, input.outputPath);
     if (!isTarget(checked)) return checked;
     target = checked;
   }

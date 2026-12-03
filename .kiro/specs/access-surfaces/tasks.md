@@ -236,28 +236,28 @@ tasks, including test tasks, are required (no `*` markers).
 - [x] 17. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 18. Implement the `exhume_access` `outputDir` write path in `packages/mcp`
-  - [~] 18.1 Write the property test for Output_Set completeness via `outputDir`
+- [x] 18. Implement the `exhume_access` `outputDir` write path in `packages/mcp`
+  - [x] 18.1 Write the property test for Output_Set completeness via `outputDir`
     - **Property 16: `outputDir` writes the same Output_Set the CLI would, by the
       same names**
     - **Validates: Requirements 7.1**
-  - [~] 18.2 Write the property test for symlink/overwrite checks running before
+  - [x] 18.2 Write the property test for symlink/overwrite checks running before
         any write
     - **Property 17: MCP Access output-target checks run for every planned file
       before any write**
     - **Validates: Requirements 7.2, 7.3, 7.4**
-  - [~] 18.3 Write the property test for the success response shape
+  - [x] 18.3 Write the property test for the success response shape
     - **Property 18: A successful `outputDir` exhumation reports counts, not a
       preview**
     - **Validates: Requirements 7.5**
-  - [~] 18.4 Implement `writeAccessOutputSet` (async) in `packages/mcp/src/access-write.ts`
+  - [x] 18.4 Implement `writeAccessOutputSet` (async) in `packages/mcp/src/access-write.ts`
     - Generalize `checkOutputTarget` to a path list, checked fully before any write;
       reuse `slugifyTableNames` from `@exhumed/core` for filenames
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
-  - [~] 18.5 Implement the `outputDir` branch of `handleExhumeAccess`
+  - [x] 18.5 Implement the `outputDir` branch of `handleExhumeAccess`
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [~] 19. Checkpoint — ensure all tests pass
+- [x] 19. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 20. Wire the `render_report` tool to render either report kind

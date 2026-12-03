@@ -840,6 +840,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112638
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296857671
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296973195
       }
     ],
     "18.2 Write the property test for symlink/overwrite checks running before": [
@@ -847,6 +857,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112705
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296857741
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296973274
       }
     ],
     "18.3 Write the property test for the success response shape": [
@@ -854,6 +874,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112739
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296857798
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296973340
       }
     ],
     "18.4 Implement `writeAccessOutputSet` (async) in `packages/mcp/src/access-write.ts`": [
@@ -861,6 +891,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112770
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796296976849
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297271215
       }
     ],
     "18.5 Implement the `outputDir` branch of `handleExhumeAccess`": [
@@ -868,6 +908,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112803
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297274912
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297362584
       }
     ],
     "19. Checkpoint — ensure all tests pass": [
@@ -875,6 +925,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112835
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297365867
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297466284
       }
     ],
     "20.1 Write the property test for `AccessFileReport` rendering parity": [
@@ -1029,6 +1089,13 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796296744667
+      }
+    ],
+    "18. Implement the `exhume_access` `outputDir` write path in `packages/mcp`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297362643
       }
     ]
   }

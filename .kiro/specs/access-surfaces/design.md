@@ -351,6 +351,9 @@ mismatch worth its own fixed error rather than silently exhuming it as DBF); cal
   `{ outcome, fileReport, naming, notes, preview: null, writtenFiles: { count, bytes }
   }`; on any check failure, write nothing and return the corresponding existing
   Tool_Error (outside-root, directory-missing, symlink, exists).
+  When `table` is supplied together with `outputDir`, it is neither validated nor an
+  error: the whole Output_Set is written and a note states that the selector applies only
+  to previews.
 
 ### 13. `packages/mcp/src/access-write.ts` (new)
 
@@ -363,7 +366,7 @@ cannot import (module boundary). `computeAccessOutputPaths`'s *path-joining* hal
 is fine in both, since both are Node-only packages), but the slug derivation itself
 is `slugifyTableNames` from `packages/core`, already shared; `packages/mcp` re
 -implements the thin path-joining step locally in `access-write.ts` (a few lines:
-`join(outputDir, \`${slug}.csv\`)`, etc.), calling the shared `slugifyTableNames` for
+`join(outputDir, \`${stem}.${slug}.csv\`)`, etc.), calling the shared `slugifyTableNames` for
 the slugs themselves, so the only duplicated code between the two packages is
 trivial path-string assembly, not the naming algorithm.
 

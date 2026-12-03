@@ -2,12 +2,12 @@ import { classifyInput, exhumeAccess, slugifyTableNames } from '@exhumed/core';
 import type { AccessExhumation, AccessTable } from '@exhumed/core';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
+import { writeAccessOutputSet } from '../access-write.js';
 import type { ServerDeps } from '../deps.js';
 import {
   notAnAccessFileError,
   pathFailureError,
   tableNotFoundError,
-  toToolError,
   unreadableError,
 } from '../errors.js';
 import { resolveRealPathWithinRoot } from '../paths.js';
@@ -41,11 +41,9 @@ export const ACCESS_NOTE_TEXTS = Object.freeze({
   previewReduced: (included: number): string =>
     `The preview was reduced to ${included} rows to fit the response size limit.`,
   noTableRecovered: 'No table was recovered, so no preview was produced.',
+  tableSelectorIgnored:
+    'The table selector applies only to previews. Every table was written to the output directory.',
 });
-
-/** Fixed summary for the outputDir branch until writing is implemented (task 18.5). */
-export const OUTPUT_DIR_NOT_AVAILABLE =
-  'Writing an output set is not available in this version of the tool. No file was written. Omit outputDir to preview one table.';
 
 /**
  * Selects the table to preview. A string matches a table name exactly (case-sensitive, no
@@ -95,8 +93,22 @@ export async function handleExhumeAccess(
   const notes: string[] = [];
 
   if (input.outputDir !== undefined) {
-    // Task 18.5 replaces this branch with the write path. Nothing is written here.
-    return toToolError({ summary: OUTPUT_DIR_NOT_AVAILABLE });
+    // The whole Output_Set is written. `table` is not validated here.
+    if (input.table !== undefined) notes.push(ACCESS_NOTE_TEXTS.tableSelectorIgnored);
+    const written = await writeAccessOutputSet(deps, exhumation, {
+      path: input.path,
+      outputDir: input.outputDir,
+      overwrite: input.overwrite,
+    });
+    if (!written.ok) return written.error;
+    return toResult({
+      outcome,
+      fileReport: exhumation.fileReport,
+      naming,
+      notes,
+      preview: null,
+      writtenFiles: { count: written.count, bytes: written.bytes },
+    });
   }
 
   if (!exhumation.ok) {

@@ -279,7 +279,7 @@ export const ExhumeAccessInputSchema = z.object({
     .union([z.string(), z.number().int().min(0)])
     .optional()
     .describe(
-      'Table to preview, by name or zero-based index. A string matches a table name exactly (case-sensitive, not trimmed); a number matches an index; "0" is a name, not an index. Default: index 0.',
+      'Table to preview, by name or zero-based index. A string matches a table name exactly (case-sensitive, not trimmed); a number matches an index; "0" is a name, not an index. Default: index 0. Applies only to previews: when outputDir is supplied, every table is written and this value is not checked.',
     ),
   outputDir: z
     .string()

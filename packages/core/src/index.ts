@@ -13,6 +13,7 @@ export { classifyInput } from './classify.js';
 export { exhumeAccess } from './access-exhume.js';
 export { exhumeDbf } from './exhume.js';
 export { buildReport } from './report/build.js';
+export { renderAccessFileReportOutput } from './report/access-output.js';
 export { renderAccessFileReportText } from './report/render-access.js';
 export { renderReportText } from './report/render.js';
 export { BANNED_TERMS } from './report/statement.js';

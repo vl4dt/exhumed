@@ -1,4 +1,10 @@
-import type { DbfTable, DbfValue } from '@exhumed/core';
+import type { DbfValue } from '@exhumed/core';
+
+/** The part of a DBF or Access table the CSV writer reads. */
+export interface CsvTable {
+  columns: ReadonlyArray<{ name: string }>;
+  rows: ReadonlyArray<{ deleted: boolean; values: readonly DbfValue[] }>;
+}
 
 /*
  * CSV table writer. Mirrors the rules of packages/cli's Table_Writer; this package does not
@@ -64,7 +70,7 @@ function encodeCell(value: DbfValue): string {
  * terminated by `\r\n`. The first column is `_deleted` (`1` or `0`). Null is an empty field,
  * the empty string is `""`, and bytes are an unquoted `=RAW:` token.
  */
-export function tableToCsv(table: DbfTable): string {
+export function tableToCsv(table: CsvTable): string {
   const lines: string[] = [];
   lines.push(['_deleted', ...table.columns.map((c) => quoteTextField(c.name))].join(','));
   for (const row of table.rows) {
