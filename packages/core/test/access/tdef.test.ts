@@ -109,7 +109,7 @@ describe('parseTableDefinition, single page', () => {
   const columns: AccessColumnSpec[] = [
     { name: 'Id', type: 'LONGINT' },
     { name: 'Name', type: 'TEXT', length: 100 },
-    { name: 'Amount', type: 'NUMERIC', precision: 12, scale: 3 },
+    { name: 'Amount', type: 'NUMERIC', precision: 12, scale: 3, storage: 'fixed' },
   ];
 
   it.each<AccessEngine>(['JET4', 'ACE_2007', 'ACE_2010'])(
@@ -253,8 +253,8 @@ describe('parseTableDefinition, real index entries', () => {
 describe('fixed versus variable storage comes from the flag bit only', () => {
   it('reports a NUMERIC column flagged variable and one flagged fixed', () => {
     const fixture = build([
-      { name: 'A', type: 'NUMERIC', precision: 10, scale: 2 },
-      { name: 'B', type: 'NUMERIC', precision: 10, scale: 2 },
+      { name: 'A', type: 'NUMERIC', precision: 10, scale: 2, storage: 'fixed' },
+      { name: 'B', type: 'NUMERIC', precision: 10, scale: 2, storage: 'fixed' },
     ]);
     const bytes = edit(fixture.bytes, (view, copy) => {
       const at = TABLE_PAGE_OFFSET + HEADER_SIZE + COLUMN_FLAGS_OFFSET;

@@ -1,5 +1,10 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "9.8 Write property test for round-trip fidelity across column types": {
+      "status": "passed",
+      "lastRunTimestamp": 1796276734574
+    }
+  },
   "executionHistory": {
     "1.1 Add `readI16LE` and `readF32LE` to `bytes/read.ts`": [
       {
@@ -494,6 +499,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863490
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276353454
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276750035
       }
     ],
     "9.9 Write property test for codepage stability": [
@@ -569,6 +584,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863670
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276760255
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276999061
       }
     ],
     "10.5 Write unit test for the full Requirement 7 type table": [
@@ -576,6 +601,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863700
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796277000278
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796277108358
       }
     ],
     "11. Checkpoint - column and Long Value decoding pass against the writer": [
@@ -583,6 +618,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863731
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796277109280
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796277261497
       }
     ],
     "12.1 Implement `access/tdef.ts`": [
@@ -624,6 +669,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863828
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276760689
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276999807
       }
     ],
     "13.1 Implement `access/usagemap.ts`": [
@@ -938,6 +993,27 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796276336814
+      }
+    ],
+    "9. Column type dispatch: numeric, boolean, datetime, text, guid": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276750067
+      }
+    ],
+    "12. Table definition (TDEF) parsing": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796276999846
+      }
+    ],
+    "10. Long Value (memo/OLE) resolution": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796277108393
       }
     ]
   }

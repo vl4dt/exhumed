@@ -15,12 +15,10 @@ import type { ColumnDecodeInput, ColumnDecodeResult } from '../rows.js';
 // the row. Bytes are always copied, never returned as a view of the input. Values are never
 // guessed. A column the parser does not decode keeps its raw bytes and loses nothing but meaning.
 //
-// The loss diagnostics are raised once per column, not once per value (R7.3). decodeRow has no
-// per-column hook, so the decoders built by `makeUnsupportedDecoder` carry a flag and attach the
-// diagnostic to the first value they decode. A plan is built once per column per parse, so the
-// flag lives exactly as long as the column's rows. A column with no non-null value is never
-// decoded and so raises nothing here. `unsupportedColumnDiagnostic` builds the same diagnostic
-// for a caller that wants to raise it independent of any row. Nothing here throws.
+// The loss diagnostic of an unsupported or unknown column is raised once per column, not once per
+// value (R7.3), and at plan time, so a column whose values are all null is still reported.
+// `planColumn` (index.ts) builds it with `unsupportedColumnDiagnostic`; the decoders here attach
+// no diagnostic of their own. Nothing here throws.
 
 /**
  * Codes this module raises, listed here because codes.ts does not register them yet:
@@ -158,25 +156,11 @@ function rawValue(input: ColumnDecodeInput, sourceType: number): ColumnDecodeRes
 /**
  * Builds the decoder for COMPLEX (0x12), BIGINT (0x13), EXTDATETIME (0x14), or any byte outside
  * the type table. It returns the raw value (the COMPLEX id as a number, otherwise a copy of the
- * bytes) and attaches the column's loss diagnostic to the first value it decodes, then never
- * again. `columnName` is used in that diagnostic only.
+ * bytes). The column's loss diagnostic is not raised here; `planColumn` raises it once at plan
+ * time with `unsupportedColumnDiagnostic`.
  */
 export function makeUnsupportedDecoder(
   sourceType: number,
-  columnName?: string,
 ): (input: ColumnDecodeInput) => ColumnDecodeResult {
-  let reported = false;
-  return (input) => {
-    const result = rawValue(input, sourceType);
-    if (reported) return result;
-    reported = true;
-    const at = input.data === null ? 0 : input.data.start;
-    const diagnostic = unsupportedColumnDiagnostic(
-      input.src,
-      sourceType,
-      input.page.offsetInFile + at,
-      columnName,
-    );
-    return { value: result.value, diagnostics: [diagnostic, ...result.diagnostics] };
-  };
+  return (input) => rawValue(input, sourceType);
 }

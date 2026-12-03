@@ -173,7 +173,7 @@ Conventions for every task:
       both placements.
     - **Validates: Requirements 13.1, 13.2, 13.3, 1.1, 1.6, 4.6, 5.6**
 
-- [ ] 9. Column type dispatch: numeric, boolean, datetime, text, guid
+- [x] 9. Column type dispatch: numeric, boolean, datetime, text, guid
   - [x] 9.1 Implement `access/columns/boolean.ts`
     - `BOOL` read from the Null_Mask bit only (R8.1).
     - _Requirements: R8.1_
@@ -205,7 +205,7 @@ Conventions for every task:
   - [x] 9.7 Implement `access/columns/guid.ts`
     - `REPID`: 4-2-2-8 byte-swap and braced-hyphenated-uppercase-hex formatting (R12.4).
     - _Requirements: R12.4_
-  - [~] 9.8 Write property test for round-trip fidelity across column types
+  - [x] 9.8 Write property test for round-trip fidelity across column types
     - **Property 2: Round-trip fidelity**
     - Extend `test/access-writer/` `ColumnSpec` with `storage: 'fixed' | 'variable'`, setting TDEF
       column flag bit `0x01` to match; `NUMERIC` defaults to variable (the Jackcess default) and
@@ -217,7 +217,7 @@ Conventions for every task:
     - **Property 5: Codepage stability**
     - **Validates: Requirements 10.1, 10.3, 10.4, 10.5**
 
-- [ ] 10. Long Value (memo/OLE) resolution
+- [x] 10. Long Value (memo/OLE) resolution
   - [x] 10.1 Implement `access/columns/longvalue.ts`
     - `parseLongValueHeader` (12-byte header, length/type-tag split, R11.1), `resolveLongValue`
       covering inline (R11.2), single-page (R11.3, reusing task 8.1's row-boundary helper), and
@@ -236,20 +236,20 @@ Conventions for every task:
       `BIGINT`/`EXTDATETIME` as raw bytes plus the same diagnostic (R7.3, Assumption 4); any other
       byte as raw bytes plus `MDB_COLUMN_TYPE_UNKNOWN` (R7.2).
     - _Requirements: R7.2, R7.3, R11.7_
-  - [~] 10.4 Implement `access/columns/index.ts`
+  - [x] 10.4 Implement `access/columns/index.ts`
     - `planColumn`: the dispatch table mapping `RawColumnHeader.sourceType` to a `ColumnPlan`
       built from tasks 9 and 10's decoders, per the type table in Requirement 7.
     - _Requirements: R7.1_
-  - [~] 10.5 Write unit test for the full Requirement 7 type table
+  - [x] 10.5 Write unit test for the full Requirement 7 type table
     - One column of each source type byte in the table, asserting `normalizedType` and the
       decode function selected, including the three unsupported/unknown branches.
     - _Requirements: R7_
 
-- [~] 11. Checkpoint - column and Long Value decoding pass against the writer
+- [x] 11. Checkpoint - column and Long Value decoding pass against the writer
   - Run `vitest --run`, `tsc --noEmit`, `eslint .`. Confirm every column type the writer can
     produce round-trips through `planColumn` and `decodeRow`. Ask the user if questions arise.
 
-- [ ] 12. Table definition (TDEF) parsing
+- [x] 12. Table definition (TDEF) parsing
   - [x] 12.1 Implement `access/tdef.ts`
     - `parseTableDefinition`: per-version TDEF header field reads (R5.1), `next_pg` chain
       following with the continuation-page-type check (R5.2), column header block and column
@@ -263,7 +263,7 @@ Conventions for every task:
       non-TDEF page (`MDB_TDEF_CHAIN_BROKEN`), and a TDEF truncated mid-column-block
       (`MDB_TDEF_TRUNCATED`).
     - _Requirements: R5.1, R5.2, R5.6_
-  - [~] 12.3 Write property test for bounds safety over TDEF parsing
+  - [x] 12.3 Write property test for bounds safety over TDEF parsing
     - **Property 3: Bounds safety**
     - **Validates: Requirements 6.5, 11.5, 13.4, 13.5, 5.2, 4.4**
 

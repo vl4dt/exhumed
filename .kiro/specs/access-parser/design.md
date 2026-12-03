@@ -98,11 +98,11 @@ Corrections applied (each is now a requirement and is reflected in the sections 
    which has no such reader. Task 27 checks the real ACE samples (none encrypted) for a false
    detection.
 
-Counting note: the constants table below lists the TDEF header block as 35 bytes (Jet3) and 55
-bytes (Jet4/Ace), counted after the 8-byte page prefix (page type, unknown byte, `VC` marker,
-`next_pg`). Jackcess `SIZE_TDEF_HEADER` is 43 and 63 (`JetFormat.java:752`, `:992`), counted from
-the start of the page. The two agree (35 + 8 = 43, 55 + 8 = 63). Every TDEF field offset in code is
-an absolute offset from the start of the page, as Jackcess uses it.
+Counting note: this design measures every TDEF offset and the TDEF header size from the start of the
+page, matching Jackcess and `packages/core/src/access/tdef.ts`: `SIZE_TDEF_HEADER` is 43 (Jet3) and
+63 (Jet4/Ace) (`JetFormat.java:752`, `:992`). Where earlier text counts 35 and 55, those figures
+are measured after the 8-byte page prefix (page type, unknown byte, `VC` marker, `next_pg`) and
+agree with the page-start figures (35 + 8 = 43, 55 + 8 = 63).
 
 ## Architecture
 
@@ -391,9 +391,12 @@ export function parseTableDefinition(
   chain stops there, `MDB_TDEF_CHAIN_BROKEN` is emitted at that page's file offset, and
   `parseTableDefinition` proceeds with the TDEF bytes gathered so far.
 - R5.3/R5.6: column header blocks are 18 bytes (Jet3) or 25 bytes (Jet4/Ace), read at the offset
-  `OFFSET_INDEX_DEF_BLOCK + numRealIndexes * SIZE_INDEX_DEFINITION` onward (the index blocks sit
-  before the column blocks; R5.5 skips them by this same arithmetic without reading their
-  content). Column names follow immediately after all column header blocks, one per column, each
+  `colOffset = OFFSET_INDEX_DEF_BLOCK + numRealIndexes * SIZE_INDEX_DEFINITION` onward, where
+  `SIZE_INDEX_DEFINITION` is 12 bytes (Jet4/Ace) or 8 bytes (Jet3). Only these per-real-index
+  definition entries sit before the column blocks (Jackcess `TableImpl.readColumnDefinitions`,
+  `colOffset = getFormat().OFFSET_INDEX_DEF_BLOCK + _indexCount * getFormat().SIZE_INDEX_DEFINITION`;
+  `JetFormat.java` per-version constants). R5.5 skips them by this same arithmetic without
+  reading their content. Column names follow immediately after all column header blocks, one per column, each
   prefixed by a 1-byte (Jet3) or 2-byte (Jet4/Ace) length. WHEN fewer than `numCols` complete
   18-/25-byte blocks remain in the gathered bytes, `parseTableDefinition` returns as many
   `RawColumnHeader` entries as fit and emits `MDB_TDEF_TRUNCATED` at the offset reading stopped.
@@ -402,22 +405,32 @@ export function parseTableDefinition(
   `decodeJet4Text` the column text decoder uses, including the unpaired-surrogate substitution
   rule (R10.5) — column names get exactly the same decode treatment as column values, with no
   special case.
-- R5.5: index definition blocks (`SIZE_INDEX_DEFINITION` + `SIZE_INDEX_COLUMN_BLOCK` bytes each,
-  repeated `numRealIndexes` times) and logical index info blocks (`SIZE_INDEX_INFO_BLOCK` bytes
-  each, repeated `numLogicalIndexes` times, plus their trailing names) are located by byte-length
-  arithmetic only (the per-version constants table below) and never decoded field-by-field; this
-  is the one place in the design that deliberately reads "how many bytes to skip" and nothing
-  else, matching Requirement 5.5's "SHALL skip over, not parse."
+- R5.5: the real-index count is the 4-byte int at TDEF offset 51 (Jet4/Ace) or 31 (Jet3); the
+  logical index count is at offset 47 (Jet4/Ace) or 27 (Jet3). Reading columns requires skipping
+  only `numRealIndexes * SIZE_INDEX_DEFINITION` bytes (12 per real index in Jet4/Ace, 8 in Jet3),
+  as in R5.3. The index column blocks (`SIZE_INDEX_COLUMN_BLOCK`, 52 bytes Jet4/Ace, 39 Jet3) and
+  logical index info blocks (`SIZE_INDEX_INFO_BLOCK`, 28 bytes Jet4/Ace, 20 Jet3, plus their
+  trailing names) come after the column names, are not needed to read columns, and are never
+  decoded. This is the one place in the design that deliberately reads "how many bytes to skip"
+  and nothing else, matching Requirement 5.5's "SHALL skip over, not parse." The implementation is
+  `packages/core/src/access/tdef.ts`.
+- R5.8 (design note): WHEN the TDEF table type byte is neither `0x4E` (user table) nor `0x53`
+  (system table), `parseTableDefinition` emits the warning `MDB_TDEF_TABLE_TYPE_UNKNOWN` at the
+  byte's absolute offset with the value found, and still returns the columns (format-archaeology.md:
+  unknown version bytes, flags and reserved values warn with the offset and value found).
 
 Per-version byte-length constants (from Jackcess `JetFormat`, restated as plain numbers; every
 value here is a count of bytes, not a semantic field this design interprets further):
 
 | Constant | Jet3 | Jet4/Ace |
 |---|---|---|
-| TDEF header block size, after the 8-byte page prefix (Jackcess counts 43 / 63 from page start) | 35 | 55 |
+| TDEF header size from page start (Jackcess `SIZE_TDEF_HEADER`; equals 35 / 55 after the 8-byte page prefix) | 43 | 63 |
 | Column header block size | 18 | 25 |
-| Index definition block size | 39 (30 + 9) | 52 (30 + 22) |
-| Logical index info block size | 20 | 28 |
+| Real index definition entry size (`SIZE_INDEX_DEFINITION`; sits before the column blocks, one per real index) | 8 | 12 |
+| Index column block size (`SIZE_INDEX_COLUMN_BLOCK`; after the column names, not read) | 39 | 52 |
+| Logical index info block size (`SIZE_INDEX_INFO_BLOCK`; after the column names, not read) | 20 | 28 |
+| Real index count offset (4-byte int, from page start) | 31 | 51 |
+| Logical index count offset (4-byte int, from page start) | 27 | 47 |
 | Name length prefix size | 1 byte | 2 bytes |
 | Row column-count field size | 1 byte | 2 bytes |
 | Row variable-offset entry size | 1 byte (+ jump table) | 2 bytes |
@@ -562,7 +575,9 @@ per table instead of looked up per value, since Access column layout is the same
   layer marks the column lossy `UNINTERPRETED_BYTES` from `type: 'unknown'`, as for `BINARY`. A
   bounds failure follows R6.5 (`null` plus `MDB_ROW_BOUNDS_INVALID`).
   `COMPLEX` returns the raw `LONG` id as `type: 'number'` plus one `MDB_COLUMN_TYPE_UNSUPPORTED`
-  per column (not per value, R7.3). `BIGINT`/`EXTDATETIME` return the raw bytes as `Uint8Array`
+  per column (not per value, R7.3). The plan builder (`columns/index.ts` `planColumn`, task 10.4)
+  emits this column-level diagnostic at plan time, not when the first value is decoded, so an
+  unsupported column whose values are all null is still reported. `BIGINT`/`EXTDATETIME` return the raw bytes as `Uint8Array`
   with `type: 'unknown'` plus the same per-column diagnostic. Any other unrecognized source type
   byte (`0x0D`, `0x0E`, or anything not in Requirement 7's table) returns raw bytes with
   `MDB_COLUMN_TYPE_UNKNOWN` (R7.2), the Access parallel to dbf-parser's `DBF_FIELD_TYPE_UNKNOWN`.
@@ -657,7 +672,8 @@ export function decodeJet4Text(bytes: Uint8Array): { text: string; diagnostics: 
   `Codepage` values (R10.1) by reusing `dbf/codepage/driver.ts`'s codepage-name mapping where the
   numeric codepage identifiers coincide (1252 → `CP1252`, and so on for the others `tables.ts`
   defines); a codepage number outside that set yields `MDB_CODEPAGE_UNSUPPORTED` and falls back to
-  `CP1252`, mirroring `DBF_LANGUAGE_DRIVER_UNSUPPORTED`'s fallback behavior. `decodeJet3Text` then
+  `CP1252`. The diagnostic is raised once at database open (task 16.1, `parseAccess`), not per
+  text value, mirroring `DBF_LANGUAGE_DRIVER_UNSUPPORTED`'s fallback behavior. `decodeJet3Text` then
   calls `dbf/codepage/decode.ts`'s existing `decodeText` directly — no new codepage table is
   written for Jet3; this design adds zero new codepage data (R10.4's `MDB_CODEPAGE_UNMAPPABLE_BYTE`
   is a new *code* wrapping the exact same decode behavior `DBF_CODEPAGE_UNMAPPABLE_BYTE` already
@@ -829,7 +845,11 @@ drives it:
    anticipated this exact change). `AccessFileReport` and `AccessExhumation` are added as new
    exported types in the same file, alongside `Report`, not merged into it (R17.2).
 2. **`codes.ts`**: every `MDB_*` code from Requirements R1-R13 is added to the `CODES` registry
-   with `buffer: 'dbf'` reused as the sole-buffer tag (Access has one input buffer, no sidecar,
+   (task 22.1). Codes added after the first draft, all registered there: `MDB_TDEF_TABLE_TYPE_UNKNOWN`
+   (warning: TDEF table type byte is neither `0x4E` user nor `0x53` system; columns are still
+   returned), `MDB_TEXT_TRAILING_BYTE` (warning, R10.6), and `MDB_COLUMN_TYPE_UNKNOWN` (warning:
+   unrecognized column type byte, raw bytes kept, R7.2). Each has a triggering test. All carry
+   `buffer: 'dbf'` reused as the sole-buffer tag (Access has one input buffer, no sidecar,
    so the existing two-value `DiagnosticBuffer` union (`'dbf' | 'memo'`) needs no third value —
    an Access diagnostic's offset is always into the one file, which `'dbf'` already denotes as
    "the primary input buffer"; a future rename of that union member to something format-neutral

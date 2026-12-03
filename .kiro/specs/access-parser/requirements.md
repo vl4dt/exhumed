@@ -331,15 +331,18 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
   use only the TDEF bytes read so far, deriving `columns` from however many of the `num_cols`
   column headers are fully present (R5.6).
 - R5.3 THE parser SHALL read `num_cols` column header blocks (18 bytes for Jet3, 25 bytes for
-  Jet4/Ace) immediately after the index definition blocks, and `num_cols` variable-length name
+  Jet4/Ace) immediately after the `num_real_idx` real-index definition entries (12 bytes each for
+  Jet4/Ace, 8 for Jet3, per Jackcess `TableImpl.readColumnDefinitions`), and `num_cols` variable-length name
   entries immediately after the column header blocks, per the layouts in "Sources consulted".
 - R5.4 THE parser SHALL read each column's name as UCS-2 for Jet4/Ace and as the table's text
   codepage for Jet3 (Requirement 10), applying the same codepage-unmappable-byte handling
   Requirement 10 defines for Column values.
 - R5.5 WHEN `num_real_idx` or `num_idx` is declared THEN the parser SHALL skip over, not parse,
-  the index definition and logical index blocks their counts imply, using only their declared
-  byte lengths to advance past them (design.md records the per-block sizes). THE parser SHALL NOT
-  report index definitions, names, or flags in `AccessTable`.
+  the real-index definition entries that precede the column blocks (`num_real_idx` times 12 bytes
+  for Jet4/Ace, 8 for Jet3) using only their byte lengths, and SHALL NOT read the index column
+  blocks and logical index info blocks, which follow the column names (design.md records the
+  per-block sizes and count offsets). THE parser SHALL NOT report index definitions, names, or
+  flags in `AccessTable`.
 - R5.6 WHEN the TDEF bytes available (after R5.2) are fewer than `num_cols` complete column header
   blocks THEN the parser SHALL return as many `AccessColumn` entries as complete blocks were read,
   mark the table's row data as unreadable WHEN a Data_Page cannot be matched to a complete column
@@ -352,6 +355,9 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
   `MDB_RECORD_COUNT_MISMATCH` at the TDEF's `num_rows` offset, `expected` the computed value,
   `found` the declared value, matching the DBF parser's declared-versus-computed convention
   (dbf-parser R6.4).
+- R5.8 WHEN the TDEF table type byte is neither `0x4E` (user table) nor `0x53` (system table)
+  THEN the parser SHALL emit the warning `MDB_TDEF_TABLE_TYPE_UNKNOWN` at that byte's absolute
+  offset, with the value found, and SHALL still return the table's columns.
 
 ## R6. Row and column decoding
 

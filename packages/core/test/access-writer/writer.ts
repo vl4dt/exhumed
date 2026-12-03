@@ -165,8 +165,25 @@ const FIXED_WIDTH: Readonly<Partial<Record<AccessColumnType, number>>> = {
   DOUBLE: 8,
   DATETIME: 8,
   REPID: 16,
-  NUMERIC: 17,
 };
+
+/** Stored width of a NUMERIC value. */
+const NUMERIC_WIDTH = 17;
+/** Fixed BIGBINARY width when the spec gives no `length`. */
+const BIGBINARY_DEFAULT_FIXED_WIDTH = 8;
+
+/**
+ * Width in the fixed area, or undefined for a variable column. NUMERIC is variable unless the
+ * spec asks for fixed storage (the Jackcess default). BIGBINARY is plain bytes, variable unless
+ * the spec asks for fixed storage, in which case it takes `length` bytes.
+ */
+function fixedWidthOf(spec: AccessColumnSpec): number | undefined {
+  if (spec.type === 'NUMERIC') return spec.storage === 'fixed' ? NUMERIC_WIDTH : undefined;
+  if (spec.type === 'BIGBINARY') {
+    return spec.storage === 'fixed' ? (spec.length ?? BIGBINARY_DEFAULT_FIXED_WIDTH) : undefined;
+  }
+  return FIXED_WIDTH[spec.type];
+}
 
 interface ColumnLayout {
   spec: AccessColumnSpec;
@@ -192,12 +209,13 @@ function layoutColumns(specs: readonly AccessColumnSpec[]): TableLayout {
   let fixedSize = 0;
   let varCount = 0;
   specs.forEach((spec, index) => {
-    const width = FIXED_WIDTH[spec.type];
+    const width = fixedWidthOf(spec);
     const fixed = width !== undefined;
     let declaredLength: number;
     // Jackcess declares a BOOL column 1 byte long with fixed offset 0, though it occupies no row
     // bytes (the value lives in the null mask).
     if (spec.type === 'BOOL') declaredLength = 1;
+    else if (spec.type === 'NUMERIC') declaredLength = NUMERIC_WIDTH;
     else if (fixed) declaredLength = width;
     else if (spec.type === 'TEXT') declaredLength = spec.length ?? 510;
     else if (spec.type === 'BINARY') declaredLength = spec.length ?? 255;
@@ -375,6 +393,12 @@ function fixedValue(
       if (typeof value !== 'string') return bad('needs a GUID string');
       return encodeGuid(value) ?? bad('value is not a GUID');
     }
+    case 'BIGBINARY': {
+      if (!(value instanceof Uint8Array)) return bad('needs bytes');
+      if (value.length !== layout.width) return bad(`needs exactly ${layout.width} bytes`);
+      out.set(value);
+      return out;
+    }
     default:
       return bad('is not a fixed type');
   }
@@ -414,8 +438,9 @@ function encodeCell(
   }
 
   if (cell.kind === 'long') {
-    if (type !== 'MEMO' && type !== 'OLE' && type !== 'BIGBINARY') {
-      problems.push(`${where}: a long value needs a MEMO, OLE or BIGBINARY column.`);
+    // BIGBINARY is plain declared-length bytes with no Long_Value header (R7.4).
+    if (type !== 'MEMO' && type !== 'OLE') {
+      problems.push(`${where}: a long value needs a MEMO or OLE column.`);
       return ABSENT;
     }
     const encoded: EncodedLongValue = buildLongValue(cell.value, pool);
@@ -431,7 +456,8 @@ function encodeCell(
     }
     return { present: value, bytes: new Uint8Array(0) };
   }
-  if (layout.fixed) {
+  // A variable NUMERIC stores the same 17 bytes in the variable area.
+  if (layout.fixed || type === 'NUMERIC') {
     const bytes = fixedValue(layout, value, problems, where);
     return bytes === null ? ABSENT : { present: true, bytes };
   }
@@ -446,9 +472,9 @@ function encodeCell(
       bytes: encodeText(value, layout.spec.compressedText === true, problems, where),
     };
   }
-  if (type === 'BINARY') {
+  if (type === 'BINARY' || type === 'BIGBINARY') {
     if (!(value instanceof Uint8Array)) {
-      problems.push(`${where}: BINARY needs bytes.`);
+      problems.push(`${where}: ${type} needs bytes.`);
       return ABSENT;
     }
     return { present: true, bytes: value.slice() };

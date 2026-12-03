@@ -97,13 +97,20 @@ export interface AccessColumnSpec {
   type: AccessColumnType;
   /**
    * Stored width in bytes for fixed columns (BINARY and TEXT: the declared maximum). Ignored for
-   * types with a fixed width and for MEMO, OLE, and BIGBINARY, which the writer sets to 0.
+   * types with a fixed width and for MEMO and OLE, which the writer sets to 0. BIGBINARY: the
+   * stored width when `storage` is `fixed`.
    */
   length?: number;
   /** NUMERIC only. Declared decimal scale, 0 to 28. */
   scale?: number;
   /** NUMERIC only. Declared precision. */
   precision?: number;
+  /**
+   * Fixed-area or variable-area storage, written as column flag bit 0x01. Read for NUMERIC
+   * (default `variable`, the Jackcess default) and BIGBINARY (default `variable`; `fixed` stores
+   * exactly `length` bytes, default 8). Every other type has one storage and ignores it.
+   */
+  storage?: 'fixed' | 'variable';
   /** Jet4 and Ace only. Writes the compressed-text marker `0xFF 0xFE` form for this column. */
   compressedText?: boolean;
 }
@@ -139,7 +146,7 @@ export type AccessCellSpec =
   /** Sets the Null_Mask bit and writes no Row bytes. BOOL false is `{ kind: 'value', value: false }`. */
   | { kind: 'null' }
   | { kind: 'value'; value: AccessCellValue }
-  /** MEMO, OLE, and BIGBINARY content. Always a 12-byte Long_Value header in the row. */
+  /** MEMO and OLE content (BIGBINARY is plain bytes). Always a 12-byte Long_Value header in the row. */
   | { kind: 'long'; value: LongValueSpec }
   /** Exact stored bytes for the column, written as given. For hostile or undecodable content. */
   | { kind: 'raw'; bytes: Uint8Array };
