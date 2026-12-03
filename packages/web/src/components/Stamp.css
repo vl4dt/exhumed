@@ -1,0 +1,41 @@
+/*
+ * Verdict stamp (requirements 10.1, 15.5). Tokens only. The landing animation lives in
+ * theme/motion.css (.stamp); nothing here animates.
+ */
+.stamp-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.stamp {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  color: var(--stamp-ink);
+  border: var(--border-width-heavy) solid var(--stamp-ink);
+  outline: var(--border-width-heavy) solid var(--stamp-ink);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--font-size-heading);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(var(--stamp-rotation, 0deg));
+  user-select: none;
+}
+.stamp--ok {
+  --stamp-ink: var(--color-stamp-ok);
+}
+.stamp--warn {
+  --stamp-ink: var(--color-stamp-warn);
+}
+.stamp--bad {
+  --stamp-ink: var(--color-stamp-bad);
+}
+.stamp-verdict {
+  margin: 0;
+  color: var(--color-paper-ink);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+}

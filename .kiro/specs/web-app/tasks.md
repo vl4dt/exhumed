@@ -374,20 +374,20 @@ markers).
 - [x] 25. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 26. Build the Verdict and Stamp
-  - [~] 26.1 Write the Verdict-derivation property test
+- [x] 26. Build the Verdict and Stamp
+  - [x] 26.1 Write the Verdict-derivation property test
     - **Property 21: The Verdict is a total, three-way function of outcome and
       warning counts**
     - **Validates: Requirements 10.1, 10.2, 13.6**
-  - [~] 26.2 Implement the Verdict derivation function in
+  - [x] 26.2 Implement the Verdict derivation function in
         `packages/web/src/model/verdict.ts`
     - _Requirements: 10.1, 10.2, 13.6_
-  - [~] 26.3 Implement `packages/web/src/components/Stamp.tsx`
+  - [x] 26.3 Implement `packages/web/src/components/Stamp.tsx`
     - Rotated stamp graphic bounded to ±3deg, plain-text Verdict sibling, colored by
       the per-Verdict stamp token
     - _Requirements: 10.1, 15.5_
 
-- [~] 27. Checkpoint — ensure all tests pass
+- [x] 27. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 28. Build the Report_View and diagnostic rendering

@@ -639,6 +639,8 @@ and only if the size (of the input file or the memo file) is strictly greater th
 is greater than 0; otherwise `RECOVERED`. The Stamp and the plain Verdict text always
 show the same one of exactly these three values.
 
+Signature (`packages/web/src/model/verdict.ts`): `deriveVerdict(input: { format: 'DBF'; report: Report } | { format: 'ACCESS'; fileReport: AccessFileReport; tableReports: readonly Report[] }): Verdict`.
+
 **Validates: Requirements 10.1, 10.2, 13.6**
 
 ### Property 22: The Report_View shows every stated fact of a report
