@@ -4,7 +4,8 @@
   "workspaces": [
     "packages/core",
     "packages/cli",
-    "packages/mcp"
+    "packages/mcp",
+    "packages/web"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

@@ -385,6 +385,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536974
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302451020
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302649904
       }
     ],
     "10.2 Add `packages/web/tsconfig.json` and `tsconfig.build.json` extending": [
@@ -392,6 +402,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300537009
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302654361
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302744052
       }
     ],
     "10.3 Add `packages/web/vite.config.ts` (`base: './'`, React plugin, module": [
@@ -399,6 +419,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300537040
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302748362
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302833562
       }
     ],
     "10.4 Add `packages/web/src/index.tsx` mounting `<App />` into `#root`": [
@@ -406,6 +436,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300537074
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302837261
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302877909
       }
     ],
     "10.5 Extend `eslint.config.js` with a `packages/web/src/**/*.ts(x)` block": [
@@ -413,6 +453,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300537109
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302654906
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302744517
       }
     ],
     "11.1 Write `packages/web/test/static/csp.test.ts`": [
@@ -420,6 +470,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300537148
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302882260
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302974931
       }
     ],
     "11.2 Write `packages/web/test/static/no-network-apis.test.ts`": [
@@ -427,6 +487,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300537184
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302883733
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302975981
       }
     ],
     "11.3 Write `packages/web/test/static/imports.static.test.ts`": [
@@ -434,6 +504,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300537242
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302884741
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302976977
       }
     ],
     "11.4 Write `packages/web/test/static/deps.static.test.ts`": [
@@ -441,6 +521,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300537280
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302885382
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302977685
       }
     ],
     "12. Checkpoint — ensure all tests pass": [
@@ -448,6 +538,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300537318
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302981459
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796303083857
       }
     ],
     "13.1 Write the property test for the contrast function": [
@@ -1295,6 +1395,20 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796302334048
+      }
+    ],
+    "10. Scaffold the `packages/web` workspace package": [
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302877945
+      }
+    ],
+    "11. Write the CSP and no-network static tests": [
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796302977721
       }
     ]
   }

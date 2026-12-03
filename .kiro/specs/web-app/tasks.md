@@ -136,45 +136,45 @@ markers).
 - [x] 9. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 10. Scaffold the `packages/web` workspace package
-  - [~] 10.1 Add `packages/web/package.json` (name `@exhumed/web`, private, `type:
+- [x] 10. Scaffold the `packages/web` workspace package
+  - [x] 10.1 Add `packages/web/package.json` (name `@exhumed/web`, private, `type:
         module`, dependencies `@exhumed/core`, `react`, `react-dom`), add it to the
         root `package.json` workspaces array
     - _Requirements: 18.3_
-  - [~] 10.2 Add `packages/web/tsconfig.json` and `tsconfig.build.json` extending
+  - [x] 10.2 Add `packages/web/tsconfig.json` and `tsconfig.build.json` extending
         `tsconfig.base.json`, with `strict: true`, DOM lib, and no `node` types
     - _Requirements: 18.2_
-  - [~] 10.3 Add `packages/web/vite.config.ts` (`base: './'`, React plugin, module
+  - [x] 10.3 Add `packages/web/vite.config.ts` (`base: './'`, React plugin, module
         Worker format) and `index.html` with the CSP `<meta>` tag
     - _Requirements: 1.1, 1.2, 1.3, 18.5, 18.6_
-  - [~] 10.4 Add `packages/web/src/index.tsx` mounting `<App />` into `#root`
+  - [x] 10.4 Add `packages/web/src/index.tsx` mounting `<App />` into `#root`
     - _Requirements: 1.1_
-  - [~] 10.5 Extend `eslint.config.js` with a `packages/web/src/**/*.ts(x)` block
+  - [x] 10.5 Extend `eslint.config.js` with a `packages/web/src/**/*.ts(x)` block
         restricting imports to `node:*`-free, `@exhumed/core`/`react`/`react-dom`/
         relative paths, mirroring the existing `cli`/`mcp` blocks
     - _Requirements: 18.1_
 
-- [ ] 11. Write the CSP and no-network static tests
-  - [~] 11.1 Write `packages/web/test/static/csp.test.ts`
+- [x] 11. Write the CSP and no-network static tests
+  - [x] 11.1 Write `packages/web/test/static/csp.test.ts`
     - Builds the app (or reads a committed `index.html` template, whichever the
       design's build step supports) and asserts the exact CSP directive string and
       the absence of `unsafe-inline`/`unsafe-eval`/`*`/`http:`/`https:`
     - _Requirements: 1.2, 1.3_
-  - [~] 11.2 Write `packages/web/test/static/no-network-apis.test.ts`
+  - [x] 11.2 Write `packages/web/test/static/no-network-apis.test.ts`
     - Scans `packages/web/src/**/*.ts(x)` source text for
       `fetch`/`XMLHttpRequest`/`WebSocket`/`EventSource`/`sendBeacon` identifiers
     - _Requirements: 1.4, 1.5_
-  - [~] 11.3 Write `packages/web/test/static/imports.static.test.ts`
+  - [x] 11.3 Write `packages/web/test/static/imports.static.test.ts`
     - Every file outside `src/worker/exhume.worker.ts` imports only
       `@exhumed/core`/`react`/`react-dom`/relative/local-asset; only that one file
       imports `exhumeDbf`/`exhumeAccess`
     - _Requirements: 18.1_
-  - [~] 11.4 Write `packages/web/test/static/deps.static.test.ts`
+  - [x] 11.4 Write `packages/web/test/static/deps.static.test.ts`
     - `packages/web/package.json` dependencies equal exactly `@exhumed/core`,
       `react`, `react-dom`; `packages/core/package.json` dependencies remain `{}`
     - _Requirements: 18.3, 18.4_
 
-- [~] 12. Checkpoint — ensure all tests pass
+- [x] 12. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 13. Build the theme: design tokens, motion file, and contrast function

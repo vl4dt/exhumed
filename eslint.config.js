@@ -189,6 +189,88 @@ module.exports = tseslint.config(
     },
   },
   {
+    // Web app source may import @exhumed/core, react, react-dom (and subpaths such as
+    // react-dom/client and react/jsx-runtime), and relative paths. Relative paths cover local
+    // assets such as './tokens.css' and Vite suffixes such as './x?worker'. node:* and every
+    // other package are forbidden (requirement 18.1). The typescript-eslint parser enables
+    // JSX from the .tsx extension.
+    files: ['packages/web/src/**/*.ts', 'packages/web/src/**/*.tsx'],
+    extends: [tseslint.configs.base],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!@exhumed/core$|react(-dom)?(/|$)|\\.{1,2}(/|$)).*',
+              message:
+                'web src may import only @exhumed/core, react, react-dom, or relative paths (no node:* and no other packages).',
+            },
+          ],
+        },
+      ],
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        {
+          'ts-ignore': true,
+          'ts-nocheck': true,
+          'ts-expect-error': 'allow-with-description',
+          minimumDescriptionLength: 10,
+        },
+      ],
+    },
+  },
+  {
+    // Web tests and e2e may additionally use node:*, the test tooling, and playwright.
+    files: ['packages/web/test/**/*.ts', 'packages/web/test/**/*.tsx', 'packages/web/e2e/**/*.ts'],
+    extends: [tseslint.configs.base],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex:
+                '^(?!node:|@exhumed/core$|react(-dom)?(/|$)|vitest(/|$)|fast-check$|@testing-library/(react|dom)$|jsdom$|axe-core$|playwright$|eslint$|\\.{1,2}(/|$)).*',
+              message:
+                'web tests may import only node:*, @exhumed/core, react, react-dom, vitest, fast-check, @testing-library/*, jsdom, axe-core, playwright, eslint, or relative paths.',
+            },
+          ],
+        },
+      ],
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        {
+          'ts-ignore': true,
+          'ts-nocheck': true,
+          'ts-expect-error': 'allow-with-description',
+          minimumDescriptionLength: 10,
+        },
+      ],
+    },
+  },
+  {
+    // Build and test-runner config files (vite.config.ts, vitest*.config.ts). They run in Node
+    // at build time and import tooling packages, so imports are not restricted. The type rules
+    // still apply.
+    files: ['packages/*/*.config.ts'],
+    extends: [tseslint.configs.base],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        {
+          'ts-ignore': true,
+          'ts-nocheck': true,
+          'ts-expect-error': 'allow-with-description',
+          minimumDescriptionLength: 10,
+        },
+      ],
+    },
+  },
+  {
     files: ['packages/core/src/**/*.ts'],
     ignores: ['packages/core/src/bytes/**'],
     rules: {

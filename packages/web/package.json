@@ -1,0 +1,37 @@
+{
+  "name": "@exhumed/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "npm run build -w @exhumed/core",
+    "dev": "vite",
+    "prebuild": "npm run build -w @exhumed/core",
+    "build": "vite build",
+    "preview": "vite preview",
+    "pretest": "npm run build -w @exhumed/core",
+    "test": "vitest run",
+    "pretypecheck": "npm run build -w @exhumed/core",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@exhumed/core": "*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^25.9.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
+    "fast-check": "^4.11.0",
+    "jsdom": "^31.0.1",
+    "playwright": "^1.65.2",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^4.1.12"
+  }
+}
