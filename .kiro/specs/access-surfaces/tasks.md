@@ -123,26 +123,26 @@ tasks, including test tasks, are required (no `*` markers).
       `slugifyTableNames`
     - _Requirements: 3.1, 4.1_
 
-- [ ] 8. Implement the Access multi-file writer in `packages/cli`
-  - [~] 8.1 Write the property test for write completeness
+- [x] 8. Implement the Access multi-file writer in `packages/cli`
+  - [x] 8.1 Write the property test for write completeness
     - **Property 9: The CLI writes a complete per-table Output_Set named by slug**
     - **Validates: Requirements 4.1, 4.6**
-  - [~] 8.2 Write the property test for the no-orphan-CSV rule
+  - [x] 8.2 Write the property test for the no-orphan-CSV rule
     - Simulate a write failure at a randomly chosen step of the write plan
     - **Property 10: A table's CSV is never written without both of its reports**
     - **Validates: Requirements 4.2**
-  - [~] 8.3 Write the property test for all-or-nothing overwrite protection
+  - [x] 8.3 Write the property test for all-or-nothing overwrite protection
     - **Property 11: Access Output_Set overwrite protection is all-or-nothing**
     - **Validates: Requirements 4.4**
-  - [~] 8.4 Write the unit test for the UNREADABLE case
+  - [x] 8.4 Write the unit test for the UNREADABLE case
     - Asserts only the file-level pair is written and no table file appears
     - _Requirements: 4.3_
-  - [~] 8.5 Implement `writeAccessOutputSet` in `packages/cli/src/access-write.ts`
+  - [x] 8.5 Implement `writeAccessOutputSet` in `packages/cli/src/access-write.ts`
     - Generalize `checkExisting` to an arbitrary path list; write the file-level
       pair, then each table's report pair and CSV as one atomic planned group
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.6_
 
-- [~] 9. Checkpoint — ensure all tests pass
+- [x] 9. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 10. Implement the Access exit-code and summary-line logic in `packages/cli`

@@ -431,14 +431,21 @@ export interface ExhumeAccessOutput {
 }
 ```
 
-`TableNamingEntry[]` (the Naming_Manifest, Requirement 3.7) is carried in the MCP
-tool's `naming` field and, for the CLI, is recoverable directly from the written
-`{stem}.report.json`'s `tables` array plus the deterministic slug rule — the CLI
-does not add a new JSON field to the file-level report itself (that file's shape is
-Core's `AccessFileReport`, out of scope for this spec); a bookkeeper matches a written
-`{stem}.{slug}.csv` back to its table by re-deriving the slug from the `name` already
-in that JSON's `tables[i].name`, documented in the CLI's updated `--help` text and
-README.
+`TableNamingEntry[]` (the Naming_Manifest, Requirement 3.7, Assumption 5) is carried in
+the MCP tool's `naming` field. For the CLI, the manifest is written into the file-level
+report output. The core schema (`AccessFileReport`) is unchanged; the CLI adds the
+field when it writes:
+
+- `{stem}.report.json` is the core `AccessFileReport` with each `tables[i]` gaining an
+  added `slug: string` field. The value is `paths.tables[i].slug`, matched by index.
+- `{stem}.report.txt` is core's `renderAccessFileReportText` output followed by an
+  `OUTPUT FILES` section. The section lists, in table order, each table's index,
+  original name, and CSV filename.
+
+A bookkeeper therefore matches a written `{stem}.{slug}.csv` back to its table from
+the file-level report alone, without re-deriving the slug. MCP's `render_report` input
+schema (a later task) must accept this added `slug` field on `tables[i]`, so that a
+file-level report written by the CLI can be passed back to it.
 
 ## Correctness Properties
 

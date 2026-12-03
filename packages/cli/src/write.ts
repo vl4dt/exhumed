@@ -23,9 +23,9 @@ export interface WriteOptions {
   outDir: string | undefined;
 }
 
-type StepResult = { ok: true } | { ok: false; reason: string; path: string };
+export type StepResult = { ok: true } | { ok: false; reason: string; path: string };
 
-const STEP_OK: StepResult = { ok: true };
+export const STEP_OK: StepResult = { ok: true };
 
 /**
  * When `options.outDir` is given and does not exist, creates it with its parents. A directory
@@ -33,7 +33,7 @@ const STEP_OK: StepResult = { ok: true };
  * `checkExisting` cannot change the overwrite check, and an existing directory is never touched.
  * A mkdir failure is returned and nothing else is written.
  */
-function ensureOutDir(options: WriteOptions, fsAccess: FsAccess): StepResult {
+export function ensureOutDir(options: WriteOptions, fsAccess: FsAccess): StepResult {
   const { outDir } = options;
   if (outDir === undefined || fsAccess.exists(outDir)) return STEP_OK;
   const failure = fsAccess.mkdir(outDir);
@@ -52,9 +52,13 @@ function ensureOutDir(options: WriteOptions, fsAccess: FsAccess): StepResult {
  * returns a failure naming the first existing path, so that nothing is written. With
  * `options.force` the check is skipped. Runs after `ensureOutDir` and before any write.
  */
-function checkExisting(paths: OutputPaths, options: WriteOptions, fsAccess: FsAccess): StepResult {
+export function checkExisting(
+  paths: readonly string[],
+  options: WriteOptions,
+  fsAccess: FsAccess,
+): StepResult {
   if (options.force) return STEP_OK;
-  for (const path of [paths.reportJson, paths.reportText, paths.csv]) {
+  for (const path of paths) {
     if (fsAccess.exists(path)) {
       return {
         ok: false,
@@ -79,10 +83,10 @@ export function writeOutputSet(
 ): WriteOutcome {
   const prepared = ensureOutDir(options, fsAccess);
   if (!prepared.ok) return prepared;
-  const checked = checkExisting(paths, options, fsAccess);
+  const checked = checkExisting([paths.reportJson, paths.reportText, paths.csv], options, fsAccess);
   if (!checked.ok) return checked;
 
-  const plan: Array<{ kind: WrittenFile; path: string; content: () => string }> = [
+  const plan: PlannedWrite[] = [
     {
       kind: 'reportJson',
       path: paths.reportJson,
@@ -101,25 +105,38 @@ export function writeOutputSet(
 
   const written: WrittenFile[] = [];
   for (const step of plan) {
-    let text: string;
-    try {
-      text = step.content();
-    } catch (cause) {
-      return {
-        ok: false,
-        reason: `could not render ${step.kind}: ${cause instanceof Error ? cause.message : String(cause)}`,
-        path: step.path,
-      };
-    }
-    const failure = fsAccess.writeFile(step.path, text);
-    if (failure !== undefined) {
-      return {
-        ok: false,
-        reason: `Could not write ${step.path}: ${failure.error}. Output set may be incomplete.`,
-        path: step.path,
-      };
-    }
+    const failed = runPlannedWrite(step, fsAccess);
+    if (!failed.ok) return failed;
     written.push(step.kind);
   }
   return { ok: true, value: { written } };
+}
+
+export interface PlannedWrite {
+  kind: WrittenFile;
+  path: string;
+  content: () => string;
+}
+
+/** Renders one planned file, then writes it. A render throw or a write failure is returned. */
+export function runPlannedWrite(step: PlannedWrite, fsAccess: FsAccess): StepResult {
+  let text: string;
+  try {
+    text = step.content();
+  } catch (cause) {
+    return {
+      ok: false,
+      reason: `could not render ${step.kind}: ${cause instanceof Error ? cause.message : String(cause)}`,
+      path: step.path,
+    };
+  }
+  const failure = fsAccess.writeFile(step.path, text);
+  if (failure !== undefined) {
+    return {
+      ok: false,
+      reason: `Could not write ${step.path}: ${failure.error}. Output set may be incomplete.`,
+      path: step.path,
+    };
+  }
+  return STEP_OK;
 }
