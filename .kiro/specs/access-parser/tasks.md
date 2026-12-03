@@ -279,20 +279,20 @@ Conventions for every task:
       exercises the fallback scan (`MDB_USAGE_MAP_UNREADABLE`).
     - _Requirements: R4.4_
 
-- [ ] 14. System catalog and object classification
-  - [~] 14.1 Implement `access/catalog.ts`
+- [x] 14. System catalog and object classification
+  - [x] 14.1 Implement `access/catalog.ts`
     - `readSystemCatalog` (Page 2 fixed location, R4.1; reuses `tdef.ts` and `rows.ts` to read
       `MSysObjects`' four needed columns, R4.2) and `classify` (the `Type`/`Flags` bitmask rules
       of R4.3, using the three constants copied from Jackcess's `DatabaseImpl`).
     - _Requirements: R4.1, R4.2, R4.3, R4.6_
-  - [~] 14.2 Write unit tests for classification
+  - [x] 14.2 Write unit tests for classification
     - A `Type` 1 row with no system/hidden flags (table), one with `0x80000000` set (system
       table, skipped), one with `0x08` set (hidden, skipped), one of each `Type` 4/5/6/other
       (skipped with the matching `SkippedObject.type`), and an unreadable Page 2
       (`MDB_SYSTEM_CATALOG_UNREADABLE`).
     - _Requirements: R4.2, R4.3, R4.6_
 
-- [~] 15. Checkpoint - catalog, TDEF, and usage maps pass against a multi-table writer fixture
+- [x] 15. Checkpoint - catalog, TDEF, and usage maps pass against a multi-table writer fixture
   - Run `vitest --run`, `tsc --noEmit`, `eslint .`. Build one writer fixture with at least two
     User_Tables and one row of each skipped `Type`, and confirm `readSystemCatalog` and `classify`
     together produce the expected table/skip split. Ask the user if questions arise.

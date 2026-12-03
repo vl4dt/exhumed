@@ -48,6 +48,8 @@
 import { buildLongValue, LvalPagePool, type EncodedLongValue } from './longvalue.js';
 import {
   COLUMN_TYPE_BYTE,
+  CONTAINER_PARENT_ID,
+  TABLES_CONTAINER_ID,
   engineFormatByte,
   engineName,
   enginePageSize,
@@ -576,6 +578,8 @@ interface RowImage {
   bytes: Uint8Array;
   deleted: boolean;
   overflow: boolean;
+  /** Zero-length body, deleted + overflow flags, no target. */
+  empty: boolean;
   /** Overflow target sits on a page the table owns. */
   ownedTarget: boolean;
 }
@@ -808,8 +812,22 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
   );
   jobs.push(catalogJob, ...tableJobs);
 
-  const catalogRows: CatalogRowSpec[] =
+  const containerId = spec.omitTablesContainer === true ? 0 : TABLES_CONTAINER_ID;
+  const userRows: CatalogRowSpec[] =
     spec.catalog ?? spec.tables.map((t, i) => ({ tableIndex: i, name: t.name, type: 1, flags: 0 }));
+  const catalogRows: CatalogRowSpec[] =
+    spec.omitTablesContainer === true
+      ? userRows
+      : [
+          {
+            id: TABLES_CONTAINER_ID,
+            name: 'Tables',
+            type: 3,
+            flags: 0,
+            parentId: CONTAINER_PARENT_ID,
+          },
+          ...userRows,
+        ];
   const catalogSpec: AccessTableSpec = {
     name: 'MSysObjects',
     columns: [...CATALOG_COLUMNS],
@@ -823,16 +841,17 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
           id = target.tdefPages[0] ?? 0;
         }
       }
+      const parentId = c.parentId !== undefined ? c.parentId : c.type === 1 ? containerId : 0;
       return {
         deleted: false,
         cells: [
           { kind: 'value', value: id | 0 },
-          { kind: 'value', value: 0 },
+          parentId === null ? { kind: 'null' } : { kind: 'value', value: parentId | 0 },
           { kind: 'value', value: c.name },
-          { kind: 'value', value: c.type },
+          c.type === null ? { kind: 'null' } : { kind: 'value', value: c.type },
           { kind: 'value', value: 0 },
           { kind: 'value', value: 0 },
-          { kind: 'value', value: c.flags | 0 },
+          c.flags === null ? { kind: 'null' } : { kind: 'value', value: c.flags | 0 },
         ],
       };
     }),
@@ -845,10 +864,21 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
     const images: RowImage[] = [];
     table.rows.forEach((row, i) => {
       const bytes = buildRow(job.layout, row, pool, problems, `${table.name} row ${i}`);
+      if (row.emptyDeletedOverflow === true) {
+        images.push({
+          bytes: new Uint8Array(0),
+          deleted: true,
+          overflow: false,
+          empty: true,
+          ownedTarget: false,
+        });
+        return;
+      }
       images.push({
         bytes,
         deleted: row.deleted,
         overflow: row.overflow === true,
+        empty: false,
         ownedTarget: row.overflowPlacement === 'owned-deleted',
       });
     });
@@ -912,6 +942,7 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
     slices.forEach((slice, i) => {
       const entries: PageEntry[] = slice.map((img) => {
         const deleted = img.deleted ? SLOT_DELETED : 0;
+        if (img.empty) return { bytes: img.bytes, flags: SLOT_DELETED | SLOT_OVERFLOW };
         if (!img.overflow) return { bytes: img.bytes, flags: deleted };
         const slot = overflowSlots.get(img);
         const target =

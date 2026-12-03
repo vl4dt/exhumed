@@ -325,10 +325,17 @@ export interface CatalogEntry {
   id: number; // MSysObjects.Id: a table's TDEF page number
   name: string;
   type: number; // MSysObjects.Type
-  flags: number; // MSysObjects.Flags
+  flags: number; // MSysObjects.Flags; null or non-numeric is coerced to 0 (R4.11)
+  parentId: number; // MSysObjects.ParentId; null or non-numeric is coerced to 0 (R4.11)
+  flagsOffset: number | null; // file offset of the Flags value, for MDB_TABLE_HIDDEN (R4.9)
 }
 export function readSystemCatalog(src: Source, header: DatabaseHeader): ParseResult<CatalogEntry[]>;
-export function classify(entry: CatalogEntry): { kind: 'table' } | { kind: 'skip'; type: SkippedObject['type'] };
+// containerId is the Id of the "Tables" row whose ParentId is 0x0F000000, or null when absent.
+export function findTablesContainer(entries: CatalogEntry[]): number | null;
+export function classify(
+  entry: CatalogEntry,
+  containerId: number | null,
+): { kind: 'table'; hidden: boolean } | { kind: 'skip'; type: SkippedObject['type'] };
 ```
 
 - R4.1: Page 2 is the fixed, version-independent location of `MSysObjects`'s TDEF, per "Sources
@@ -341,10 +348,20 @@ export function classify(entry: CatalogEntry): { kind: 'table' } | { kind: 'skip
 - R4.2: `classify` maps `Type` `1` → table (subject to the flag check below), `4`/`5`/`6` →
   `LINKED_ODBC_TABLE`/`QUERY`/`LINKED_TABLE` skip kinds, anything else → `OTHER`.
 - R4.3: a `Type` `1` entry is a `kind: 'table'` only when `(flags & 0x80000002) === 0` (neither
-  `SYSTEM_OBJECT_FLAG` `0x80000000` nor `ALT_SYSTEM_OBJECT_FLAG` `0x02`) and `(flags & 0x08) === 0`
-  (not `HIDDEN_OBJECT_FLAG`); otherwise it classifies as `SYSTEM_TABLE`. These three constants are
-  copied from Jackcess's `DatabaseImpl` (`SYSTEM_OBJECT_FLAG`, `ALT_SYSTEM_OBJECT_FLAG`,
-  `HIDDEN_OBJECT_FLAG`), restated here as the plain bitmask arithmetic R4.3 already specifies.
+  `SYSTEM_OBJECT_FLAG` `0x80000000` nor `ALT_SYSTEM_OBJECT_FLAG` `0x02`); otherwise it classifies
+  as `SYSTEM_TABLE`. These flags are `SYSTEM_OBJECT_FLAGS` in Jackcess's `DatabaseImpl`, which
+  marks only that mask as system; `HIDDEN_OBJECT_FLAG` `0x08` does not. A table with `0x08` set is
+  returned as `{ kind: 'table', hidden: true }`, and `access-parse.ts` emits `MDB_TABLE_HIDDEN`
+  for it at `flagsOffset` when known, else at the catalog TDEF page offset of that table (R4.9).
+  This replaces the earlier rule that treated `0x08` as a system object.
+- R4.8: `findTablesContainer` returns the `id` of the entry named `Tables` whose `parentId` is
+  `0x0F000000`. `classify` accepts a `Type` `1` entry as a table only when `parentId ===
+  containerId`; a `Type` `1` entry elsewhere is `{ kind: 'skip', type: 'OTHER' }`. When
+  `containerId` is `null`, `classify` skips the parent check and `access-parse.ts` emits
+  `MDB_CATALOG_TABLES_CONTAINER_MISSING` once.
+- R4.10, R4.11: `readSystemCatalog` omits any row with an unusable `Id`, `Name`, or `Type` and
+  emits `MDB_CATALOG_ROW_UNREADABLE` for it. A null or non-numeric `Flags` or `ParentId` becomes
+  `0` and emits the same code with expected `a numeric Flags/ParentId` and found the value.
 - R4.6: WHEN `readSystemCatalog` itself returns `ok: false` (Page 2 unreadable, or its TDEF fails
   to parse), `access-parse.ts` returns `MDB_SYSTEM_CATALOG_UNREADABLE` at Page 2's file offset and
   stops; this is the one case in the whole pipeline where a single object's unreadability fails
@@ -507,6 +524,13 @@ export function decodeTable(
   never used for iteration: Jackcess increments the TDEF row count on add and never decrements it
   on delete, so it can exceed the live row count. `decodeTable` compares it with the rows found and
   `MDB_RECORD_COUNT_MISMATCH` reports a difference, as the DBF parser does.
+- R6.13: real Jackcess files hold deleted slots with flags `0xC000` and a zero-length body (the
+  start offset equals the previous slot's), so no pointer exists. In pass 2 `decodeTable` treats a
+  deleted slot whose body is zero bytes, or overflow-flagged with fewer than 4 bytes, as holding
+  nothing recoverable: it returns no row for it, does not count it as deleted, and emits one
+  `MDB_DELETED_SLOT_EMPTY` warning per table at the first such slot's offset (found: "<n> empty
+  deleted slots"). Non-deleted slots with an unreadable pointer still emit
+  `MDB_OVERFLOW_ROW_UNREADABLE`. `decodeRow` on a single slot is unchanged.
 
 ### Columns (`access/columns/*`)
 
@@ -728,8 +752,11 @@ function parseAccess(bytes) {
 
     const tables: AccessTable[] = [];
     const skippedObjects: SkippedObject[] = [];
+    const containerId = findTablesContainer(catalog.value);
+    // containerId === null: push one MDB_CATALOG_TABLES_CONTAINER_MISSING warning (R4.8)
     for (const entry of catalog.value) {
-      const classification = classify(entry);
+      const classification = classify(entry, containerId);
+      // classification.hidden: push MDB_TABLE_HIDDEN for this table (R4.9)
       if (classification.kind === 'skip') {
         skippedObjects.push({ name: entry.name, type: classification.type });
         continue;
@@ -848,7 +875,12 @@ drives it:
    (task 22.1). Codes added after the first draft, all registered there: `MDB_TDEF_TABLE_TYPE_UNKNOWN`
    (warning: TDEF table type byte is neither `0x4E` user nor `0x53` system; columns are still
    returned), `MDB_TEXT_TRAILING_BYTE` (warning, R10.6), and `MDB_COLUMN_TYPE_UNKNOWN` (warning:
-   unrecognized column type byte, raw bytes kept, R7.2). Each has a triggering test. All carry
+   unrecognized column type byte, raw bytes kept, R7.2), `MDB_TABLE_HIDDEN` (warning: user table
+   marked hidden, still returned, R4.9), `MDB_CATALOG_TABLES_CONTAINER_MISSING` (warning: no
+   `Tables` container row, parent filter not applied, R4.8), `MDB_CATALOG_ROW_UNREADABLE`
+   (warning: catalog row left out, or Flags/ParentId coerced to 0, R4.10, R4.11), and
+   `MDB_SYSTEM_CATALOG_UNREADABLE` (error: Page 2 unreadable, R4.6), and `MDB_DELETED_SLOT_EMPTY`
+   (warning: deleted slot with no recoverable bytes, one per table, R6.13). Each has a triggering test. All carry
    `buffer: 'dbf'` reused as the sole-buffer tag (Access has one input buffer, no sidecar,
    so the existing two-value `DiagnosticBuffer` union (`'dbf' | 'memo'`) needs no third value —
    an Access diagnostic's offset is always into the one file, which `'dbf'` already denotes as
@@ -952,7 +984,10 @@ writer is new (dbf-parser's `test/writer/` only produces `.dbf` bytes) and is ex
   encryption-detection tests — code page, zero Office-encryption length), Page 1 (global usage
   map, type 0 inline, minimal), Page 2 (`MSysObjects` TDEF plus its data pages, with a
   caller-supplied list of catalog rows: one per table to create, plus optional extra rows of
-  `Type` `4`/`5`/`6`/other to exercise `skippedObjects`), one TDEF page per table (columns per a
+  `Type` `4`/`5`/`6`/other to exercise `skippedObjects`). The writer emits a `Tables` container
+  row (`Type` `3`, `ParentId` `0x0F000000`) and sets each user table's `ParentId` to that row's
+  `Id`, as real files do; an option omits the container row (and then writes `ParentId` `0`) to
+  exercise `MDB_CATALOG_TABLES_CONTAINER_MISSING`. One TDEF page per table (columns per a
   `TableSpec` the caller supplies, parallel to dbf-parser's `test/writer/model.ts` `TableSpec`),
   and one or more Data_Pages per table holding the caller's rows (deleted, overflow, and
   null-mixed rows all representable, since `requirements.md`'s property tests need them).

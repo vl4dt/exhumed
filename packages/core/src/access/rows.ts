@@ -23,10 +23,14 @@ import type { AccessValue } from './types.js';
  *   MDB_ROW_BOUNDS_INVALID
  *   MDB_OVERFLOW_ROW_UNREADABLE
  *   MDB_RECORD_COUNT_MISMATCH
+ *   MDB_DELETED_SLOT_EMPTY
  * Registered in codes.ts by task 22.1.
  */
 type RowsCode =
-  'MDB_ROW_BOUNDS_INVALID' | 'MDB_OVERFLOW_ROW_UNREADABLE' | 'MDB_RECORD_COUNT_MISMATCH';
+  | 'MDB_ROW_BOUNDS_INVALID'
+  | 'MDB_OVERFLOW_ROW_UNREADABLE'
+  | 'MDB_RECORD_COUNT_MISMATCH'
+  | 'MDB_DELETED_SLOT_EMPTY';
 
 // Same temporary bridge as header.ts. Remove the cast once task 22.1 registers the code above.
 function code(c: RowsCode): DiagnosticCode {
@@ -782,6 +786,16 @@ export interface DecodeTableResult {
   readonly diagnostics: Diagnostic[];
 }
 
+/**
+ * A deleted slot whose body is too short to hold what its flags need: zero bytes, or an overflow
+ * flag with fewer than the 4 pointer bytes. Slots outside the page (`range: null`) are not empty.
+ */
+function isEmptyDeletedSlot(slot: RowSlot): boolean {
+  if (!slot.deleted || slot.range === null) return false;
+  const length = slot.range.end - slot.range.start;
+  return length === 0 || (slot.overflow && length < 4);
+}
+
 function targetKey(pageNumber: number, rowNumber: number): string {
   return `${pageNumber}:${rowNumber}`;
 }
@@ -791,7 +805,8 @@ function targetKey(pageNumber: number, rowNumber: number): string {
  * pointer across the table's pages (R6.10). Pass 2 decodes the slots, skipping each target as a
  * row of its own whatever its deleted flag says, so a relocated row is returned once and never
  * counted as deleted (R6.11, R6.12). Slots no pointer names are ordinary rows, and deleted ones
- * are returned with `deleted: true`. The declared row count is compared with the rows found and
+ * are returned with `deleted: true`. A deleted slot with no recoverable bytes is not a row; one
+ * MDB_DELETED_SLOT_EMPTY warning per table counts them. The declared row count is compared with the rows found and
  * never drives iteration (R5.7).
  */
 export function decodeTable(
@@ -850,13 +865,33 @@ export function decodeTable(
   }
 
   // Pass 2: decode.
+  let emptyDeleted = 0;
+  let firstEmptyDeletedAt = 0;
   for (const { page, slots } of loaded) {
     for (const slot of slots) {
       if (targets.has(targetKey(page.pageNumber, slot.rowNumber))) continue;
+      if (isEmptyDeletedSlot(slot)) {
+        // A deleted slot without enough bytes holds nothing to recover: no row, one warning.
+        if (emptyDeleted === 0) firstEmptyDeletedAt = page.offsetInFile + (slot.range?.start ?? 0);
+        emptyDeleted++;
+        continue;
+      }
       const result = decodeSlot(src, page, header, slot, columns);
       rows.push(result.row);
       diagnostics.push(...result.diagnostics);
     }
+  }
+
+  if (emptyDeleted > 0) {
+    diagnostics.push(
+      makeDiag(
+        src,
+        code('MDB_DELETED_SLOT_EMPTY'),
+        firstEmptyDeletedAt,
+        'a deleted record with recoverable bytes',
+        `${emptyDeleted} empty deleted slots`,
+      ),
+    );
   }
 
   if (declared !== undefined && declared.value !== rows.length) {

@@ -188,7 +188,7 @@ describe('writeAccess, Jet4 fixed table', () => {
     const t = page(file, 2);
     expect(u8(t, 1)).toBe(0x01);
     expect(u32(t, 4)).toBe(0);
-    expect(u32(t, 16)).toBe(1);
+    expect(u32(t, 16)).toBe(2); // the "Tables" container row and the one table row
     expect(u8(t, 40)).toBe(0x53);
     expect(u16(t, 41)).toBe(7);
     expect(u16(t, 45)).toBe(7);

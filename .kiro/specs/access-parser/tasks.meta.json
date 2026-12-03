@@ -720,6 +720,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863930
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796277263424
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796277479921
       }
     ],
     "14.2 Write unit tests for classification": [
@@ -727,6 +737,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272863971
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796277480001
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796277719867
       }
     ],
     "15. Checkpoint - catalog, TDEF, and usage maps pass against a multi-table writer fixture": [
@@ -734,6 +754,21 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864014
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796277720953
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796279786437
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796279990631
       }
     ],
     "16.1 Implement `access-parse.ts`": [
@@ -1014,6 +1049,13 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796277108393
+      }
+    ],
+    "14. System catalog and object classification": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796277719905
       }
     ]
   }

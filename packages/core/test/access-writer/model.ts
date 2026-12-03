@@ -168,6 +168,11 @@ export interface AccessRowSpec {
    * flag the target slot deleted. Ignored unless `overflow` is set.
    */
   overflowPlacement?: OverflowPlacement;
+  /**
+   * Writes a deleted slot with the overflow flag and a zero-length body, as Jackcess files hold
+   * (R6.13). `deleted`, `overflow`, and `cells` are ignored. Off unless set.
+   */
+  emptyDeletedOverflow?: boolean;
   /** One entry per `AccessTableSpec.columns` entry. A missing entry is treated as null. */
   cells: AccessCellSpec[];
   /**
@@ -202,11 +207,21 @@ export interface CatalogRowSpec {
   /** Used when `tableIndex` is not set. */
   id?: number;
   name: string;
-  /** 1 table, 4 linked ODBC table, 5 query, 6 linked table, anything else unrecognized. */
-  type: number;
-  /** Bitmask. 0x80000000 and 0x00000002 mark system objects, 0x08 hidden. */
-  flags: number;
+  /** 1 table, 4 linked ODBC table, 5 query, 6 linked table, anything else unrecognized. `null` writes a null cell. */
+  type: number | null;
+  /** Bitmask. 0x80000000 and 0x00000002 mark system objects, 0x08 hidden. `null` writes a null cell. */
+  flags: number | null;
+  /**
+   * ParentId. Defaults to the "Tables" container's Id for Type 1 rows when the container row is
+   * written, and to 0 otherwise. `null` writes a null cell.
+   */
+  parentId?: number | null;
 }
+
+/** Id the writer gives the "Tables" container row. Distinct from every TDEF page number. */
+export const TABLES_CONTAINER_ID = 0x00010000;
+/** ParentId of the top-level container rows (Jackcess `DB_PARENT_ID`). */
+export const CONTAINER_PARENT_ID = 0x0f000000;
 
 export interface AccessSpec {
   engine: AccessEngine;
@@ -229,6 +244,12 @@ export interface AccessSpec {
    * `{ tableIndex: i, name, type: 1, flags: 0 }`. When given, it replaces that list entirely.
    */
   catalog?: CatalogRowSpec[];
+  /**
+   * Leaves out the "Tables" container row (Type 3, ParentId 0x0F000000, Id `TABLES_CONTAINER_ID`)
+   * that the writer otherwise puts first in MSysObjects. Defaults to false. Without the row,
+   * default ParentIds are 0.
+   */
+  omitTablesContainer?: boolean;
 }
 
 export interface AccessWriteResult {

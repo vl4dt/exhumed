@@ -89,9 +89,12 @@ than a sentence is quoted verbatim from any one source.
   every object (table, query, linked table, and others) by `Id` (TDEF page number for a table),
   `Name`, `Type`, and `Flags`.
 - **User_Table**: a row of System_Catalog with `Type` `1` whose `Flags` has neither
-  `0x80000000` nor `0x00000002` set (not a system object) and whose `Flags` does not have `0x08`
-  set (not hidden). System tables (`MSysObjects` itself, `MSysACEs`, `MSysQueries`, and others)
+  `0x80000000` nor `0x00000002` set (not a system object) and whose `ParentId` equals the `Id` of
+  the Tables_Container (R4.8). The hidden bit `0x08` does not exclude a table; a hidden table is a
+  User_Table (R4.9). System tables (`MSysObjects` itself, `MSysACEs`, `MSysQueries`, and others)
   are recognized and skipped, not parsed as data tables.
+- **Tables_Container**: the System_Catalog row named `Tables` whose `ParentId` is `0x0F000000`.
+  User_Tables are the `Type` `1` rows whose `ParentId` equals its `Id`.
 - **Column**: one field definition inside a Table_Definition_Page: a type code, fixed or variable
   storage, length, and flags. See Requirement 7 for the type-code table.
 - **Null_Mask**: the bitmask at the end of a Row, one bit per Column (including deleted ones),
@@ -300,9 +303,10 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
   its `Type` column: `1` table, `4` linked ODBC table, `5` query, `6` linked table, any other
   value an unrecognized object type.
 - R4.3 THE parser SHALL classify a `Type` `1` row as a User_Table WHEN its `Flags` column has
-  neither bit `0x80000000` nor bit `0x00000002` set and does not have bit `0x08` set, and SHALL
-  otherwise record it in `skippedObjects` with type `SYSTEM_TABLE` (for a `Type` `1` row excluded
-  by flags) or the matching `SkippedObject.type` for `Type` `4`, `5`, `6`, or any other value
+  neither bit `0x80000000` nor bit `0x00000002` set and its `ParentId` satisfies R4.8, regardless
+  of bit `0x08`, and SHALL otherwise record it in `skippedObjects` with type `SYSTEM_TABLE` (for a
+  `Type` `1` row excluded by flags), `OTHER` (for a `Type` `1` row outside the Tables_Container,
+  R4.8), or the matching `SkippedObject.type` for `Type` `4`, `5`, `6`, or any other value
   (`OTHER`).
 - R4.4 WHEN a Page usage map (type `0x00` inline or `0x01` reference, per the layout in
   "Sources consulted") cannot be read for a table THEN the parser SHALL fall back to scanning
@@ -310,7 +314,8 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
   table's Table_Definition_Page number, and SHALL emit `MDB_USAGE_MAP_UNREADABLE` at the usage
   map's declared page number.
 - R4.5 THE parser SHALL return one `AccessTable` per User_Table found, in System_Catalog row
-  order, and SHALL return each non-User_Table object in `skippedObjects`, in the same order.
+  order (hidden tables included, R4.9), and SHALL return each non-User_Table object in
+  `skippedObjects`, in the same order. Rows omitted under R4.10 appear in neither list.
 - R4.6 WHEN the System_Catalog's own Table_Definition_Page (Page 2) cannot be read THEN the
   parser SHALL return `ok: false` with `MDB_SYSTEM_CATALOG_UNREADABLE`, offset the byte offset of
   Page 2, expected `a readable table-definition page`, found a description of what prevented it
@@ -318,6 +323,21 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 - R4.7 THE parser SHALL read the start page of a Page usage map exactly as stored and SHALL NOT
   assume it is aligned to any multiple (writers round a new map's start page down to a multiple of
   8, but readers must not depend on that).
+- R4.8 THE parser SHALL treat a `Type` `1` row as a table only WHEN its `ParentId` equals the `Id`
+  of the Tables_Container, and SHALL record any other `Type` `1` row in `skippedObjects` with
+  type `OTHER`. IF no Tables_Container row exists, THEN THE parser SHALL NOT filter by `ParentId`
+  and SHALL emit `MDB_CATALOG_TABLES_CONTAINER_MISSING` (warning) once per file.
+- R4.9 WHEN a `Type` `1` row in the Tables_Container has neither `0x80000000` nor `0x02` set and
+  has bit `0x08` set, THEN THE parser SHALL return it as an `AccessTable` and SHALL emit
+  `MDB_TABLE_HIDDEN` (warning) for that table, message "the table was marked hidden in Access",
+  offset the file offset of the catalog row's `Flags` value if known and otherwise the byte
+  offset of the table's Table_Definition_Page, expected `a visible table`, found
+  `hidden flag 0x08 set`.
+- R4.10 IF a catalog row has an unusable `Id`, `Name`, or `Type`, THEN THE parser SHALL leave the
+  row out of the object list and emit `MDB_CATALOG_ROW_UNREADABLE` (warning) for that row.
+- R4.11 IF a catalog row has a null or non-numeric `Flags` or `ParentId`, THEN THE parser SHALL
+  treat that value as `0` for classification and SHALL emit `MDB_CATALOG_ROW_UNREADABLE`
+  (warning) with expected `a numeric Flags/ParentId` and found the value read.
 
 ## R5. Table definition (TDEF) parsing
 
@@ -406,6 +426,13 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
   SHALL NOT return the Row a second time.
 - R6.12 THE parser SHALL exclude Overflow_Targets from every deleted-Row count it reports,
   including the deleted-row count in the verification report.
+- R6.13 WHEN a Row slot has the deleted flag (`0x8000`) set and its body is shorter than its flags
+  need (zero bytes, or the overflow flag `0x4000` with fewer than 4 bytes for the pointer), THEN
+  the parser SHALL NOT return the slot as a Row, SHALL NOT count it as a deleted Row, and SHALL
+  emit exactly one `MDB_DELETED_SLOT_EMPTY` warning per table at the offset of the first such slot,
+  with expected "a deleted record with recoverable bytes" and found "<n> empty deleted slots". A
+  slot without the deleted flag whose overflow pointer is unreadable keeps
+  `MDB_OVERFLOW_ROW_UNREADABLE` (R6.7).
 
 ## R7. Column type mapping
 
