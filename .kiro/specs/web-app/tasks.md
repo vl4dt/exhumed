@@ -62,48 +62,48 @@ markers).
 - [x] 3. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. Build the `buildOutputSet` arbitraries
-  - [~] 4.1 Add `packages/core/test/output-set/arbitraries.ts` building real
+- [x] 4. Build the `buildOutputSet` arbitraries
+  - [x] 4.1 Add `packages/core/test/output-set/arbitraries.ts` building real
         `Exhumation`/`AccessExhumation` values
     - Compose the existing `test/writer/` and `test/access-writer/` valid-file
       builders with `parseDbf`/`exhumeDbf`/`exhumeAccess`, varying table/column
       counts, table-name collisions, and warning-producing mutations
     - _Requirements: 5.1, 5.3, 6.3, 6.4, 6.5, 6.6, 6.7_
-  - [~] 4.2 Add hostile/malformed `Exhumation`-shaped value generators extending
+  - [x] 4.2 Add hostile/malformed `Exhumation`-shaped value generators extending
         `test/report/arbitraries.ts`'s hostile-value patterns
     - Used by the totality property (4.6) and the mismatch property (5.1)
     - _Requirements: 6.3, 6.10_
 
-- [ ] 5. Implement `buildOutputSet`
-  - [~] 5.1 Write the property test for name/order parity with the CLI's naming
+- [x] 5. Implement `buildOutputSet`
+  - [x] 5.1 Write the property test for name/order parity with the CLI's naming
     - Compare against a reference computation restating
       `computeOutputPaths`/`computeAccessOutputPaths`'s naming rule inline in the
       test (the test may not import `packages/cli`)
     - **Property 2: `buildOutputSet` names match the CLI's naming rule**
     - **Validates: Requirements 5.1, 5.7, 6.4**
-  - [~] 5.2 Write the property test for content equality with the underlying functions
+  - [x] 5.2 Write the property test for content equality with the underlying functions
     - **Property 3: `buildOutputSet` content equals direct calls to the underlying
       functions**
     - **Validates: Requirements 6.5, 6.6**
-  - [~] 5.3 Write the property test for the table/report-count mismatch and the
+  - [x] 5.3 Write the property test for the table/report-count mismatch and the
         no-CSV-on-failure rule
     - **Property 5: A table/report-count mismatch fails closed; otherwise
       `buildOutputSet` succeeds**
     - **Validates: Requirements 6.3, 6.7**
-  - [~] 5.4 Write the property test for totality and non-mutation
+  - [x] 5.4 Write the property test for totality and non-mutation
     - **Property 6: `outputStem` and `buildOutputSet` are total and non-mutating**
     - **Validates: Requirements 6.10**
-  - [~] 5.5 Implement `OutputFile`, `OutputFileKind`, `OutputSetInput`,
+  - [x] 5.5 Implement `OutputFile`, `OutputFileKind`, `OutputSetInput`,
         `OutputSetResult`, and `buildOutputSet` in `packages/core/src/output-set.ts`
     - dBase branch from `write.ts`'s existing plan; Access branch from
       `access-write.ts`'s existing plan, using `slugifyTableNames` and
       `renderAccessFileReportOutput`
     - _Requirements: 5.1, 5.7, 6.3, 6.4, 6.5, 6.6, 6.7, 6.10_
-  - [~] 5.6 Export `buildOutputSet`, `OutputFile`, `OutputFileKind`,
+  - [x] 5.6 Export `buildOutputSet`, `OutputFile`, `OutputFileKind`,
         `OutputSetInput`, `OutputSetResult` from `packages/core/src/index.ts`
     - _Requirements: 6.3_
 
-- [~] 6. Checkpoint — ensure all tests pass
+- [x] 6. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 7. Refactor `packages/cli` to call `buildOutputSet`

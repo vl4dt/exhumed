@@ -35,6 +35,20 @@ describe('package root export surface', () => {
     expect(root.outputStem('CLIENTS.DBF')).toBe('CLIENTS');
   });
 
+  it('exports buildOutputSet as a function returning an OutputSetResult', () => {
+    expect(typeof root.buildOutputSet).toBe('function');
+    const input: root.OutputSetInput = {
+      format: 'DBF',
+      exhumation: root.exhumeDbf(new Uint8Array(0)),
+    };
+    const result: root.OutputSetResult = root.buildOutputSet('EMPTY', input);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const kinds: root.OutputFileKind[] = result.files.map((f: root.OutputFile) => f.kind);
+      expect(kinds).toEqual(['REPORT_JSON', 'REPORT_TEXT']);
+    }
+  });
+
   it('exports explanationFor as a function returning an Explanation', () => {
     expect(typeof root.explanationFor).toBe('function');
     const x: root.Explanation = root.explanationFor('DBF_HEADER_TRUNCATED');
