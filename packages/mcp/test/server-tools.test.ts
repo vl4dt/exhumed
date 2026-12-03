@@ -6,7 +6,8 @@ import { createServer } from '../src/server.js';
 import { buildDbf, SMALL_SPEC } from './dbf-fixtures.js';
 import { createFakeDeps } from './fake-deps.js';
 
-// Requirements 1.2: the server advertises exactly exhume_dbf and render_report.
+// Requirements 1.2, 6.1, 9.1: the server advertises exactly exhume_access, exhume_dbf and
+// render_report.
 
 const ROOT = '/root';
 const DBF = `${ROOT}/t.dbf`;
@@ -48,11 +49,29 @@ function firstText(result: unknown): string {
 }
 
 describe('tools/list', () => {
-  it('advertises exactly exhume_dbf and render_report with the documented input schemas', async () => {
+  it('advertises exactly exhume_access, exhume_dbf and render_report with the documented input schemas', async () => {
     const { client, close } = await connect();
     try {
       const { tools } = await client.listTools();
-      expect(tools.map((t) => t.name).sort()).toStrictEqual(['exhume_dbf', 'render_report']);
+      expect(tools.map((t) => t.name).sort()).toStrictEqual([
+        'exhume_access',
+        'exhume_dbf',
+        'render_report',
+      ]);
+
+      const access = tools.find((t) => t.name === 'exhume_access');
+      expect(propertyNames(access?.inputSchema)).toStrictEqual([
+        'outputDir',
+        'overwrite',
+        'path',
+        'table',
+      ]);
+      expect(required(access?.inputSchema)).toStrictEqual(['path']);
+      expect(access?.outputSchema).toBeDefined();
+      const tableSchema = (access?.inputSchema.properties as Record<string, unknown> | undefined)
+        ?.table as { anyOf?: Array<{ type?: string; minimum?: number }> } | undefined;
+      expect(tableSchema?.anyOf?.map((b) => b.type).sort()).toStrictEqual(['integer', 'string']);
+      expect(tableSchema?.anyOf?.find((b) => b.type === 'integer')?.minimum).toBe(0);
 
       const exhume = tools.find((t) => t.name === 'exhume_dbf');
       expect(propertyNames(exhume?.inputSchema)).toStrictEqual([
@@ -109,7 +128,7 @@ describe('tools/call', () => {
       else expect(outcome.isError).toBe(true);
 
       const { tools } = await client.listTools();
-      expect(tools).toHaveLength(2);
+      expect(tools).toHaveLength(3);
     } finally {
       await close();
     }

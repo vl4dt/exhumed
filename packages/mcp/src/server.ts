@@ -5,8 +5,15 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 import type { ServerDeps } from './deps.js';
 import { withErrorBoundary } from './errors.js';
-import { ExhumeInputSchema, ExhumeOutputSchema, RenderInputSchema } from './schemas.js';
+import {
+  ExhumeAccessInputSchema,
+  ExhumeAccessOutputSchema,
+  ExhumeInputSchema,
+  ExhumeOutputSchema,
+  RenderInputSchema,
+} from './schemas.js';
 import { handleExhume } from './tools/exhume.js';
+import { handleExhumeAccess } from './tools/exhume-access.js';
 import { handleRender } from './tools/render.js';
 
 export type { ServerDeps } from './deps.js';
@@ -72,9 +79,30 @@ export function createServer(deps?: Partial<ServerDeps>): McpServer {
   );
 
   server.registerTool(
+    'exhume_access',
+    {
+      description:
+        'Reads an .mdb or .accdb file read-only and returns a verification report. ' +
+        'Without outputDir, returns the file report, the naming list, and a bounded preview of one table, ' +
+        'selected by table (name or zero-based index; default: the first table). ' +
+        'With outputDir, writes the full output set: the file-level report pair, and a CSV and report pair for each table, then returns counts. ' +
+        'Existing output files are left unchanged unless overwrite is true. ' +
+        'Symbolic links at output paths are refused. ' +
+        'A .dbf input is rejected; use exhume_dbf for .dbf files.',
+      inputSchema: ExhumeAccessInputSchema.shape,
+      outputSchema: ExhumeAccessOutputSchema.shape,
+    },
+    withErrorBoundary((input) => handleExhumeAccess(resolved, input)),
+  );
+
+  server.registerTool(
     'render_report',
     {
-      description: 'Renders a verification report as plain text.',
+      description:
+        'Renders a verification report as plain text. ' +
+        'Accepts either a per-table report (from exhume_dbf, or a per-table Access report) ' +
+        'or an Access file-level report (schemaVersion 2), including the file report the CLI writes. ' +
+        'The per-table slug field added by the CLI is accepted and ignored.',
       inputSchema: RenderInputSchema.shape,
     },
     withErrorBoundary((input) => handleRender(input)),

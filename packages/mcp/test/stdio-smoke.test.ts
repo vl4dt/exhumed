@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,7 @@ import { buildDbf, SMALL_SPEC } from './dbf-fixtures.js';
 const PACKAGE_DIR = resolve(fileURLToPath(import.meta.url), '../..');
 const REPO_ROOT = resolve(PACKAGE_DIR, '../..');
 const MAIN = join(PACKAGE_DIR, 'dist', 'main.js');
+const SAMPLE_MDB = join(REPO_ROOT, 'samples', 'access', 'jackcess', 'testV1997.mdb');
 
 let built = false;
 let buildFailure = '';
@@ -39,6 +40,7 @@ beforeAll(async () => {
   }
   workDir = await realpath(await mkdtemp(join(tmpdir(), 'exhumed-mcp-smoke-')));
   await writeFile(join(workDir, 't.dbf'), buildDbf(SMALL_SPEC).dbf);
+  await copyFile(SAMPLE_MDB, join(workDir, 'sample.mdb'));
 }, 180_000);
 
 afterAll(async () => {
@@ -61,7 +63,11 @@ describe('stdio entry point', () => {
     await client.connect(transport);
     try {
       const listed = await client.listTools();
-      expect(listed.tools.map((t) => t.name).sort()).toStrictEqual(['exhume_dbf', 'render_report']);
+      expect(listed.tools.map((t) => t.name).sort()).toStrictEqual([
+        'exhume_access',
+        'exhume_dbf',
+        'render_report',
+      ]);
 
       const result = await client.callTool({
         name: 'exhume_dbf',
@@ -74,6 +80,14 @@ describe('stdio entry point', () => {
       expect(structured?.outcome).toBe('recovered_clean');
       expect(structured?.preview.totalRows).toBe(1);
       expect(structured?.preview.columns.map((c) => c.name)).toStrictEqual(['NAME', 'QTY']);
+
+      const access = await client.callTool({
+        name: 'exhume_access',
+        arguments: { path: join(workDir, 'sample.mdb') },
+      });
+      expect(access.isError).not.toBe(true);
+      const accessStructured = access.structuredContent as { outcome: string } | undefined;
+      expect(typeof accessStructured?.outcome).toBe('string');
     } finally {
       await client.close();
     }

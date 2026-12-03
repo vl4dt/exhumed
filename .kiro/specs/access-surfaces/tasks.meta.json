@@ -4,6 +4,10 @@
       "status": "failed",
       "failingExample": "Suite fails to load: Cannot find module '../../src/report/table-naming.js' (task 2.4 not implemented). No property ran.",
       "lastRunTimestamp": 1796293175723
+    },
+    "20.2 Write the property test for rejecting unrecognized input": {
+      "status": "passed",
+      "lastRunTimestamp": 1796297533759
     }
   },
   "executionHistory": {
@@ -942,6 +946,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112870
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297471716
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297543951
       }
     ],
     "20.2 Write the property test for rejecting unrecognized input": [
@@ -949,6 +963,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112901
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297472242
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297544568
       }
     ],
     "20.3 Implement the schema-version branch in `packages/mcp/src/tools/render.ts`": [
@@ -956,6 +980,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112929
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297548203
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297591560
       }
     ],
     "21.1 Call `server.registerTool('exhume_access', ...)` with": [
@@ -963,6 +997,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112961
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297596602
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297647176
       }
     ],
     "21.2 Update the existing `render_report` registration to the widened": [
@@ -970,6 +1014,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112998
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297647236
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297701124
       }
     ],
     "21.3 Write an in-process test over `InMemoryTransport` calling `exhume_access`": [
@@ -977,6 +1031,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293113034
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297705505
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297809138
       }
     ],
     "21.4 Write a real-sample integration test,": [
@@ -984,6 +1048,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293113070
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297706485
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297810159
       }
     ],
     "21.5 Update `packages/mcp/test/stdio-smoke.test.ts` so `listTools()` asserts": [
@@ -991,6 +1065,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293113102
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297707284
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297810917
       }
     ],
     "22. Checkpoint — ensure all tests pass": [
@@ -998,6 +1082,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293113135
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297814609
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297948233
       }
     ],
     "23.1 Add an Access usage section to `README.md` covering the CLI (multi-file": [
@@ -1096,6 +1190,20 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796297362643
+      }
+    ],
+    "20. Wire the `render_report` tool to render either report kind": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297591618
+      }
+    ],
+    "21. Register `exhume_access` and update `render_report` in `packages/mcp/src/server.ts`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796297810956
       }
     ]
   }

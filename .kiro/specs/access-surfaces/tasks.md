@@ -260,39 +260,39 @@ tasks, including test tasks, are required (no `*` markers).
 - [x] 19. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 20. Wire the `render_report` tool to render either report kind
-  - [~] 20.1 Write the property test for `AccessFileReport` rendering parity
+- [x] 20. Wire the `render_report` tool to render either report kind
+  - [x] 20.1 Write the property test for `AccessFileReport` rendering parity
     - **Property 20: `render_report` renders an `AccessFileReport` identically to
       the direct function call**
     - **Validates: Requirements 9.1**
-  - [~] 20.2 Write the property test for rejecting unrecognized input
+  - [x] 20.2 Write the property test for rejecting unrecognized input
     - **Property 21: `render_report` rejects values that are neither report shape,
       without rendering**
     - **Validates: Requirements 9.2**
-  - [~] 20.3 Implement the schema-version branch in `packages/mcp/src/tools/render.ts`
+  - [x] 20.3 Implement the schema-version branch in `packages/mcp/src/tools/render.ts`
     - _Requirements: 9.1, 9.2_
 
-- [ ] 21. Register `exhume_access` and update `render_report` in `packages/mcp/src/server.ts`
-  - [~] 21.1 Call `server.registerTool('exhume_access', ...)` with
+- [x] 21. Register `exhume_access` and update `render_report` in `packages/mcp/src/server.ts`
+  - [x] 21.1 Call `server.registerTool('exhume_access', ...)` with
         `ExhumeAccessInputSchema`/`ExhumeAccessOutputSchema`
     - _Requirements: 6.1, 7.1, 8.1, 8.3_
-  - [~] 21.2 Update the existing `render_report` registration to the widened
+  - [x] 21.2 Update the existing `render_report` registration to the widened
         `RenderInputSchema`
     - _Requirements: 9.1, 9.2_
-  - [~] 21.3 Write an in-process test over `InMemoryTransport` calling `exhume_access`
+  - [x] 21.3 Write an in-process test over `InMemoryTransport` calling `exhume_access`
         and the widened `render_report`
     - Extend the existing single-call-pattern tests (`exhume-single-call.test.ts`,
       `server-tools.test.ts` style)
     - _Requirements: 6.1, 6.2, 9.1, 9.2_
-  - [~] 21.4 Write a real-sample integration test,
+  - [x] 21.4 Write a real-sample integration test,
         `packages/mcp/test/exhume-access-samples.test.ts`
     - Calls `handleExhumeAccess` against every file in `samples/access/`
     - _Requirements: 6.1, 6.2, 7.1_
-  - [~] 21.5 Update `packages/mcp/test/stdio-smoke.test.ts` so `listTools()` asserts
+  - [x] 21.5 Update `packages/mcp/test/stdio-smoke.test.ts` so `listTools()` asserts
         `exhume_access` is present alongside the existing two tools
     - _Requirements: 6.1_
 
-- [~] 22. Checkpoint — ensure all tests pass
+- [x] 22. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 23. Update documentation
