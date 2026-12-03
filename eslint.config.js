@@ -68,6 +68,52 @@ module.exports = tseslint.config(
     },
   },
   {
+    // CLI may import node:* built-ins, @exhumed/core, and relative paths (requirements 8.1, 8.4).
+    // Tests additionally need the allowed dev dependencies.
+    files: ['packages/cli/src/**/*.ts', 'packages/cli/test/**/*.ts'],
+    extends: [tseslint.configs.base],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!node:|@exhumed/core$|\\.{1,2}(/|$)).*',
+              message: 'cli may import only node:* built-ins, @exhumed/core, or relative paths.',
+            },
+          ],
+        },
+      ],
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        {
+          'ts-ignore': true,
+          'ts-nocheck': true,
+          'ts-expect-error': 'allow-with-description',
+          minimumDescriptionLength: 10,
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/cli/test/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!node:|@exhumed/core$|vitest$|fast-check$|\\.{1,2}(/|$)).*',
+              message:
+                'cli tests may import only node:*, @exhumed/core, vitest, fast-check, or relative paths.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['packages/core/src/**/*.ts'],
     ignores: ['packages/core/src/bytes/**'],
     rules: {

@@ -238,7 +238,7 @@ export interface WriteResult {
 
 export type WriteOutcome =
   | { ok: true; value: WriteResult }
-  | { ok: false; reason: string; existingPath: string }; // R4.3
+  | { ok: false; reason: string; path: string }; // R4.3; `path` is the path the failure concerns
 
 /**
  * Checks every computed path for existence first (R4.3: all-or-nothing, no partial write when
@@ -287,7 +287,8 @@ Row 0 is the header: `_deleted` (R3.2) followed by `table.columns.map(c => c.nam
 order (R3.1). Each subsequent row is `_deleted` (`'1'`/`'0'` from `row.deleted`) followed by
 `row.values.map(encodeCell)`, in row order (R3.1). Fields are joined with `,`, rows with `\r\n`
 (R3.9), with a trailing `\r\n` after the final row so every line, including the last, is
-terminated the same way.
+terminated the same way. Header names are quoted by the same text rule as string values
+(`quoteTextField`), including the `=RAW:` rule described under the token format.
 
 #### Raw-bytes token format (`csv/raw-token.ts`)
 
@@ -321,6 +322,12 @@ export function decodeRawToken(token: string): Uint8Array | null; // null when t
 `encodeRawToken` lives in `src/` because the writer needs it; `decodeRawToken` is exported from
 the same module (not test-only) because a future consumer of exported CSVs needs the inverse,
 but this spec's own tests are the only in-repo caller for now.
+- **Collision rule (Assumption 1).** A text value can itself begin with `=RAW:`. The writer
+  therefore quotes any string cell, and any column name, that starts with `=RAW:`, even when it
+  contains no comma, quote, or line break. An unquoted `=RAW:` cell is always a bytes token; a
+  quoted `=RAW:` cell is always text. `quoteCsvField` is unchanged; the rule sits in
+  `quoteTextField`, which the string path of `encodeCell` and the header row both use. Readers
+  must keep the quoted flag, which `parseCsvCells` does.
 
 ### Outcome and exit code (`outcome.ts`)
 
@@ -426,9 +433,11 @@ test-only RFC-4180-aware CSV reader plus `decodeRawToken` produces, for every ce
 test's own equality check treats as identical to the original — distinguishing `null` from `0`
 from `""` — and produces a `_deleted` column whose value matches each row's `deleted` flag, a
 header row naming every column in order, and exactly as many data rows as the original table
-had.
+had. Additionally, for any string cell or column name starting with `=RAW:`, the written field
+is quoted and parses back to the same text, so no string is read back as a bytes token; every
+`Uint8Array` cell is unquoted and decodes to the original bytes.
 
-**Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.10**
+**Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.10**
 
 ### Property 7: The raw-bytes token is lossless for any byte sequence
 

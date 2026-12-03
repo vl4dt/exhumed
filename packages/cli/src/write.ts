@@ -1,0 +1,125 @@
+import { renderReportText } from '@exhumed/core';
+import type { Exhumation } from '@exhumed/core';
+import { tableToCsv } from './csv/write-csv.js';
+import type { FsAccess } from './fs-access.js';
+import type { OutputPaths } from './outputs.js';
+
+export type WrittenFile = 'csv' | 'reportJson' | 'reportText';
+
+export interface WriteResult {
+  written: WrittenFile[];
+}
+
+/**
+ * On failure, `path` names the path the failure concerns: a pre-existing output
+ * (task 18.2), the output directory, or the path a write failed on. `reason` states the cause
+ * and names `path`.
+ */
+export type WriteOutcome =
+  { ok: true; value: WriteResult } | { ok: false; reason: string; path: string };
+
+export interface WriteOptions {
+  force: boolean;
+  outDir: string | undefined;
+}
+
+type StepResult = { ok: true } | { ok: false; reason: string; path: string };
+
+const STEP_OK: StepResult = { ok: true };
+
+/**
+ * When `options.outDir` is given and does not exist, creates it with its parents. A directory
+ * that does not exist cannot hold a pre-existing output, so running this before
+ * `checkExisting` cannot change the overwrite check, and an existing directory is never touched.
+ * A mkdir failure is returned and nothing else is written.
+ */
+function ensureOutDir(options: WriteOptions, fsAccess: FsAccess): StepResult {
+  const { outDir } = options;
+  if (outDir === undefined || fsAccess.exists(outDir)) return STEP_OK;
+  const failure = fsAccess.mkdir(outDir);
+  if (failure !== undefined) {
+    return {
+      ok: false,
+      reason: `Could not create output directory ${outDir}: ${failure.error}. Nothing was written.`,
+      path: outDir,
+    };
+  }
+  return STEP_OK;
+}
+
+/**
+ * Checks every path in `paths` with `fsAccess.exists`. Without `options.force`, if any exists,
+ * returns a failure naming the first existing path, so that nothing is written. With
+ * `options.force` the check is skipped. Runs after `ensureOutDir` and before any write.
+ */
+function checkExisting(paths: OutputPaths, options: WriteOptions, fsAccess: FsAccess): StepResult {
+  if (options.force) return STEP_OK;
+  for (const path of [paths.reportJson, paths.reportText, paths.csv]) {
+    if (fsAccess.exists(path)) {
+      return {
+        ok: false,
+        reason: `Output file already exists: ${path}. Expected no existing output; nothing was written. Use --force to replace it.`,
+        path,
+      };
+    }
+  }
+  return STEP_OK;
+}
+
+/**
+ * Writes the Output_Set. The report JSON is written first, then the report text, then the CSV
+ * (only when the Exhumation succeeded), so a table is never on disk without its report.
+ * Never throws; a failed write is returned as `{ ok: false }`.
+ */
+export function writeOutputSet(
+  paths: OutputPaths,
+  exhumation: Exhumation,
+  options: WriteOptions,
+  fsAccess: FsAccess,
+): WriteOutcome {
+  const prepared = ensureOutDir(options, fsAccess);
+  if (!prepared.ok) return prepared;
+  const checked = checkExisting(paths, options, fsAccess);
+  if (!checked.ok) return checked;
+
+  const plan: Array<{ kind: WrittenFile; path: string; content: () => string }> = [
+    {
+      kind: 'reportJson',
+      path: paths.reportJson,
+      content: () => JSON.stringify(exhumation.report),
+    },
+    {
+      kind: 'reportText',
+      path: paths.reportText,
+      content: () => renderReportText(exhumation.report),
+    },
+  ];
+  if (exhumation.ok) {
+    const table = exhumation.table;
+    plan.push({ kind: 'csv', path: paths.csv, content: () => tableToCsv(table) });
+  }
+
+  const written: WrittenFile[] = [];
+  for (const step of plan) {
+    let text: string;
+    try {
+      text = step.content();
+    } catch (cause) {
+      return {
+        ok: false,
+        reason: `could not render ${step.kind}: ${cause instanceof Error ? cause.message : String(cause)}`,
+        path: step.path,
+      };
+    }
+    const failure = fsAccess.writeFile(step.path, text);
+    if (failure !== undefined) {
+      return {
+        ok: false,
+        reason: `Could not write ${step.path}: ${failure.error}. Output set may be incomplete.`,
+        path: step.path,
+      };
+    }
+    written.push(step.kind);
+  }
+  return { ok: true, value: { written } };
+}

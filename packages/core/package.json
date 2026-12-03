@@ -16,6 +16,7 @@
     "src"
   ],
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "test": "vitest --run",
     "test:browser": "vitest --run -c vitest.browser.config.ts",
     "golden:update": "UPDATE_GOLDEN=1 vitest --run --project node test/golden",

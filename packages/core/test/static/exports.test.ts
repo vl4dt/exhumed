@@ -8,6 +8,13 @@ describe('package root export surface', () => {
     expect(typeof root.renderReportText).toBe('function');
   });
 
+  it('exports BANNED_TERMS as a frozen array of strings', () => {
+    expect(Array.isArray(root.BANNED_TERMS)).toBe(true);
+    expect(Object.isFrozen(root.BANNED_TERMS)).toBe(true);
+    expect(root.BANNED_TERMS.length).toBeGreaterThan(0);
+    expect(root.BANNED_TERMS.every((t) => typeof t === 'string')).toBe(true);
+  });
+
   it('does not export parseDbf', () => {
     expect(Object.prototype.hasOwnProperty.call(root, 'parseDbf')).toBe(false);
     expect('parseDbf' in root).toBe(false);

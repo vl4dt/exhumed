@@ -189,18 +189,33 @@ describe('renderReportText structure', () => {
         const start = lines.indexOf('DIAGNOSTICS');
         const section = lines.slice(start + 1);
         const seen = new Map<string, { raised: number; entries: number; omitted: number[] }>();
-        let current: { raised: number; entries: number; omitted: number[] } | undefined;
-        for (const line of section) {
-          const g = GROUP.exec(line);
-          if (g !== null && !line.startsWith(' ')) {
-            current = { raised: Number(g[2]), entries: 0, omitted: [] };
-            seen.set(g[1]!, current);
+        // A code may itself begin with spaces, so a group header cannot be told apart from an
+        // entry line by its indentation. Parse by shape instead: a header is followed by whole
+        // four-line entries (Offset, Message, Expected, Found), then an optional omission line.
+        for (let i = 0; i < section.length;) {
+          const g = GROUP.exec(section[i]!);
+          if (g === null) {
+            i++;
             continue;
           }
-          if (current === undefined) continue;
-          if (line.startsWith('  Offset ')) current.entries++;
-          const o = OMISSION.exec(line);
-          if (o !== null) current.omitted.push(Number(o[1]));
+          const current = { raised: Number(g[2]), entries: 0, omitted: [] as number[] };
+          seen.set(g[1]!, current);
+          i++;
+          while (
+            i + 3 < section.length &&
+            section[i]!.startsWith('  Offset ') &&
+            section[i + 1]!.startsWith('    Message: ') &&
+            section[i + 2]!.startsWith('    Expected: ') &&
+            section[i + 3]!.startsWith('    Found: ')
+          ) {
+            current.entries++;
+            i += 4;
+          }
+          const o = OMISSION.exec(section[i] ?? '');
+          if (o !== null) {
+            current.omitted.push(Number(o[1]));
+            i++;
+          }
         }
 
         expect([...seen.keys()].sort()).toEqual([...expected.keys()].sort());
