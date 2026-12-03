@@ -297,28 +297,28 @@ Conventions for every task:
     User_Tables and one row of each skipped `Type`, and confirm `readSystemCatalog` and `classify`
     together produce the expected table/skip split. Ask the user if questions arise.
 
-- [ ] 16. Top-level Jet4 parser
-  - [~] 16.1 Implement `access-parse.ts`
+- [x] 16. Top-level Jet4 parser
+  - [x] 16.1 Implement `access-parse.ts`
     - `parseAccess`: the pipeline design.md's "Top-level parser" section gives — header, then
       encryption check, then system catalog, then per-table TDEF and row decoding, assembling
       `AccessDatabase` with `AccessTable.diagnostics` populated per table (design.md "Open design
       question 1", resolved as a field on `AccessTable`) and `skippedObjects` populated per R4.5,
       `R15`. Top-level `try`/`catch` guard returning `MDB_INTERNAL_ERROR` at offset 0 (R13.8).
     - _Requirements: R1, R3, R4, R5, R6, R13, R14, R15, Interface_
-  - [~] 16.2 Write unit tests for the end-to-end Jet4 pipeline
+  - [x] 16.2 Write unit tests for the end-to-end Jet4 pipeline
     - A writer fixture with multiple tables, mixed column types, deleted and overflow rows, and
       at least one skipped object, asserting the full `AccessDatabase` shape.
     - _Requirements: R14, R15_
-  - [~] 16.3 Write property test for idempotence and input immutability
+  - [x] 16.3 Write property test for idempotence and input immutability
     - **Property 4: Idempotence and input immutability**
     - **Validates: Requirements 13.6**
 
-- [~] 17. Checkpoint - Jet4 parsing is feature-complete
+- [x] 17. Checkpoint - Jet4 parsing is feature-complete
   - Run `vitest --run`, `tsc --noEmit`, `eslint .`. All of Properties 1-4 pass against Jet4-only
     writer output. Ask the user if questions arise before extending to Jet3.
 
 - [ ] 18. Jet3 support
-  - [~] 18.1 Extend `test/access-writer/writer.ts` and `model.ts` for `engine: 'JET3'`
+  - [-] 18.1 Extend `test/access-writer/writer.ts` and `model.ts` for `engine: 'JET3'`
     - 2048-byte pages, 18-byte column header blocks, 1-byte row column-count field and
       variable-offset entries, the jump table for rows of 256 bytes or more. The `storage` option
       and both overflow-target placements added in tasks 8.3 and 9.8 apply to Jet3 output too.

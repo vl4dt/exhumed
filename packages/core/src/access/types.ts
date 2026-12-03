@@ -1,5 +1,6 @@
 // Public shapes of the Access parser output, as specified in the access-parser requirements.md
 // "Interface" section.
+import type { Codepage } from '../dbf/codepage/decode.js';
 import type { DbfValue } from '../dbf/types.js';
 import type { Diagnostic } from '../result.js';
 
@@ -36,7 +37,13 @@ export interface AccessColumn {
     | 'unknown';
   length: number;
   decimals: number;
-  /** Access columns are nullable unless marked required. */
+  /**
+   * Access columns are nullable unless marked required. The TDEF column flags byte has no
+   * required bit (Jackcess ColumnImpl: 0x01 fixed length, 0x02 updatable, 0x04 auto number,
+   * 0x10 hidden, 0x20 security identifier, 0x40 auto-number GUID, 0x80 hyperlink). "Required"
+   * lives in the column property map (LongValue data), which this parser does not read. The
+   * parser therefore reports `true` for every column, meaning "not known to be required".
+   */
   nullable: boolean;
 }
 
@@ -56,7 +63,7 @@ export interface AccessTable {
 export interface AccessDatabase {
   version: { formatByte: number; subVersionByte: number; engine: AccessEngine };
   pageSize: 2048 | 4096;
-  encoding: { codepage: number | null; textEncoding: 'CP1252' | 'UCS2' };
+  encoding: { codepage: number | null; textEncoding: Codepage | 'UCS2' };
   encrypted: boolean;
   tables: AccessTable[];
   skippedObjects: SkippedObject[];
