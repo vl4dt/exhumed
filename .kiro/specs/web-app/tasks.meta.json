@@ -8,6 +8,10 @@
       "status": "failed",
       "failingExample": "Expected failure: Failed to resolve import \"../../src/components/TableList.js\" (component not yet written; task 32.4)",
       "lastRunTimestamp": 1796329847162
+    },
+    "34.4 Write the ZIP-naming property test": {
+      "status": "passed",
+      "lastRunTimestamp": 1796336093568
     }
   },
   "executionHistory": {
@@ -2032,6 +2036,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325198336
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796335019075
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796335154222
       }
     ],
     "34.2 Write the no-orphan-CSV grouping property test": [
@@ -2044,6 +2058,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325198377
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796335166914
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796335304619
       }
     ],
     "34.3 Write the single-file-download property test": [
@@ -2056,6 +2080,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325198416
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796335167031
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796335304724
       }
     ],
     "34.4 Write the ZIP-naming property test": [
@@ -2068,6 +2102,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325198460
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796335167197
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796335304819
       }
     ],
     "34.5 Implement `packages/web/src/components/DownloadPanel.tsx`": [
@@ -2080,6 +2124,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325198503
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796335312776
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796336197622
       }
     ],
     "34.6 Write a unit test for the keyboard operability of the download controls": [
@@ -2092,6 +2146,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325198566
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796336197882
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796336277964
       }
     ],
     "35. Checkpoint — ensure all tests pass": [
@@ -2104,6 +2168,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325198620
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796336278561
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796336653982
       }
     ],
     "36.1 Implement `packages/web/src/components/Footer.tsx`": [
@@ -2616,6 +2690,13 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796330077178
+      }
+    ],
+    "34. Build the download panel and ZIP control": [
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796336278072
       }
     ]
   }

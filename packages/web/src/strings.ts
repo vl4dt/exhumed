@@ -275,6 +275,10 @@ export const strings = {
     zipLabel: (name: string, count: number): string =>
       `Download ${name}, ${formatCount(count)} ${count === 1 ? 'file' : 'files'} in one archive`,
     fileLevelGroup: 'File report',
+    tableGroupLabel: (index: number): string => `table ${formatCount(index)}`,
+    csvWithheld: (name: string): string =>
+      `${name} is not offered. The report files for the same table are missing, and a table is released only with both of its reports.`,
+    noTable: 'No table was produced. No table preview is available. Only the reports are offered.',
   },
   errors: {
     workerFailed: 'The file could not be processed. The background worker stopped.',
@@ -288,6 +292,8 @@ export const strings = {
       `The output files were not produced. Tables found: ${formatCount(tables)}. Table reports found: ${formatCount(reports)}. The two counts must be equal.`,
     zipFailed: (reason: ZipLimitReason): string =>
       `The archive was not produced. ${ZIP_REASONS[reason]} The files remain available for download one at a time.`,
+    downloadFailed: (name: string): string =>
+      `${name} could not be downloaded. The browser refused to create the download. The other files remain available.`,
     zipReason: (reason: ZipLimitReason): string => ZIP_REASONS[reason],
   },
   footer: {

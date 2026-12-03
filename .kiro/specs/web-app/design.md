@@ -340,6 +340,32 @@ just-cancelled run is a no-op rather than a special case in the worker.
 | `DownloadPanel.tsx` | Per-Output_Group download controls plus the ZIP control (Requirements 7, 8, 9). |
 | `Footer.tsx` | The local-only notice (Requirement 1.6). |
 
+#### App done-phase view
+
+When the run state is `done`, `App` renders, in order: the `Stamp` with `deriveVerdict` over
+the result's reports; `ReportView` for the main report (the per-table `Report` for dBase, the
+`AccessFileReport` for Access); for Access, `TableList` over `fileReport.tables` with the
+result's naming and `outputStem(file.name)`, then `ReportView` for the selected table's report
+when `reports.tables` holds it; `RowPreview` for the current preview, or
+`strings.download.noTable` when no table was produced (Requirement 11.8); `DownloadPanel` over
+the Output_Set files, or `strings.errors.outputSetFailed` when `buildOutputSet` failed
+(Requirement 17.5); and Start Over. Selecting a table calls `client.requestPreview(index)`.
+The selection and any `'preview'` response are stored with their run id and used only while
+that run id is the done run, so a preview from an earlier run is never shown. The failed
+phase shows its message through `RunStatus`. `test/run/app-done.test.tsx` covers this with
+results produced by `createHandler` over the real parsers on `samples/` files.
+
+#### DownloadPanel contract
+
+`DownloadPanel` is a named export with props `{ files: readonly OutputFile[]; stem: string }`.
+It renders one `<section>` per Output_Group: the file-level group (`tableIndex` null) first,
+labelled `strings.download.fileLevelGroup`, then one per table index in ascending order. Within
+a group the order is `REPORT_JSON`, `REPORT_TEXT`, `CSV`. A CSV whose group lacks either report
+is neither offered nor zipped; `strings.download.csvWithheld(name)` names it. The ZIP control
+passes every offered file, in group order, to `buildZip`; a refusal shows
+`strings.errors.zipFailed(reason)` in a `role="alert"` region and starts no download. A
+`createObjectURL` or click failure shows `strings.errors.downloadFailed(name)`.
+
 #### IntakeTray contract
 
 `IntakeTray` is a named export and is uncontrolled. It owns the Input_File and Memo_File

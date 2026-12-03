@@ -44,6 +44,8 @@ export default defineConfig({
           ...shared,
           name: 'jsdom',
           environment: 'jsdom',
+          // Gives TextEncoder output the global Uint8Array realm, as in a browser.
+          setupFiles: ['test/setup/jsdom-realm.ts'],
           include: ['test/**/*.test.tsx', 'test/components/**/*.test.ts'],
         },
       },

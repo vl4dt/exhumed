@@ -469,30 +469,33 @@ markers).
 - [x] 33. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 34. Build the download panel and ZIP control
-  - [~] 34.1 Add `packages/web/test/download-panel/arbitraries.ts`
+- [x] 34. Build the download panel and ZIP control
+  - [x] 34.1 Add `packages/web/test/download-panel/arbitraries.ts`
     - Generated `OutputFile[]` lists (varying outcome and table count) and a fake
       `URL.createObjectURL`/anchor-click/`URL.revokeObjectURL` harness
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 8.3, 8.4, 9.1_
-  - [~] 34.2 Write the no-orphan-CSV grouping property test
+  - [x] 34.2 Write the no-orphan-CSV grouping property test
     - **Property 33: A CSV is never offered, and never zipped, without both of its
       reports**
     - **Validates: Requirements 7.1, 7.2, 7.3, 7.4**
-  - [~] 34.3 Write the single-file-download property test
+  - [x] 34.3 Write the single-file-download property test
     - **Property 34: A download control is correctly labelled, typed, triggered,
       and cleaned up**
     - **Validates: Requirements 8.1, 8.2, 8.3, 8.4**
-  - [~] 34.4 Write the ZIP-naming property test
+  - [x] 34.4 Write the ZIP-naming property test
     - **Property 35: The ZIP control downloads a correctly named archive**
     - **Validates: Requirements 9.1**
-  - [~] 34.5 Implement `packages/web/src/components/DownloadPanel.tsx`
+  - [x] 34.5 Implement `packages/web/src/components/DownloadPanel.tsx`
     - Output_Group layout (reports before CSV), single-file download controls with
       correct media type, the ZIP control calling `buildZip`
+    - Also wires the done-phase result view into `App.tsx` (Stamp, ReportView, TableList and
+      per-table ReportView for Access, RowPreview or the no-table statement, DownloadPanel,
+      Start Over), with the example test `test/run/app-done.test.tsx`
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 8.1, 8.2, 8.3, 8.4, 8.5, 9.1_
-  - [~] 34.6 Write a unit test for the keyboard operability of the download controls
+  - [x] 34.6 Write a unit test for the keyboard operability of the download controls
     - _Requirements: 8.5_
 
-- [~] 35. Checkpoint — ensure all tests pass
+- [x] 35. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 36. Build the Footer and accessibility scaffolding
