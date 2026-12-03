@@ -14,26 +14,62 @@ export function formatSummaryLine(outcome: RunOutcome, written: readonly string[
   return `${phrase}. Files written: ${written.join(', ')}`;
 }
 
+/** Most paths the Access summary line prints; the rest are counted. */
+const ACCESS_SUMMARY_PATH_CAP = 10;
+
+/**
+ * The Access one-line stdout summary: the outcome, the table count, the file count, then at
+ * most ten written paths. Paths past the cap are counted, not printed.
+ */
+export function formatAccessSummaryLine(
+  outcome: RunOutcome,
+  tableCount: number,
+  writtenPaths: readonly string[],
+): string {
+  const head = `${OUTCOME_PHRASES[outcome]}. Tables recovered: ${tableCount}. Files written: ${writtenPaths.length}.`;
+  if (writtenPaths.length === 0) return head;
+  const shown = writtenPaths.slice(0, ACCESS_SUMMARY_PATH_CAP).join(', ');
+  const omitted = writtenPaths.length - ACCESS_SUMMARY_PATH_CAP;
+  if (omitted <= 0) return `${head} ${shown}`;
+  return `${head} ${shown}. ${omitted} further ${omitted === 1 ? 'path' : 'paths'} omitted.`;
+}
+
 export const USAGE_TEXT = [
-  'Usage: exhumed [options] <file.dbf>',
+  'Usage: exhumed [options] <file.dbf | file.mdb | file.accdb>',
   '',
-  'Recovers a dBase table to CSV and writes a verification report.',
+  'Recovers a dBase table, or every table of an Access file, to CSV and writes a verification report.',
+  'The file type is decided from the file contents, not from the extension.',
   'A memo file (.dbt or .fpt) with the same name in the same directory is used if present.',
+  'Memo files do not apply to Access files. Access files are read, never modified.',
   '',
   'Arguments:',
-  '  <file.dbf>       The table file to read. Exactly one is required.',
+  '  <file>           The dBase or Access file to read. Exactly one is required.',
   '',
   'Options:',
   '  --out-dir <dir>  Write output files to <dir> instead of the input file directory.',
   '                   The directory is created if it does not exist.',
-  '  --force          Replace output files that already exist.',
+  '  --force          Replace output files that already exist. Without it, if any file of the',
+  '                   set already exists, nothing is written.',
   '  --help           Print this message and exit.',
   '  --version        Print the version and exit.',
   '',
-  'Output files, named after the input file:',
+  'Output files for a dBase file, named after the input file:',
   '  <name>.csv, <name>.report.json, <name>.report.txt',
   '',
-  'Exit codes:',
+  'Output files for an Access file, named after the input file (<name>) and each table (<slug>):',
+  '  <name>.report.json, <name>.report.txt',
+  '  <name>.<slug>.csv, <name>.<slug>.report.json, <name>.<slug>.report.txt',
+  '  The <name> reports cover the whole file. Their OUTPUT FILES section and the "slug" field',
+  '  of each table show which files belong to which table.',
+  '  A <slug> is the table name with every character other than letters, digits, hyphen',
+  '  and underscore replaced by an underscore, shortened to 100 characters. A name that is',
+  '  empty or is a Windows device name (such as CON or LPT1) is changed to remain a valid file',
+  '  name. If two slugs are the same when upper and lower case are ignored, the later table',
+  '  receives a suffix made from its table number.',
+  '  If any file of the set already exists and --force is not given, nothing is written.',
+  '  The summary line lists up to 10 written paths and counts the rest.',
+  '',
+  'Exit codes (for an Access file, the worst result across the file and its tables):',
   '  0   recovered, no warnings',
   '  1   recovered, with warnings listed in the report',
   '  2   unreadable; no table was produced',

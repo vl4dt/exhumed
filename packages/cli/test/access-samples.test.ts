@@ -4,11 +4,13 @@
 // validation"). mdbtools is an independent oracle: the counts are not Exhumed output and must not
 // be regenerated from the parser.
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { exhumeAccess } from '@exhumed/core';
 import type { AccessEngine, AccessExhumation } from '@exhumed/core';
+import { run } from '../src/cli.js';
+import type { FsAccess } from '../src/fs-access.js';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const samplesDir = join(repoRoot, 'samples', 'access');
@@ -195,4 +197,107 @@ describe('Access samples against the mdbtools 1.0.1 oracle', () => {
     const xml = ribbons.rows.map((row) => row.values[xmlIndex]);
     expect(xml.some((v) => typeof v === 'string' && v.length > 0 && v.startsWith('<'))).toBe(true);
   });
+});
+
+// Full CLI runs over every published sample. An in-memory FsAccess keeps the run off disk.
+//
+// Table sets: `mdb-tables -1` (mdbtools 1.0.1, run on 2026-12-03) lists the same user tables as the
+// `samples` array above for all eight files, so no difference is left to reconcile. mdbtools omits
+// system tables (MSys*) by default and the CLI emits none either. The CLI would also write a
+// hidden table (MDB_TABLE_HIDDEN) that mdb-tables skips, but none of these samples holds one.
+//
+// Exit codes: 1 means a warning was raised, 0 means none. MDB_DELETED_SLOT_EMPTY is raised when a
+// deleted record slot holds no recoverable bytes. The three files below contain such slots, so
+// they exit 1. unsupportedFieldsTestV2007.accdb also carries columns of types the parser reports
+// instead of guessing.
+const expectedWarnings: Record<string, { exitCode: 0 | 1; codes: string[] }> = {
+  'jackcess/overflowTestV2000.mdb': { exitCode: 1, codes: ['MDB_DELETED_SLOT_EMPTY'] },
+  'jackcess/testV2007.accdb': { exitCode: 1, codes: ['MDB_DELETED_SLOT_EMPTY'] },
+  'jackcess/unsupportedFieldsTestV2007.accdb': {
+    exitCode: 1,
+    codes: ['MDB_COLUMN_TYPE_UNKNOWN', 'MDB_COLUMN_TYPE_UNSUPPORTED', 'MDB_DELETED_SLOT_EMPTY'],
+  },
+};
+
+function createMemoryFs(initial: Record<string, Uint8Array>): {
+  fs: FsAccess;
+  files: Map<string, Uint8Array | string>;
+} {
+  const files = new Map<string, Uint8Array | string>(Object.entries(initial));
+  const fs: FsAccess = {
+    readFile(path) {
+      const data = files.get(path);
+      if (data === undefined) return { error: `not found: ${path}` };
+      return typeof data === 'string' ? new TextEncoder().encode(data) : data;
+    },
+    readDir: () => [],
+    exists: (path) => files.has(path),
+    writeFile(path, data) {
+      files.set(path, data);
+      return undefined;
+    },
+    mkdir: () => undefined,
+  };
+  return { fs, files };
+}
+
+function text(data: Uint8Array | string | undefined): string {
+  if (data === undefined) throw new Error('file was not written');
+  return typeof data === 'string' ? data : new TextDecoder().decode(data);
+}
+
+interface ParsedFileReport {
+  tables: { index: number; name: string; slug: string; rowCount: number }[];
+  diagnostics: { code: string }[];
+}
+interface ParsedTableReport {
+  diagnostics: { code: string }[];
+}
+
+describe('Full CLI run on every Access sample', () => {
+  for (const sample of samples) {
+    it(`${sample.file}: writes the full Output_Set and the known exit code`, () => {
+      const stem = basename(sample.file).replace(/\.[^.]+$/u, '');
+      const input = `/in/${basename(sample.file)}`;
+      const { fs, files } = createMemoryFs({
+        [input]: new Uint8Array(readFileSync(join(samplesDir, sample.file))),
+      });
+      const out: string[] = [];
+      const err: string[] = [];
+
+      const code = run([input], { stdout: (t) => out.push(t), stderr: (t) => err.push(t), fs });
+
+      const expected = expectedWarnings[sample.file] ?? { exitCode: 0, codes: [] };
+      expect(code).toBe(expected.exitCode);
+      expect(err).toEqual([]);
+      expect(out).toHaveLength(1);
+      expect(out[0]?.endsWith('\n')).toBe(true);
+      expect(out[0]?.slice(0, -1)).not.toContain('\n');
+
+      const tableCount = Object.keys(sample.tables).length;
+      const written = [...files.keys()].filter((path) => path !== input);
+      expect(written).toHaveLength(2 + 3 * tableCount);
+
+      const fileReport = JSON.parse(text(files.get(`/in/${stem}.report.json`))) as ParsedFileReport;
+      expect(fileReport.tables).toHaveLength(tableCount);
+      expect(fileReport.tables.map((t) => t.name).sort()).toEqual(
+        Object.keys(sample.tables).sort(),
+      );
+
+      const expectedPaths = new Set([`/in/${stem}.report.json`, `/in/${stem}.report.txt`]);
+      const codes = new Set(fileReport.diagnostics.map((d) => d.code));
+      for (const table of fileReport.tables) {
+        const base = `/in/${stem}.${table.slug}`;
+        for (const suffix of ['.csv', '.report.json', '.report.txt']) {
+          expect(files.has(base + suffix)).toBe(true);
+          expectedPaths.add(base + suffix);
+        }
+        expect(table.rowCount).toBe(sample.tables[table.name]);
+        const tableReport = JSON.parse(text(files.get(`${base}.report.json`))) as ParsedTableReport;
+        for (const d of tableReport.diagnostics) codes.add(d.code);
+      }
+      expect(new Set(written)).toEqual(expectedPaths);
+      expect([...codes].sort()).toEqual([...expected.codes].sort());
+    });
+  }
 });

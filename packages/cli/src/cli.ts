@@ -1,10 +1,21 @@
-import { exhumeDbf } from '@exhumed/core';
+import { classifyInput, exhumeDbf } from '@exhumed/core';
+import type { AccessExhumation } from '@exhumed/core';
 import { fileURLToPath } from 'node:url';
+import { resolveAccessOutcome } from './access-outcome.js';
+import { computeAccessOutputPaths } from './access-outputs.js';
+import { writeAccessOutputSet } from './access-write.js';
 import { parseCliArgs } from './args.js';
+import { dispatchExhumation } from './dispatch.js';
 import { createNodeFsAccess } from './fs-access.js';
 import type { FsAccess } from './fs-access.js';
 import { locateInputs } from './locate.js';
-import { formatSummaryLine, formatUsageError, USAGE_TEXT, versionText } from './messages.js';
+import {
+  formatAccessSummaryLine,
+  formatSummaryLine,
+  formatUsageError,
+  USAGE_TEXT,
+  versionText,
+} from './messages.js';
 import { resolveOutcome } from './outcome.js';
 import { computeOutputPaths } from './outputs.js';
 import { writeOutputSet } from './write.js';
@@ -54,6 +65,44 @@ export function run(argv: readonly string[], io: CliIo): number {
   }
 }
 
+function runAccess(
+  targetFile: string,
+  options: { force: boolean; outDir: string | undefined },
+  exhumation: AccessExhumation,
+  io: CliIo,
+  fsAccess: FsAccess,
+): number {
+  const tables = exhumation.fileReport.tables;
+  const paths = computeAccessOutputPaths(
+    targetFile,
+    options.outDir,
+    tables.map((t) => t.name),
+  );
+  const written = writeAccessOutputSet(
+    paths,
+    exhumation,
+    { force: options.force, outDir: options.outDir },
+    fsAccess,
+  );
+  if (!written.ok) {
+    return usageError(io, formatUsageError('output files that can be written', written.reason));
+  }
+
+  const { outcome, exitCode } = resolveAccessOutcome(
+    exhumation.fileReport,
+    exhumation.tableReports,
+  );
+  const writtenPaths = [paths.fileReportJson, paths.fileReportText];
+  for (const group of written.value.tables) {
+    const entry = paths.tables[group.index];
+    if (entry === undefined) continue;
+    const byKind = { csv: entry.csv, reportJson: entry.reportJson, reportText: entry.reportText };
+    for (const kind of group.written) writtenPaths.push(byKind[kind]);
+  }
+  io.stdout(`${formatAccessSummaryLine(outcome, written.value.tables.length, writtenPaths)}\n`);
+  return exitCode;
+}
+
 function runUnguarded(argv: readonly string[], io: CliIo): number {
   const fsAccess = io.fs ?? createNodeFsAccess();
 
@@ -68,6 +117,19 @@ function runUnguarded(argv: readonly string[], io: CliIo): number {
       io.stdout(`${versionText(io.version ?? readPackageVersion(fsAccess))}\n`);
     }
     return 0;
+  }
+
+  // Classify the target bytes before any memo lookup, so Access input never searches for a sidecar.
+  const probe = locateInputs(args.targetFile, fsAccess, true);
+  if (!probe.ok) {
+    return usageError(io, formatUsageError('a readable input file', probe.reason));
+  }
+
+  if (classifyInput(probe.value.dbfBytes) === 'ACCESS') {
+    const dispatched = dispatchExhumation(probe.value.dbfBytes, undefined);
+    if (dispatched.format === 'ACCESS') {
+      return runAccess(args.targetFile, args.options, dispatched.exhumation, io, fsAccess);
+    }
   }
 
   const located = locateInputs(args.targetFile, fsAccess);

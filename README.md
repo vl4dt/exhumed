@@ -82,6 +82,44 @@ const text = renderReportText(result.report);
 
 `parseDbf`, which returns a table without a report, is not part of the package's public surface. Use `exhumeDbf`.
 
+## Command line
+
+```
+exhumed [options] <file.dbf | file.mdb | file.accdb>
+```
+
+The command takes one file. It decides whether the file is dBase or Access from the file contents, not from the extension. Access files (`.mdb`, `.accdb`) are read and never modified. Memo sidecars (`.dbt`, `.fpt`) apply to dBase files only.
+
+Options: `--out-dir <dir>` writes output to `<dir>`, which is created if missing. `--force` replaces existing output files. `--help` and `--version` print and exit.
+
+### Output files
+
+For a `.dbf` file, the command writes `{stem}.csv`, `{stem}.report.json`, and `{stem}.report.txt`.
+
+For an Access file, the command writes:
+
+- `{stem}.report.json` and `{stem}.report.txt`: the report for the whole file. The text report ends with an OUTPUT FILES section. Each table in the JSON report carries a `slug` field. Both show which table produced which CSV.
+- For each table, `{stem}.{slug}.csv`, `{stem}.{slug}.report.json`, and `{stem}.{slug}.report.txt`.
+
+`{stem}` is the input file name without its extension. `{slug}` is the table name with every character other than letters, digits, hyphen, and underscore replaced by an underscore, cut to 100 characters. An empty name becomes `table`. A Windows device name such as `CON` or `LPT1` gets `_T` appended. Two slugs that differ only in upper and lower case count as the same, because macOS and Windows treat such file names as the same. The later table then receives a suffix made from its table number, such as `-3`.
+
+### Existing files
+
+If any file of the output set already exists and `--force` is not given, nothing is written. The check covers the whole set, not each file alone.
+
+### Exit codes
+
+| Code | Meaning                                       |
+| ---- | --------------------------------------------- |
+| 0    | Recovered, no warnings                        |
+| 1    | Recovered, with warnings listed in the report |
+| 2    | Unreadable; no table was produced             |
+| 64   | Usage error                                   |
+
+For an Access file, the exit code reflects the worst result across the file and its tables.
+
+The command prints one summary line with the outcome, the number of tables recovered, and up to 10 written paths. Further paths are counted, not listed. The reports state what was checked and what passed. They do not state that a conversion is correct.
+
 ## Design principles
 
 1. **Files never leave the machine.** Parsing happens in the browser or locally.

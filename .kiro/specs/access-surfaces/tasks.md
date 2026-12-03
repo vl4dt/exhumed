@@ -145,39 +145,39 @@ tasks, including test tasks, are required (no `*` markers).
 - [x] 9. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 10. Implement the Access exit-code and summary-line logic in `packages/cli`
-  - [~] 10.1 Write the property test for the exit-code lookup
+- [x] 10. Implement the Access exit-code and summary-line logic in `packages/cli`
+  - [x] 10.1 Write the property test for the exit-code lookup
     - **Property 12: The Access exit code reflects the worst outcome across file
       and tables**
     - **Validates: Requirements 5.1, 5.2, 5.3**
-  - [~] 10.2 Implement `resolveAccessOutcome` in `packages/cli/src/access-outcome.ts`
+  - [x] 10.2 Implement `resolveAccessOutcome` in `packages/cli/src/access-outcome.ts`
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
-  - [~] 10.3 Write the property test for the capped summary line
+  - [x] 10.3 Write the property test for the capped summary line
     - **Property 13: The CLI's Access summary line caps printed paths at 10**
     - **Validates: Requirements 4.5**
-  - [~] 10.4 Implement `formatAccessSummaryLine` in `packages/cli/src/messages.ts`
+  - [x] 10.4 Implement `formatAccessSummaryLine` in `packages/cli/src/messages.ts`
     - _Requirements: 4.5_
-  - [~] 10.5 Write a unit test extending the existing usage-error short-circuit
+  - [x] 10.5 Write a unit test extending the existing usage-error short-circuit
         coverage to Access input
     - Asserts neither `exhumeAccess` nor `exhumeDbf` is called when argument parsing
       fails
     - _Requirements: 5.4_
 
-- [ ] 11. Wire Access dispatch, writing, and outcome into `packages/cli/src/cli.ts`
-  - [~] 11.1 Branch `runUnguarded` on `dispatchExhumation`'s `format`
+- [x] 11. Wire Access dispatch, writing, and outcome into `packages/cli/src/cli.ts`
+  - [x] 11.1 Branch `runUnguarded` on `dispatchExhumation`'s `format`
     - Access branch: compute paths, write the set, resolve the outcome, print the
       capped summary line; DBF branch unchanged
     - _Requirements: 2.1, 2.2, 2.3, 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4_
-  - [~] 11.2 Extend `packages/cli/test/access-samples.test.ts` to run the full CLI
+  - [x] 11.2 Extend `packages/cli/test/access-samples.test.ts` to run the full CLI
         against every file in `samples/access/`
     - Assert written file counts match known table counts and asserted exit codes
       match the known-clean outcome for these intact published samples
     - _Requirements: 4.1, 4.2, 4.3, 5.1, 5.2, 5.3_
-  - [~] 11.3 Update `packages/cli/src/messages.ts` usage text and `README.md`'s CLI
+  - [x] 11.3 Update `packages/cli/src/messages.ts` usage text and `README.md`'s CLI
         section for Access input
     - _Requirements: 2.1, 2.2_
 
-- [~] 12. Checkpoint — ensure all tests pass
+- [x] 12. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 13. Add Access zod schemas to `packages/mcp`
