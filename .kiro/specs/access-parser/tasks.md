@@ -106,8 +106,8 @@ Conventions for every task:
       is used as ground truth for parser tests.
     - _Requirements: testing.md_
 
-- [ ] 5. Database definition page and header mask
-  - [~] 5.1 Implement `access/header.ts`
+- [x] 5. Database definition page and header mask
+  - [x] 5.1 Implement `access/header.ts`
     - `parseDatabaseDefinitionPage`: length checks (R1.1, R1.6), engine-name comparison (R1.2),
       format/sub-version byte reads (R1.3-R1.5), the fixed 128-byte `HEADER_MASK` constant restated
       from the public Jackcess `BASE_HEADER_MASK` (first 126 bytes for Jet3, all 128 for Jet4/Ace,
@@ -115,22 +115,22 @@ Conventions for every task:
       `codepage` field reads (R2.2, R2.3), and the unmasked `officeEncryptionDescriptorLength`
       read at absolute offset `0x299`.
     - _Requirements: R1, R2_
-  - [~] 5.2 Write named example tests for truncation and engine detection
+  - [x] 5.2 Write named example tests for truncation and engine detection
     - Zero-byte input, 1-byte input, each engine-name mismatch, each format byte R1.3 lists
       (including an unrecognized one), matching dbf-parser's own zero/one-byte convention.
     - _Requirements: R1.1, R1.2, R1.3, R1.6_
-  - [~] 5.3 Write property test for header-mask round trip
+  - [x] 5.3 Write property test for header-mask round trip
     - **Property 5 (partial): header mask removal is its own inverse** — masking then unmasking
       the fixed region with the same key stream returns the original bytes, for any 126- or
       128-byte region.
     - **Validates: Requirements 2.1**
 
-- [~] 6. Checkpoint - header parsing passes against the writer
+- [x] 6. Checkpoint - header parsing passes against the writer
   - Run `vitest --run`, `tsc --noEmit`, `eslint .`. Confirm `parseDatabaseDefinitionPage` reads
     back every field the writer wrote for a Jet4 fixture. Ask the user if questions arise.
 
 - [ ] 7. Encryption detection
-  - [~] 7.1 Implement `access/encryption.ts`
+  - [-] 7.1 Implement `access/encryption.ts`
     - `detectEncryption`: R3.1 (Jet4 non-zero database key), R3.2 (Ace non-zero encryption
       descriptor length), R3.3 (neither, proceed). Never computes an RC4 or AES key.
     - _Requirements: R3_
