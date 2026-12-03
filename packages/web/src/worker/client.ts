@@ -1,5 +1,6 @@
 // Main-thread side of the exhume worker. Constructs the Worker, posts messages, and listens.
 // It never imports the parsers; only exhume.worker.ts does.
+import { strings } from '../strings.js';
 import type { WorkerRequest, WorkerResponse } from './handler.js';
 
 export type InputFormat = 'DBF' | 'ACCESS';
@@ -22,9 +23,9 @@ export interface WorkerClient {
 
 export type WorkerFactory = () => Worker;
 
-const WORKER_FAILED = 'The file could not be processed. The background worker stopped.';
-const MESSAGE_UNREADABLE = 'The background worker returned a message that could not be read.';
-const POST_FAILED = 'The file could not be sent to the background worker.';
+const WORKER_FAILED = strings.errors.workerFailed;
+const MESSAGE_UNREADABLE = strings.errors.workerMessageUnreadable;
+const POST_FAILED = strings.errors.workerPostFailed;
 
 // Vite recognizes this exact form and emits a separate worker chunk under the same origin.
 const defaultFactory: WorkerFactory = () =>

@@ -295,22 +295,22 @@ markers).
 - [x] 19. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 20. Build `strings.ts` and the banned-term test
-  - [~] 20.1 Implement `packages/web/src/strings.ts`
+- [x] 20. Build `strings.ts` and the banned-term test
+  - [x] 20.1 Implement `packages/web/src/strings.ts`
     - Every user-visible string and string template, covering intake, format,
       verdict, errors, footer, size-advisory, and accessibility-label text
     - _Requirements: 13.1, 13.4, 13.5, 13.6, 1.6_
-  - [~] 20.2 Write `packages/web/test/strings.banned.test.ts`
+  - [x] 20.2 Write `packages/web/test/strings.banned.test.ts`
     - Calls every template function in `strings.ts` with representative arguments
       and checks each resulting string against Core's `BANNED_TERMS`, the extra
       theme-word list, the no-exclamation rule, and the no-emoji rule
     - _Requirements: 13.2, 13.3_
-  - [~] 20.3 Write `packages/web/test/strings.only-module.static.test.ts`
+  - [x] 20.3 Write `packages/web/test/strings.only-module.static.test.ts`
     - Scans JSX/TSX source for string literals in text-rendering positions outside
       `strings.ts`, excluding file-derived and Core-derived values
     - _Requirements: 13.1_
 
-- [~] 21. Checkpoint — ensure all tests pass
+- [x] 21. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 22. Build the Intake_Tray and file-selection state

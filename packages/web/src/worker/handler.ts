@@ -10,6 +10,7 @@ import type {
   Report,
   TableNamingEntry,
 } from '@exhumed/core';
+import { strings } from '../strings.js';
 import { sliceTablePreview } from '../model/table-preview.js';
 import type { TablePreview } from '../model/table-preview.js';
 
@@ -46,8 +47,8 @@ type LastRun =
   | { runId: number; format: 'DBF'; exhumation: Exhumation }
   | { runId: number; format: 'ACCESS'; exhumation: AccessExhumation };
 
-const RUN_FAILED = 'The file could not be processed. No result was produced.';
-const PREVIEW_UNAVAILABLE = 'No table is available for that preview request.';
+const RUN_FAILED = strings.errors.runFailed;
+const PREVIEW_UNAVAILABLE = strings.errors.previewUnavailable;
 
 const EMPTY_TABLE: CsvTable = { columns: [], rows: [] };
 
