@@ -27,39 +27,39 @@ markers).
 
 ## Tasks
 
-- [ ] 1. Move the CSV writer into `packages/core`
-  - [~] 1.1 Move `write-csv.ts` and `raw-token.ts` from `packages/cli/src/csv/` to
+- [x] 1. Move the CSV writer into `packages/core`
+  - [x] 1.1 Move `write-csv.ts` and `raw-token.ts` from `packages/cli/src/csv/` to
         `packages/core/src/csv/`, updating internal imports
     - No behavior change; `CsvTable`, `tableToCsv`, `encodeRawToken`,
       `decodeRawToken` keep their exact signatures
     - _Requirements: 6.1, 6.10_
-  - [~] 1.2 Move the matching property tests from `packages/cli/test/csv/` to
+  - [x] 1.2 Move the matching property tests from `packages/cli/test/csv/` to
         `packages/core/test/csv/`, updating imports to the moved source
     - Existing tests: raw-token round trip, RFC 4180 quoting round trip, write-csv
       property test; no new assertions needed, this is a regression guard for the move
     - _Requirements: 6.1, 6.10_
-  - [~] 1.3 Export `CsvTable`, `tableToCsv`, `encodeRawToken`, `decodeRawToken` from
+  - [x] 1.3 Export `CsvTable`, `tableToCsv`, `encodeRawToken`, `decodeRawToken` from
         `packages/core/src/index.ts`
     - _Requirements: 6.1_
-  - [~] 1.4 Update `packages/cli/src/csv/write-csv.ts` call sites to import from
+  - [x] 1.4 Update `packages/cli/src/csv/write-csv.ts` call sites to import from
         `@exhumed/core` instead, then delete `packages/cli/src/csv/`
     - _Requirements: 6.1, 6.9_
 
-- [ ] 2. Add `explanationFor` export and `outputStem` to `packages/core`
-  - [~] 2.1 Export `explanationFor` and `Explanation` from
+- [x] 2. Add `explanationFor` export and `outputStem` to `packages/core`
+  - [x] 2.1 Export `explanationFor` and `Explanation` from
         `packages/core/src/index.ts`
     - _Requirements: 6.8_
-  - [~] 2.2 Write the property test for stem derivation
+  - [x] 2.2 Write the property test for stem derivation
     - Generate file-name strings including names with no extension, names starting
       with `.`, and names with several dots
     - **Property 1: Stem derivation matches the CLI's rule**
     - **Validates: Requirements 5.2, 6.2**
-  - [~] 2.3 Implement `outputStem` in `packages/core/src/output-set.ts`
+  - [x] 2.3 Implement `outputStem` in `packages/core/src/output-set.ts`
     - Pure string arithmetic equivalent to `basename` with its final `extname`
       removed; no `node:path` import
     - _Requirements: 5.2, 6.2, 6.10_
 
-- [~] 3. Checkpoint — ensure all tests pass
+- [x] 3. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 4. Build the `buildOutputSet` arbitraries

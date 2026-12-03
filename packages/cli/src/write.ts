@@ -1,6 +1,5 @@
-import { renderReportText } from '@exhumed/core';
+import { renderReportText, tableToCsv } from '@exhumed/core';
 import type { Exhumation } from '@exhumed/core';
-import { tableToCsv } from './csv/write-csv.js';
 import type { FsAccess } from './fs-access.js';
 import type { OutputPaths } from './outputs.js';
 

@@ -1,8 +1,7 @@
 import { basename } from 'node:path';
-import { renderAccessFileReportOutput, renderReportText } from '@exhumed/core';
+import { renderAccessFileReportOutput, renderReportText, tableToCsv } from '@exhumed/core';
 import type { AccessExhumation } from '@exhumed/core';
 import type { AccessOutputPaths } from './access-outputs.js';
-import { tableToCsv } from './csv/write-csv.js';
 import type { FsAccess } from './fs-access.js';
 import { checkExisting, ensureOutDir, runPlannedWrite } from './write.js';
 import type { PlannedWrite, StepResult, WriteOptions, WrittenFile } from './write.js';

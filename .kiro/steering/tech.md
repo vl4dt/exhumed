@@ -63,6 +63,10 @@ packages/web    browser app. Reads File -> Uint8Array, calls core.
   `@edge-runtime/vm`.
 - cli: Node built-ins, plus core.
 - mcp: `@modelcontextprotocol/sdk`, `zod`, plus core.
-- web: framework undecided. Ask before adding any dependency.
+- web: Vite + React. Runtime: `react`, `react-dom`. Dev: `vite`,
+  `@vitejs/plugin-react`, `@types/react`, `@types/react-dom`, `jsdom`,
+  `@testing-library/react`, `@testing-library/dom`, `playwright` (also in
+  `packages/web`, for the e2e smoke test), `axe-core`, `@types/node`.
+  Anything else: ask first.
 
 Anything not listed requires asking the user first.

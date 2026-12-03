@@ -1,4 +1,4 @@
-import type { DbfValue } from '@exhumed/core';
+import type { DbfValue } from '../dbf/types.js';
 import { encodeRawToken } from './raw-token.js';
 
 /** The part of a DBF or Access table the CSV writer reads. */

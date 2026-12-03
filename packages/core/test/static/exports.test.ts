@@ -24,6 +24,25 @@ describe('package root export surface', () => {
     expect(typeof root.renderAccessFileReportText).toBe('function');
   });
 
+  it('exports tableToCsv, encodeRawToken and decodeRawToken as functions', () => {
+    expect(typeof root.tableToCsv).toBe('function');
+    expect(typeof root.encodeRawToken).toBe('function');
+    expect(typeof root.decodeRawToken).toBe('function');
+  });
+
+  it('exports outputStem as a function', () => {
+    expect(typeof root.outputStem).toBe('function');
+    expect(root.outputStem('CLIENTS.DBF')).toBe('CLIENTS');
+  });
+
+  it('exports explanationFor as a function returning an Explanation', () => {
+    expect(typeof root.explanationFor).toBe('function');
+    const x: root.Explanation = root.explanationFor('DBF_HEADER_TRUNCATED');
+    expect(typeof x.meaning).toBe('string');
+    expect(typeof x.effect).toBe('string');
+    expect(typeof x.action).toBe('string');
+  });
+
   it('does not export parseAccess', () => {
     expect(Object.prototype.hasOwnProperty.call(root, 'parseAccess')).toBe(false);
     expect('parseAccess' in root).toBe(false);

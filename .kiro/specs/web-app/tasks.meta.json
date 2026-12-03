@@ -6,6 +6,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536062
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796300547525
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796300638038
       }
     ],
     "1.2 Move the matching property tests from `packages/cli/test/csv/` to": [
@@ -13,6 +23,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536103
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796300643168
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796300979214
       }
     ],
     "1.3 Export `CsvTable`, `tableToCsv`, `encodeRawToken`, `decodeRawToken` from": [
@@ -20,6 +40,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536138
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796300643261
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796300979805
       }
     ],
     "1.4 Update `packages/cli/src/csv/write-csv.ts` call sites to import from": [
@@ -27,6 +57,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536195
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796300987402
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301090958
       }
     ],
     "2.1 Export `explanationFor` and `Explanation` from": [
@@ -34,6 +74,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536240
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796300987578
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301091453
       }
     ],
     "2.2 Write the property test for stem derivation": [
@@ -41,6 +91,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536275
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796300987645
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301092113
       }
     ],
     "2.3 Implement `outputStem` in `packages/core/src/output-set.ts`": [
@@ -48,6 +108,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536358
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301095567
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301151916
       }
     ],
     "3. Checkpoint — ensure all tests pass": [
@@ -55,6 +125,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300536399
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301155363
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301258601
       }
     ],
     "4.1 Add `packages/core/test/output-set/arbitraries.ts` building real": [
@@ -1021,6 +1101,20 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300542676
+      }
+    ],
+    "1. Move the CSV writer into `packages/core`": [
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301091009
+      }
+    ],
+    "2. Add `explanationFor` export and `outputStem` to `packages/core`": [
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796301151960
       }
     ]
   }

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import type { DbfTable, DbfValue } from '@exhumed/core';
+import type { DbfTable, DbfValue } from '../../src/dbf/types.js';
 import { tableToCsv } from '../../src/csv/write-csv.js';
 import { decodeRawToken } from '../../src/csv/raw-token.js';
-import { arbDbfTable, arbDbfValue } from '../arbitraries.js';
+import { arbDbfTable, arbDbfValue } from './arbitraries.js';
 import { parseCsvCells } from './csv-reader.js';
 import type { CsvCell } from './csv-reader.js';
 
