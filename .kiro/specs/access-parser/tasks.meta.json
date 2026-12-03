@@ -1086,6 +1086,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864661
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283175487
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283405070
       }
     ],
     "23.2 Run the full existing `verification-report` test suite unchanged": [
@@ -1093,6 +1103,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864693
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283406083
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283467496
       }
     ],
     "23.3 Add `decimal` and `guid` to `report/checks.ts`'s `PERMITTED` table": [
@@ -1100,6 +1120,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864724
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283406895
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283468513
       }
     ],
     "23.4 Write a unit test confirming the DBF `PERMITTED` entries are unchanged": [
@@ -1107,6 +1137,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864758
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283469689
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283528530
       }
     ],
     "24. Checkpoint - report-layer amendments pass, DBF reports unaffected": [
@@ -1114,6 +1154,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864791
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283529062
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283624960
       }
     ],
     "25.1 Implement `report/access-adapter.ts`": [
@@ -1268,6 +1318,13 @@
         "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796283173443
+      }
+    ],
+    "23. Extract `buildReportFromGeneric` and add Access-compatible normalized types to checks": [
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796283528580
       }
     ]
   }

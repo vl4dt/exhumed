@@ -383,24 +383,24 @@ Conventions for every task:
       nothing already exported from the root was removed.
     - _Requirements: R17.1, R17.3_
 
-- [ ] 23. Extract `buildReportFromGeneric` and add Access-compatible normalized types to checks
-  - [~] 23.1 Refactor `report/build.ts` to expose `buildReportFromGeneric`
+- [x] 23. Extract `buildReportFromGeneric` and add Access-compatible normalized types to checks
+  - [x] 23.1 Refactor `report/build.ts` to expose `buildReportFromGeneric`
     - `buildReportFromGeneric(generic: GenericTable, input: ReportInput): Report`, called by the
       existing `buildReport(result, input)` (which still calls `dbfTableToGeneric` first, then
       delegates) with no change to `buildReport`'s exported signature or behavior.
     - _Requirements: design.md "Open design question 2"_
-  - [~] 23.2 Run the full existing `verification-report` test suite unchanged
+  - [x] 23.2 Run the full existing `verification-report` test suite unchanged
     - Every test in `test/report/**` must still pass exactly as before the refactor (R17.1).
     - _Requirements: R17.1_
-  - [~] 23.3 Add `decimal` and `guid` to `report/checks.ts`'s `PERMITTED` table
+  - [x] 23.3 Add `decimal` and `guid` to `report/checks.ts`'s `PERMITTED` table
     - `decimal: ['string']`, `guid: ['string']`, so `checkValuesMatchNormalizedType` has a
       defined expectation for the two new Access-only normalized types.
     - _Requirements: design.md "Open design question 3"_
-  - [~] 23.4 Write a unit test confirming the DBF `PERMITTED` entries are unchanged
+  - [x] 23.4 Write a unit test confirming the DBF `PERMITTED` entries are unchanged
     - Snapshot the table's existing DBF-relevant keys before and after the addition.
     - _Requirements: R17.1_
 
-- [~] 24. Checkpoint - report-layer amendments pass, DBF reports unaffected
+- [x] 24. Checkpoint - report-layer amendments pass, DBF reports unaffected
   - Run `vitest --run`, `tsc --noEmit`, `eslint .`. Ask the user if questions arise.
 
 - [ ] 25. Access report adapter and file-level report

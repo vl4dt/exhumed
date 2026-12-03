@@ -45,6 +45,7 @@ import type {
   ReportSource,
   ReportSourceInputs,
   ReportSummary,
+  SourceFormat,
 } from './types.js';
 
 export type { ReportInput } from './types.js';
@@ -439,17 +440,40 @@ function runAllChecks(
   return assembleChecks(results, 'Not run because the format has no deleted-row flag to check.');
 }
 
-/** Source, rows, columns, checks, diagnostics, and summary for an ok:true result. */
-function buildRecoveredReport(
-  result: Extract<ParseResult<DbfTable>, { ok: true }>,
+/**
+ * What `buildReportFromGeneric` cannot read from a `GenericTable`: where the table came from and
+ * the diagnostics raised while reading it. The caller (the DBF path in `buildReport`, or the
+ * Access path) supplies these, so no format-specific type enters the builder.
+ */
+export interface GenericReportContext {
+  /** Format, version and codepage as they are written to `Report.source`. */
+  readonly source: {
+    readonly format: SourceFormat;
+    readonly version: ReportSourceVersion | null;
+    readonly codepage: ReportSourceCodepage | null;
+  };
+  /** Every diagnostic of the table, in the order they are listed in the report (R10.1). */
+  readonly diagnostics: readonly Diagnostic[];
+  /**
+   * 1-based record number for a diagnostic, or null (R10.6). Absent means null for every
+   * diagnostic.
+   */
+  readonly recordOf?: (diagnostic: Diagnostic) => number | null;
+}
+
+/**
+ * Source, rows, columns, checks, diagnostics, and summary for a recovered table. Not guarded:
+ * callers wrap it in the defect guard.
+ */
+function buildRecoveredFromGeneric(
+  generic: GenericTable,
   input: ReportInput,
+  context: GenericReportContext,
 ): Report {
-  const table = result.value;
-  const generic = dbfTableToGeneric(table);
-  const diagnostics = collectDiagnostics(result);
-  const entries = buildDiagnosticEntries(diagnostics, (d) => recordNumberOf(d, table));
-  const rows = buildRows(generic, table.rows.length);
-  const checks = runAllChecks(generic, rows, diagnostics, input);
+  const recordOf = context.recordOf ?? (() => null);
+  const entries = buildDiagnosticEntries(context.diagnostics, recordOf);
+  const rows = buildRows(generic, generic.deleted.length);
+  const checks = runAllChecks(generic, rows, context.diagnostics, input);
   const hasMemoInput = input.memoByteLength !== undefined;
   const columns = generic.columns.map((column, index) => buildColumn(column, index, hasMemoInput));
   return {
@@ -457,10 +481,10 @@ function buildRecoveredReport(
     statement: STATEMENT,
     outcome: 'RECOVERED',
     source: {
-      format: 'DBF',
+      format: context.source.format,
       inputs: buildSourceInputs(input),
-      version: buildSourceVersion(table),
-      codepage: buildSourceCodepage(table),
+      version: context.source.version,
+      codepage: context.source.codepage,
     },
     rows,
     columns,
@@ -470,6 +494,24 @@ function buildRecoveredReport(
     diagnostics: entries,
     summary: buildSummary(checks, entries),
   };
+}
+
+/** The DBF side of a recovered report: `GenericTable` plus the context only the DBF table knows. */
+function buildRecoveredReport(
+  result: Extract<ParseResult<DbfTable>, { ok: true }>,
+  input: ReportInput,
+): Report {
+  const table = result.value;
+  const generic = dbfTableToGeneric(table);
+  return buildRecoveredFromGeneric(generic, input, {
+    source: {
+      format: 'DBF',
+      version: buildSourceVersion(table),
+      codepage: buildSourceCodepage(table),
+    },
+    diagnostics: collectDiagnostics(result),
+    recordOf: (d) => recordNumberOf(d, table),
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -494,12 +536,12 @@ function describeDefect(e: unknown): string {
  * result is too malformed to read. This is the only place the fallback reads
  * the parse result, and it cannot fail.
  */
-function salvageDiagnostics(result: ParseResult<DbfTable>): {
+function salvageDiagnostics(diagnosticsOf: () => readonly Diagnostic[]): {
   entries: ReportDiagnosticEntry[];
   summary: ReportDiagnosticSummaryEntry[];
 } {
   try {
-    const entries = buildDiagnosticEntries(collectDiagnostics(result), () => null);
+    const entries = buildDiagnosticEntries(diagnosticsOf(), () => null);
     return { entries, summary: buildDiagnosticSummary(entries) };
   } catch {
     return { entries: [], summary: [] };
@@ -508,11 +550,12 @@ function salvageDiagnostics(result: ParseResult<DbfTable>): {
 
 /** The minimal UNREADABLE report returned when assembly hits a defect (R1.6). */
 function buildDefectReport(
-  result: ParseResult<DbfTable>,
+  diagnosticsOf: () => readonly Diagnostic[],
+  format: SourceFormat,
   input: ReportInput,
   defect: unknown,
 ): Report {
-  const { entries, summary } = salvageDiagnostics(result);
+  const { entries, summary } = salvageDiagnostics(diagnosticsOf);
   const checks: ReportCheck[] = [
     {
       id: CHECK_CONSTRUCTION_ID,
@@ -531,7 +574,7 @@ function buildDefectReport(
     schemaVersion: 1,
     statement: STATEMENT,
     outcome: 'UNREADABLE',
-    source: { format: 'DBF', inputs: sourceInputs, version: null, codepage: null },
+    source: { format, inputs: sourceInputs, version: null, codepage: null },
     rows: {
       declared: null,
       computed: null,
@@ -561,6 +604,26 @@ export function buildReport(result: ParseResult<DbfTable>, input: ReportInput): 
   try {
     return result.ok ? buildRecoveredReport(result, input) : buildUnreadableReport(result, input);
   } catch (e: unknown) {
-    return buildDefectReport(result, input, e);
+    return buildDefectReport(() => collectDiagnostics(result), 'DBF', input, e);
+  }
+}
+
+/**
+ * Builds the report for one recovered table of any format (R16.1). `buildReport` is the DBF
+ * wrapper around this function. Does not mutate its arguments.
+ *
+ * `context` supplies the source metadata and the table's diagnostics, which a `GenericTable`
+ * does not carry. The function has the same defect guard as `buildReport` (R1.6): it never
+ * throws, and a defect yields an UNREADABLE report with a failed `REPORT_CONSTRUCTION` check.
+ */
+export function buildReportFromGeneric(
+  generic: GenericTable,
+  input: ReportInput,
+  context: GenericReportContext,
+): Report {
+  try {
+    return buildRecoveredFromGeneric(generic, input, context);
+  } catch (e: unknown) {
+    return buildDefectReport(() => context.diagnostics, context.source.format, input, e);
   }
 }

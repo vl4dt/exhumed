@@ -119,6 +119,8 @@ export function checkEveryRowHasOneValuePerColumn(generic: GenericTable): CheckR
 //   boolean -> boolean    date -> string       memo -> string | Uint8Array
 //   integer -> number     double -> number     currency -> string
 //   datetime -> string
+// Access-only (access-parser design.md, open design question 3):
+//   decimal -> string     guid -> string
 // `unknown` columns are uninterpreted bytes: Uint8Array (verification-report
 // design.md, "Checks"). `null` is permitted everywhere and is not checked.
 // A normalized type absent from this table has no permitted type, so any
@@ -134,6 +136,8 @@ const PERMITTED: Readonly<Record<string, readonly string[]>> = {
   double: ['number'],
   currency: ['string'],
   datetime: ['string'],
+  decimal: ['string'],
+  guid: ['string'],
   unknown: ['Uint8Array'],
 };
 
