@@ -340,6 +340,39 @@ just-cancelled run is a no-op rather than a special case in the worker.
 | `DownloadPanel.tsx` | Per-Output_Group download controls plus the ZIP control (Requirements 7, 8, 9). |
 | `Footer.tsx` | The local-only notice (Requirement 1.6). |
 
+#### IntakeTray contract
+
+`IntakeTray` is a named export and is uncontrolled. It owns the Input_File and Memo_File
+selection and classifies by running core's `classifyInput` on `file.slice(0, 19)`.
+
+- Props: `onChange?: (sel: { file: File | null; memoFile: File | null; format: 'DBF' | 'ACCESS' | null }) => void`,
+  called after classification completes, and `disabled?: boolean`. `App` owns the run
+  and resets the tray by remounting it with a new `key`.
+- Labels: the Input_File input has the accessible name `strings.a11y.intakeFile` and the
+  memo input `strings.a11y.intakeMemo`. Each input sits inside a `<label>` whose visible
+  text is `strings.intake.pickButton` / `strings.intake.memoPickButton`.
+- Selected file: `strings.intake.selectedFile(name, size, format)` is the full text of one element.
+  A selected memo is shown with `strings.intake.selectedMemo(name, size)`.
+- Mismatch: `strings.format.mismatch(ext, detected)`, with `ext` as written in the name and
+  without the dot. Shown when `dbf` names an Access file, or `mdb`/`accdb` names a dBase file.
+  The comparison ignores case.
+- Memo field: present only when the format is `DBF`. For `ACCESS` the tray shows
+  `strings.intake.accessNoMemo` and no memo input.
+- More than one file (change or drop): `strings.intake.multipleFiles` appears in the
+  `role="status"` region. Nothing else changes and `onChange` is not called.
+- A drop uses the same path as the input. The hint text is `strings.intake.dropHint`.
+  The tray carries `.intake-tray`, plus `.intake-tray--dragover` while a drag is over it.
+- Replacing the file with one of a different format discards the memo (2.7). The tray
+  shows `strings.intake.memoDiscarded(memoName)` and `onChange` reports `memoFile: null`.
+- A file whose first bytes cannot be read keeps the previous selection and shows
+  `strings.errors.readFailed(name)`.
+- A memo change with more than one file is ignored. An empty memo change clears the memo.
+- Accessibility: the pick control is the native input, laid over its visible button, so it
+  is reachable by keyboard. The focus ring shows on the button. The notes region is
+  `role="status"` with `aria-live="polite"`.
+- Styles are in `components/IntakeTray.css` (tokens only). Transitions and the drag-over
+  glow stay in `theme/motion.css`.
+
 `ReportView`, `DiagnosticList`, `RowPreview`, `TableList`, `DownloadPanel`, `Stamp` are
 pure functions of props (a `Report`/`AccessFileReport`/`OutputFile[]`/`TablePreview`),
 so component tests render them directly with generated data without needing a real

@@ -1,0 +1,122 @@
+/*
+ * Intake tray (requirement 15.6). Tokens only. No motion here: the tray's
+ * transitions and the drag-over glow are defined in theme/motion.css
+ * (.intake-tray, .intake-tray--dragover).
+ */
+.intake-tray {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--color-panel);
+  color: var(--color-text);
+  border: var(--border-width-heavy) dashed var(--color-border);
+  border-radius: var(--radius-none);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+}
+/* Corner ticket marks. */
+.intake-tray::before,
+.intake-tray::after {
+  content: '';
+  position: absolute;
+  width: var(--space-4);
+  height: var(--space-4);
+  border: var(--border-width-heavy) solid var(--color-border);
+  pointer-events: none;
+}
+.intake-tray::before {
+  top: var(--space-2);
+  left: var(--space-2);
+  border-right: none;
+  border-bottom: none;
+}
+.intake-tray::after {
+  right: var(--space-2);
+  bottom: var(--space-2);
+  border-left: none;
+  border-top: none;
+}
+.intake-tray__heading,
+.intake-tray__memo-heading {
+  margin: 0;
+  font-family: var(--font-serif);
+}
+.intake-tray__heading {
+  font-size: var(--font-size-large);
+}
+.intake-tray__memo-heading {
+  font-size: var(--font-size-base);
+}
+.intake-tray__hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+.intake-tray__facts {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+.intake-tray__memo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+.intake-tray__notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.intake-tray__note {
+  margin: 0;
+  color: var(--color-cold);
+  font-size: var(--font-size-small);
+}
+/*
+ * The native input is laid over the visible button and made transparent. It
+ * stays in the tab order and keeps its accessible name, and the click and
+ * keyboard activation reach it directly. The button beside it shows the
+ * focus ring.
+ */
+.intake-tray__pick {
+  position: relative;
+  display: inline-block;
+  align-self: flex-start;
+}
+.intake-tray__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.intake-tray__input:disabled {
+  cursor: not-allowed;
+}
+.intake-tray__button {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-raised);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+}
+.intake-tray__input:hover + .intake-tray__button {
+  border-color: var(--color-amber);
+}
+.intake-tray__input:focus-visible + .intake-tray__button {
+  outline: var(--border-width-heavy) solid var(--color-focus-dark);
+  outline-offset: var(--space-1);
+}
+.intake-tray__input:disabled + .intake-tray__button {
+  color: var(--color-muted);
+  border-style: dashed;
+}

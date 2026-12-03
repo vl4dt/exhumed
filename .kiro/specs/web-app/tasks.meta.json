@@ -1121,6 +1121,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300538882
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312250904
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312333301
       }
     ],
     "22.2 Write the file-selection-reflects-input property test": [
@@ -1128,6 +1138,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300538929
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312340124
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312434101
       }
     ],
     "22.3 Write the memo-field-visibility property test": [
@@ -1135,6 +1155,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300538976
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312341123
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312434189
       }
     ],
     "22.4 Write the multi-file-selection-rejected property test": [
@@ -1142,6 +1172,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300539022
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312342122
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312434261
       }
     ],
     "22.5 Write the extension-mismatch-note property test": [
@@ -1149,6 +1189,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300539068
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312342854
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312434405
       }
     ],
     "22.6 Implement `packages/web/src/components/IntakeTray.tsx`": [
@@ -1156,6 +1206,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300539113
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312443226
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312663489
       }
     ],
     "22.7 Write a unit test for the single-candidate-file rejection message": [
@@ -1163,6 +1223,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300539158
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312669531
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312738733
       }
     ],
     "22.8 Write a unit test for discarding the memo file on format replacement": [
@@ -1170,6 +1240,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300539210
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312670263
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312739484
       }
     ],
     "23. Checkpoint — ensure all tests pass": [
@@ -1177,6 +1257,16 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796300539255
+      },
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312746207
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796325160488
       }
     ],
     "24.1 Write the size-threshold property test": [
@@ -1779,6 +1869,13 @@
         "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796312102448
+      }
+    ],
+    "22. Build the Intake_Tray and file-selection state": [
+      {
+        "executionId": "6dc6a378-4ef6-4fae-ad82-0fb2925089f5",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796312739534
       }
     ]
   }
