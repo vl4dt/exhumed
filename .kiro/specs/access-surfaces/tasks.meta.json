@@ -1,11 +1,27 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "2.3 Write the property test for determinism": {
+      "status": "failed",
+      "failingExample": "Suite fails to load: Cannot find module '../../src/report/table-naming.js' (task 2.4 not implemented). No property ran.",
+      "lastRunTimestamp": 1796293175723
+    }
+  },
   "executionHistory": {
     "1.1 Write the property test for byte classification": [
       {
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293110894
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293123017
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293277856
       }
     ],
     "1.2 Implement `classifyInput` in `packages/core/src/classify.ts`": [
@@ -13,6 +29,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293110927
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293381034
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293474358
       }
     ],
     "1.3 Export `classifyInput` and `InputFormat` from `packages/core/src/index.ts`": [
@@ -20,6 +46,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111000
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293484255
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293567427
       }
     ],
     "2.1 Write property tests for slug shape and ordering": [
@@ -27,6 +63,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111043
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293123073
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293277912
       }
     ],
     "2.2 Write property tests for collision-freedom and manifest round-trip": [
@@ -34,6 +80,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111069
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293123788
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293278000
       }
     ],
     "2.3 Write the property test for determinism": [
@@ -41,6 +97,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111096
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293124733
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293278970
       }
     ],
     "2.4 Implement `slugifyTableNames` in `packages/core/src/report/table-naming.ts`": [
@@ -48,6 +114,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111126
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293381943
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293474745
       }
     ],
     "2.5 Export `slugifyTableNames` and `TableNamingEntry` from": [
@@ -55,6 +131,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111153
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293569429
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293617122
       }
     ],
     "3. Checkpoint — ensure all tests pass": [
@@ -62,6 +148,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111185
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293723955
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293733565
       }
     ],
     "4.1 Write the property test for determinism, statement-first, and section": [
@@ -69,6 +165,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111221
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293125457
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293279581
       }
     ],
     "4.2 Write the property test for diagnostic explanations": [
@@ -76,6 +182,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111270
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293294529
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293372395
       }
     ],
     "4.3 Write the property test for escaping and totality": [
@@ -83,6 +199,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111299
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293294701
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293373392
       }
     ],
     "4.4 Write the property test for banned-term hygiene": [
@@ -90,6 +216,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111329
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293295324
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293374384
       }
     ],
     "4.5 Implement `renderAccessFileReportText` in": [
@@ -97,6 +233,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111361
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293484391
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293568415
       }
     ],
     "4.6 Export `renderAccessFileReportText` from `packages/core/src/index.ts`": [
@@ -104,6 +250,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111394
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293617930
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293723236
       }
     ],
     "5. Checkpoint — ensure all tests pass": [
@@ -111,6 +267,11 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111423
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293735124
       }
     ],
     "6.1 Build a synthetic `AccessExhumation` arbitrary in": [
@@ -118,6 +279,11 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111451
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293736940
       }
     ],
     "6.2 Implement `dispatchExhumation` in `packages/cli/src/dispatch.ts`": [
@@ -321,6 +487,167 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293112453
+      }
+    ],
+    "16.5 Write a unit test for the `notAnAccessFile` rejection on a `.dbf` input": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112485
+      }
+    ],
+    "16.6 Implement the no-`outputDir` branch of `handleExhumeAccess` in": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112518
+      }
+    ],
+    "17. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112553
+      }
+    ],
+    "18.1 Write the property test for Output_Set completeness via `outputDir`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112638
+      }
+    ],
+    "18.2 Write the property test for symlink/overwrite checks running before": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112705
+      }
+    ],
+    "18.3 Write the property test for the success response shape": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112739
+      }
+    ],
+    "18.4 Implement `writeAccessOutputSet` (async) in `packages/mcp/src/access-write.ts`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112770
+      }
+    ],
+    "18.5 Implement the `outputDir` branch of `handleExhumeAccess`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112803
+      }
+    ],
+    "19. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112835
+      }
+    ],
+    "20.1 Write the property test for `AccessFileReport` rendering parity": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112870
+      }
+    ],
+    "20.2 Write the property test for rejecting unrecognized input": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112901
+      }
+    ],
+    "20.3 Implement the schema-version branch in `packages/mcp/src/tools/render.ts`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112929
+      }
+    ],
+    "21.1 Call `server.registerTool('exhume_access', ...)` with": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112961
+      }
+    ],
+    "21.2 Update the existing `render_report` registration to the widened": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293112998
+      }
+    ],
+    "21.3 Write an in-process test over `InMemoryTransport` calling `exhume_access`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293113034
+      }
+    ],
+    "21.4 Write a real-sample integration test,": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293113070
+      }
+    ],
+    "21.5 Update `packages/mcp/test/stdio-smoke.test.ts` so `listTools()` asserts": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293113102
+      }
+    ],
+    "22. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293113135
+      }
+    ],
+    "23.1 Add an Access usage section to `README.md` covering the CLI (multi-file": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293113170
+      }
+    ],
+    "24. Final checkpoint — full verification": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293113203
+      }
+    ],
+    "1. Add `classifyInput` to `packages/core`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293567471
+      }
+    ],
+    "2. Add `slugifyTableNames` to `packages/core`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293617161
+      }
+    ],
+    "4. Add `renderAccessFileReportText` to `packages/core`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293723306
       }
     ]
   }

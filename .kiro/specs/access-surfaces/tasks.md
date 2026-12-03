@@ -24,67 +24,67 @@ tasks, including test tasks, are required (no `*` markers).
 
 ## Tasks
 
-- [ ] 1. Add `classifyInput` to `packages/core`
-  - [~] 1.1 Write the property test for byte classification
+- [x] 1. Add `classifyInput` to `packages/core`
+  - [x] 1.1 Write the property test for byte classification
     - Generate buffers of varying length (including < 19 bytes) and buffers built by
       placing the exact ASCII bytes of `"Standard Jet DB"` / `"Standard ACE DB"` at
       offset 0x04, plus arbitrary mutations of those bytes
     - **Property 5: Byte classification matches the Access engine-name field**
     - **Validates: Requirements 2.1, 2.4**
-  - [~] 1.2 Implement `classifyInput` in `packages/core/src/classify.ts`
+  - [x] 1.2 Implement `classifyInput` in `packages/core/src/classify.ts`
     - Reuse `ENGINE_NAME_OFFSET`/`ENGINE_NAME_LENGTH` from `src/access/header.ts`
     - _Requirements: 2.1, 2.4_
-  - [~] 1.3 Export `classifyInput` and `InputFormat` from `packages/core/src/index.ts`
+  - [x] 1.3 Export `classifyInput` and `InputFormat` from `packages/core/src/index.ts`
     - _Requirements: 2.1_
 
-- [ ] 2. Add `slugifyTableNames` to `packages/core`
-  - [~] 2.1 Write property tests for slug shape and ordering
+- [x] 2. Add `slugifyTableNames` to `packages/core`
+  - [x] 2.1 Write property tests for slug shape and ordering
     - Generate table-name lists including empty strings, Unicode, control
       characters, emoji, and names over 128 characters
     - **Property 6: Table-name slugs preserve order, use safe characters, and are
       bounded**
     - **Validates: Requirements 3.2, 3.3, 3.4**
-  - [~] 2.2 Write property tests for collision-freedom and manifest round-trip
+  - [x] 2.2 Write property tests for collision-freedom and manifest round-trip
     - Generate lists including duplicate names, names that sanitize to the same
       string, and names that sanitize to Windows reserved device names
     - **Property 7: Table-name slugs are collision-free and the manifest round-trips**
     - **Validates: Requirements 3.1, 3.5, 3.7**
-  - [~] 2.3 Write the property test for determinism
+  - [x] 2.3 Write the property test for determinism
     - **Property 8: Table-name slugging is deterministic**
     - **Validates: Requirements 3.6**
-  - [~] 2.4 Implement `slugifyTableNames` in `packages/core/src/report/table-naming.ts`
+  - [x] 2.4 Implement `slugifyTableNames` in `packages/core/src/report/table-naming.ts`
     - Sanitize to `[A-Za-z0-9_-]`, truncate to 100 characters, reserved-device-name
       suffix, left-to-right index-suffix disambiguation
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
-  - [~] 2.5 Export `slugifyTableNames` and `TableNamingEntry` from
+  - [x] 2.5 Export `slugifyTableNames` and `TableNamingEntry` from
         `packages/core/src/index.ts`
     - _Requirements: 3.1_
 
-- [~] 3. Checkpoint — ensure all tests pass
+- [x] 3. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. Add `renderAccessFileReportText` to `packages/core`
-  - [~] 4.1 Write the property test for determinism, statement-first, and section
+- [x] 4. Add `renderAccessFileReportText` to `packages/core`
+  - [x] 4.1 Write the property test for determinism, statement-first, and section
         order
     - Build an `arbAccessFileReport` arbitrary in `packages/core/test/report/arbitraries.ts`
       (or a new sibling file), reusing existing hostile-text/diagnostic arbitraries
     - **Property 1: Access file report rendering is deterministic, ordered, and
       complete**
     - **Validates: Requirements 1.2, 1.3, 1.4, 1.8**
-  - [~] 4.2 Write the property test for diagnostic explanations
+  - [x] 4.2 Write the property test for diagnostic explanations
     - **Property 2: Access report diagnostics render with their registered
       explanation**
     - **Validates: Requirements 1.5**
-  - [~] 4.3 Write the property test for escaping and totality
+  - [x] 4.3 Write the property test for escaping and totality
     - Include malformed/unrelated non-`AccessFileReport` values in the input
       generator
     - **Property 3: Access report rendering escapes hostile text and never throws**
     - **Validates: Requirements 1.6, 1.7**
-  - [~] 4.4 Write the property test for banned-term hygiene
+  - [x] 4.4 Write the property test for banned-term hygiene
     - **Property 4: Access report rendering carries no banned term outside copied
       text**
     - **Validates: Requirements 1.9**
-  - [~] 4.5 Implement `renderAccessFileReportText` in
+  - [x] 4.5 Implement `renderAccessFileReportText` in
         `packages/core/src/report/render-access.ts`
     - Reuse `renderDiagnostics`, `escapeControlAndSurrogates`, `explanationFor`,
       and the defensive `rec`/`list`/`str`/`num`/`bool`/`orNone` helpers from
@@ -92,14 +92,14 @@ tasks, including test tasks, are required (no `*` markers).
     - Sections in order: statement, outcome, SOURCE, ENCODING, TABLES, SKIPPED
       OBJECTS, DIAGNOSTICS
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9_
-  - [~] 4.6 Export `renderAccessFileReportText` from `packages/core/src/index.ts`
+  - [x] 4.6 Export `renderAccessFileReportText` from `packages/core/src/index.ts`
     - _Requirements: 1.1_
 
-- [~] 5. Checkpoint — ensure all tests pass
+- [x] 5. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 6. Implement Access dispatch in `packages/cli`
-  - [~] 6.1 Build a synthetic `AccessExhumation` arbitrary in
+  - [-] 6.1 Build a synthetic `AccessExhumation` arbitrary in
         `packages/cli/test/arbitraries.ts`
     - Table count, table-name shapes (duplicates, hostile characters), file/table
       warning counts all vary; reuse `@exhumed/core` generic generators where
@@ -227,81 +227,81 @@ tasks, including test tasks, are required (no `*` markers).
     - _Requirements: 6.1_
   - [~] 16.5 Write a unit test for the `notAnAccessFile` rejection on a `.dbf` input
     - _Requirements: 6.1_
-  - [ ] 16.6 Implement the no-`outputDir` branch of `handleExhumeAccess` in
+  - [~] 16.6 Implement the no-`outputDir` branch of `handleExhumeAccess` in
         `packages/mcp/src/tools/exhume-access.ts`
     - Path resolution, classification, table selection (name, then index, then
       default to 0), preview construction via the existing `buildTablePreview`
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
-- [ ] 17. Checkpoint — ensure all tests pass
+- [~] 17. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 18. Implement the `exhume_access` `outputDir` write path in `packages/mcp`
-  - [ ] 18.1 Write the property test for Output_Set completeness via `outputDir`
+  - [~] 18.1 Write the property test for Output_Set completeness via `outputDir`
     - **Property 16: `outputDir` writes the same Output_Set the CLI would, by the
       same names**
     - **Validates: Requirements 7.1**
-  - [ ] 18.2 Write the property test for symlink/overwrite checks running before
+  - [~] 18.2 Write the property test for symlink/overwrite checks running before
         any write
     - **Property 17: MCP Access output-target checks run for every planned file
       before any write**
     - **Validates: Requirements 7.2, 7.3, 7.4**
-  - [ ] 18.3 Write the property test for the success response shape
+  - [~] 18.3 Write the property test for the success response shape
     - **Property 18: A successful `outputDir` exhumation reports counts, not a
       preview**
     - **Validates: Requirements 7.5**
-  - [ ] 18.4 Implement `writeAccessOutputSet` (async) in `packages/mcp/src/access-write.ts`
+  - [~] 18.4 Implement `writeAccessOutputSet` (async) in `packages/mcp/src/access-write.ts`
     - Generalize `checkOutputTarget` to a path list, checked fully before any write;
       reuse `slugifyTableNames` from `@exhumed/core` for filenames
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
-  - [ ] 18.5 Implement the `outputDir` branch of `handleExhumeAccess`
+  - [~] 18.5 Implement the `outputDir` branch of `handleExhumeAccess`
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ] 19. Checkpoint — ensure all tests pass
+- [~] 19. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 20. Wire the `render_report` tool to render either report kind
-  - [ ] 20.1 Write the property test for `AccessFileReport` rendering parity
+  - [~] 20.1 Write the property test for `AccessFileReport` rendering parity
     - **Property 20: `render_report` renders an `AccessFileReport` identically to
       the direct function call**
     - **Validates: Requirements 9.1**
-  - [ ] 20.2 Write the property test for rejecting unrecognized input
+  - [~] 20.2 Write the property test for rejecting unrecognized input
     - **Property 21: `render_report` rejects values that are neither report shape,
       without rendering**
     - **Validates: Requirements 9.2**
-  - [ ] 20.3 Implement the schema-version branch in `packages/mcp/src/tools/render.ts`
+  - [~] 20.3 Implement the schema-version branch in `packages/mcp/src/tools/render.ts`
     - _Requirements: 9.1, 9.2_
 
 - [ ] 21. Register `exhume_access` and update `render_report` in `packages/mcp/src/server.ts`
-  - [ ] 21.1 Call `server.registerTool('exhume_access', ...)` with
+  - [~] 21.1 Call `server.registerTool('exhume_access', ...)` with
         `ExhumeAccessInputSchema`/`ExhumeAccessOutputSchema`
     - _Requirements: 6.1, 7.1, 8.1, 8.3_
-  - [ ] 21.2 Update the existing `render_report` registration to the widened
+  - [~] 21.2 Update the existing `render_report` registration to the widened
         `RenderInputSchema`
     - _Requirements: 9.1, 9.2_
-  - [ ] 21.3 Write an in-process test over `InMemoryTransport` calling `exhume_access`
+  - [~] 21.3 Write an in-process test over `InMemoryTransport` calling `exhume_access`
         and the widened `render_report`
     - Extend the existing single-call-pattern tests (`exhume-single-call.test.ts`,
       `server-tools.test.ts` style)
     - _Requirements: 6.1, 6.2, 9.1, 9.2_
-  - [ ] 21.4 Write a real-sample integration test,
+  - [~] 21.4 Write a real-sample integration test,
         `packages/mcp/test/exhume-access-samples.test.ts`
     - Calls `handleExhumeAccess` against every file in `samples/access/`
     - _Requirements: 6.1, 6.2, 7.1_
-  - [ ] 21.5 Update `packages/mcp/test/stdio-smoke.test.ts` so `listTools()` asserts
+  - [~] 21.5 Update `packages/mcp/test/stdio-smoke.test.ts` so `listTools()` asserts
         `exhume_access` is present alongside the existing two tools
     - _Requirements: 6.1_
 
-- [ ] 22. Checkpoint — ensure all tests pass
+- [~] 22. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 23. Update documentation
-  - [ ] 23.1 Add an Access usage section to `README.md` covering the CLI (multi-file
+  - [~] 23.1 Add an Access usage section to `README.md` covering the CLI (multi-file
         Output_Set, exit codes) and the MCP server (`exhume_access`, `outputDir`,
         the widened `render_report`)
     - _Requirements: 4.1, 5.1, 6.1, 7.1, 9.1_
 
-- [ ] 24. Final checkpoint — full verification
+- [~] 24. Final checkpoint — full verification
   - Run each of the following from the repository root, redirecting combined
     stdout/stderr to a log file under a local, gitignored `./tmp/` directory and
     echoing each command's exit code immediately after it runs, so a failure in one

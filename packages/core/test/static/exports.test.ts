@@ -12,6 +12,18 @@ describe('package root export surface', () => {
     expect(typeof root.exhumeAccess).toBe('function');
   });
 
+  it('exports classifyInput as a function', () => {
+    expect(typeof root.classifyInput).toBe('function');
+  });
+
+  it('exports slugifyTableNames as a function', () => {
+    expect(typeof root.slugifyTableNames).toBe('function');
+  });
+
+  it('exports renderAccessFileReportText as a function', () => {
+    expect(typeof root.renderAccessFileReportText).toBe('function');
+  });
+
   it('does not export parseAccess', () => {
     expect(Object.prototype.hasOwnProperty.call(root, 'parseAccess')).toBe(false);
     expect('parseAccess' in root).toBe(false);

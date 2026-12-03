@@ -18,45 +18,45 @@ export interface RenderOptions {
 
 const DEFAULT_MAX_PER_CODE = 20;
 
-const FALLBACK_TEXT = [
+export const FALLBACK_TEXT = [
   STATEMENT,
   '',
   'Outcome: UNREADABLE',
   'The report could not be rendered because its contents were not in the expected form.',
 ].join('\n');
 
-type Rec = Readonly<Record<string, unknown>>;
+export type Rec = Readonly<Record<string, unknown>>;
 
-function rec(value: unknown): Rec {
+export function rec(value: unknown): Rec {
   return typeof value === 'object' && value !== null ? (value as Rec) : {};
 }
 
-function list(value: unknown): readonly unknown[] {
+export function list(value: unknown): readonly unknown[] {
   return Array.isArray(value) ? (value as readonly unknown[]) : [];
 }
 
 /** Escaped text of a value that should be a string. */
-function str(value: unknown): string {
+export function str(value: unknown): string {
   if (typeof value === 'string') return escapeControlAndSurrogates(value);
   return 'not available';
 }
 
-function num(value: unknown): string {
+export function num(value: unknown): string {
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   return 'not available';
 }
 
-function bool(value: unknown): string {
+export function bool(value: unknown): string {
   if (value === true) return 'yes';
   if (value === false) return 'no';
   return 'not available';
 }
 
-function orNone(value: unknown): string {
+export function orNone(value: unknown): string {
   return value === null || value === undefined ? 'none' : str(value);
 }
 
-function resolveMax(options: RenderOptions | undefined): number {
+export function resolveMax(options: RenderOptions | undefined): number {
   const raw = rec(options)['maxPerCode'];
   if (typeof raw === 'number' && !Number.isNaN(raw) && raw >= 0) return Math.floor(raw);
   return DEFAULT_MAX_PER_CODE;
@@ -187,7 +187,11 @@ function renderSummary(out: string[], entries: readonly unknown[]): void {
   }
 }
 
-function renderDiagnostics(out: string[], diagnostics: readonly unknown[], max: number): void {
+export function renderDiagnostics(
+  out: string[],
+  diagnostics: readonly unknown[],
+  max: number,
+): void {
   out.push('', 'DIAGNOSTICS');
   if (diagnostics.length === 0) {
     out.push('No diagnostics were raised.');

@@ -155,8 +155,10 @@ table's CSV and report on disk regardless of what characters its name contains.
    fewer (bounded length), independent of the length of the source Table_Name.
 5. FOR ALL lists of Table_Names, every pair of distinct table indices SHALL receive
    distinct Table_Slugs (collision-free), including when two Table_Names are equal,
-   differ only in characters the sanitizer strips, or sanitize to a Windows reserved
-   device name.
+   differ only in characters the sanitizer strips, differ only in letter case, or
+   sanitize to a Windows reserved device name. Distinctness SHALL be judged
+   case-insensitively (ASCII-lowercased comparison), because macOS and Windows
+   filesystems fold case.
 6. FOR ALL lists of Table_Names, calling the Naming_Function twice with the same
    input list SHALL return the same list of Table_Slugs (deterministic; no
    dependency on Set/Map iteration order, locale, or wall clock).

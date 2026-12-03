@@ -114,29 +114,22 @@ export interface TableNamingEntry {
  *    suffix within the 128-character bound).
  * 3. Uppercase-compare the candidate against the Windows reserved device names
  *    (CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9); if it matches, append '_T'.
- * 4. Disambiguate left-to-right: if a candidate (after steps 1-3) is equal to an
- *    earlier table's final slug, append '-' followed by the table's own index
- *    (0-based), which is unique by construction and bounds the suffix length by
- *    the table count.
+ * 4. Disambiguate left-to-right: if the ASCII-lowercased form of a candidate
+ *    (after steps 1-3) equals the ASCII-lowercased form of an earlier table's
+ *    final slug, append '-' followed by the table's own index (0-based). If that
+ *    result also collides (e.g. an earlier name sanitized to 'a-1'), append
+ *    '-2', '-3', ... until it does not. The base is shortened as needed to keep
+ *    the slug within 128 characters.
  */
 export function slugifyTableNames(names: readonly string[]): TableNamingEntry[];
 ```
 
-Table_Slugs are derived independently of case folding beyond the reserved-name check,
-so `"Table1"` and `"table1"` remain distinct slugs (they already differ in bytes
-retained by step 1) unless a project chooses case-insensitive filesystems, which this
-function does not special-case; Requirement 3.5 (collision-free) is still satisfied
-because step 4 catches an exact post-sanitize string collision, and a bookkeeper on a
-case-insensitive filesystem who hits a collision between e.g. `Table1` and `table1`
-slugs sees the disambiguation suffix engage identically to any other collision, since
-step 4 compares the sanitized strings case-sensitively by design: two case-only
--different names are different `name` values and thus not required to collide,
-but if the host filesystem folds case, the CLI's write step (not the naming
-function) would surface that as a ordinary pre-existing-path overwrite-protection
-case, not a naming defect. This is called out because it is the one place the pure
-naming function's guarantee ("collision-free Table_Slugs") and the filesystem's
-own case-folding behavior could interact; no special-casing is added here, matching
-the assumption that core stays filesystem-agnostic.
+Step 4 compares slugs case-insensitively (ASCII-lowercased; slugs are ASCII by
+construction, so no locale-dependent folding is involved). macOS and Windows
+filesystems fold case, so `"Table1"` and `"table1"` would otherwise write to the same
+file. They receive distinct slugs (`Table1` and `table1-1`); the first keeps its
+original casing. Requirement 3.5 is judged under this case-insensitive comparison.
+Core remains filesystem-agnostic: it does not consult the host filesystem.
 
 ### 3. `packages/core/src/report/render-access.ts` (new)
 
