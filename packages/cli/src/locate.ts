@@ -49,9 +49,14 @@ function isFsError(value: unknown): value is FsError {
 /**
  * Reads Target_File and, when one exists beside it, its Memo_Sidecar. A missing
  * sidecar is not an error. A matched sidecar that cannot be read is omitted and
- * a note is recorded.
+ * a note is recorded. With `skipMemo`, no directory or sidecar lookup happens
+ * (Access inputs have no sidecar).
  */
-export function locateInputs(targetFile: string, fsAccess: FsAccess): LocateOutcome {
+export function locateInputs(
+  targetFile: string,
+  fsAccess: FsAccess,
+  skipMemo = false,
+): LocateOutcome {
   const dbfBytes = fsAccess.readFile(targetFile);
   if (isFsError(dbfBytes)) {
     return {
@@ -61,6 +66,9 @@ export function locateInputs(targetFile: string, fsAccess: FsAccess): LocateOutc
   }
 
   const notes: string[] = [];
+  if (skipMemo) {
+    return { ok: true, value: { dbfBytes, memoBytes: undefined, notes } };
+  }
   const name = basename(targetFile);
   const stem = name.slice(0, name.length - extname(name).length);
   const directory = dirname(targetFile);

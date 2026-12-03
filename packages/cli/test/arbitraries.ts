@@ -188,3 +188,245 @@ export const arbRunOutcomeInput: fc.Arbitrary<RunOutcomeInput> = fc.oneof(
   fc.constant<RunOutcomeInput>({ kind: 'usage-error' }),
   arbExhumationStub.map((exhumation): RunOutcomeInput => ({ kind: 'exhumation', exhumation })),
 );
+
+// ---- Synthetic AccessExhumation ---------------------------------------------------------------
+//
+// Construction choice: the cli tests may not import `packages/core/test` (the test-only .mdb
+// writer lives there), and core does not export `buildAccessFileReport`. So values are built
+// from public core APIs plus typed literals: each table's `Report` comes from the public
+// `buildReport`, and the `AccessFileReport` is a structurally valid literal typed against
+// `AccessFileReport`. Table-level and file-level counts agree with the lists they summarize.
+
+import type {
+  AccessDatabase,
+  AccessExhumation,
+  AccessFileReport,
+  AccessTable,
+  Diagnostic,
+} from '@exhumed/core';
+
+/** Names that exercise the slug rules: reserved, case-only variants, Unicode, hostile, empty. */
+const slugNamePool: readonly string[] = [
+  '',
+  ' ',
+  'Table1',
+  'table1',
+  'TABLE1',
+  'Customers',
+  'customers',
+  'CON',
+  'con',
+  'Nul',
+  'COM1',
+  'lpt9',
+  'a-1',
+  'a',
+  'Café',
+  'Größe',
+  '顧客',
+  '😀',
+  'a/b',
+  '..',
+  'a:b*c?',
+  'x'.repeat(130),
+];
+
+/** Table names: pool entries (so duplicates and case-only variants are common) or arbitrary text. */
+export const arbAccessTableName: fc.Arbitrary<string> = fc.oneof(
+  { arbitrary: fc.constantFrom(...slugNamePool), weight: 3 },
+  { arbitrary: fc.string({ unit: 'binary', maxLength: 12 }), weight: 1 },
+  { arbitrary: fc.string({ maxLength: 12 }), weight: 1 },
+);
+
+const arbAccessDiagnostic: fc.Arbitrary<Diagnostic> = fc.record({
+  code: fc.constant('MDB_VERSION_UNKNOWN'),
+  message: fc.string({ maxLength: 12 }),
+  offset: fc.nat({ max: 64 }),
+  expected: fc.string({ maxLength: 12 }),
+  found: fc.string({ maxLength: 12 }),
+});
+
+const arbAccessCell: fc.Arbitrary<string | null> = fc.oneof(
+  fc.constant(null),
+  fc.string({ maxLength: 8 }),
+);
+
+const arbAccessTable: fc.Arbitrary<AccessTable> = fc
+  .record({
+    name: arbAccessTableName,
+    tableDefPage: fc.nat({ max: 1000 }),
+    rows: fc.array(fc.record({ deleted: fc.boolean(), values: arbAccessCell.map((v) => [v]) }), {
+      maxLength: 4,
+    }),
+    diagnostics: fc.array(arbAccessDiagnostic, { maxLength: 3 }),
+  })
+  .map(({ name, tableDefPage, rows, diagnostics }): AccessTable => ({
+    name,
+    tableDefPage,
+    columns: [
+      {
+        index: 0,
+        name: 'C0',
+        sourceType: 10,
+        type: 'string',
+        length: 8,
+        decimals: 0,
+        nullable: true,
+      },
+    ],
+    rows,
+    header: { declared: { recordCount: rows.length }, computed: { recordCount: rows.length } },
+    diagnostics,
+  }));
+
+function tableReportFor(table: AccessTable, byteLength: number): Report {
+  const generic: DbfTable = {
+    version: { byte: 0x03, family: 'DBASE_III' },
+    header: {
+      declared: { recordCount: table.rows.length, headerLength: 32, recordLength: 1 },
+      computed: { recordCount: table.rows.length, headerLength: 32, recordLength: 1 },
+      languageDriver: 0,
+      codepage: 'CP437',
+    },
+    columns: [
+      {
+        index: 0,
+        name: 'C0',
+        sourceType: 'C',
+        type: 'string',
+        length: 8,
+        decimals: 0,
+        nullable: true,
+      },
+    ],
+    rows: table.rows,
+  };
+  return buildReport(
+    { ok: true, value: generic, warnings: [...table.diagnostics] },
+    { dbfByteLength: byteLength },
+  );
+}
+
+function fileEntries(diagnostics: readonly Diagnostic[]): AccessFileReport['diagnostics'] {
+  return diagnostics.map((d) => ({
+    code: d.code,
+    registered: true,
+    severity: 'warning' as const,
+    buffer: 'dbf' as const,
+    offset: d.offset,
+    record: null,
+    message: d.message,
+    expected: d.expected,
+    found: d.found,
+  }));
+}
+
+const statementText: string = stubReport.statement;
+
+function recovered(
+  tables: AccessTable[],
+  fileDiagnostics: Diagnostic[],
+  byteLength: number,
+): AccessExhumation {
+  const database: AccessDatabase = {
+    version: { formatByte: 1, subVersionByte: 0, engine: 'JET4' },
+    pageSize: 4096,
+    encoding: { codepage: null, textEncoding: 'UCS2' },
+    encrypted: false,
+    tables,
+    skippedObjects: [],
+  };
+  const entries = fileEntries(fileDiagnostics);
+  const fileReport: AccessFileReport = {
+    schemaVersion: 2,
+    statement: statementText,
+    outcome: 'RECOVERED',
+    source: {
+      format: 'ACCESS',
+      engine: 'JET4',
+      formatByte: '01',
+      pageSize: 4096,
+      encrypted: false,
+      input: { byteLength, sha256: null },
+    },
+    encoding: { codepage: null, textEncoding: 'UCS2' },
+    tables: tables.map((t, index) => ({
+      index,
+      name: t.name,
+      tableDefPage: t.tableDefPage,
+      rowCount: t.rows.length,
+      diagnosticCount: t.diagnostics.length,
+    })),
+    skippedObjects: [],
+    diagnostics: entries,
+    summary: {
+      tableCount: tables.length,
+      skippedObjectCount: 0,
+      errorCount: 0,
+      warningCount: entries.length,
+    },
+  };
+  return {
+    ok: true,
+    database,
+    fileReport,
+    tableReports: tables.map((t) => tableReportFor(t, byteLength)),
+  };
+}
+
+const unreadableExhumation = (byteLength: number): AccessExhumation => ({
+  ok: false,
+  database: null,
+  fileReport: {
+    schemaVersion: 2,
+    statement: statementText,
+    outcome: 'UNREADABLE',
+    source: {
+      format: 'ACCESS',
+      engine: 'UNKNOWN',
+      formatByte: null,
+      pageSize: null,
+      encrypted: null,
+      input: { byteLength, sha256: null },
+    },
+    encoding: null,
+    tables: [],
+    skippedObjects: [],
+    diagnostics: [
+      {
+        code: 'MDB_HEADER_TRUNCATED',
+        registered: true,
+        severity: 'error',
+        buffer: 'dbf',
+        offset: 0,
+        record: null,
+        message: 'The header is shorter than required.',
+        expected: 'at least 19 bytes',
+        found: `${byteLength} bytes`,
+      },
+    ],
+    summary: { tableCount: 0, skippedObjectCount: 0, errorCount: 1, warningCount: 0 },
+  },
+  tableReports: [],
+});
+
+/**
+ * Synthetic `AccessExhumation`: `ok: true` with 0 to 5 tables (slug-stressing names, per-table
+ * warnings or none) and file-level warnings or none, or `ok: false` with `database: null` and
+ * `tableReports: []`.
+ */
+export const arbAccessExhumation: fc.Arbitrary<AccessExhumation> = fc.oneof(
+  { arbitrary: fc.nat({ max: 1 << 20 }).map(unreadableExhumation), weight: 1 },
+  {
+    arbitrary: fc
+      .tuple(
+        fc.array(arbAccessTable, { maxLength: 5 }),
+        fc.array(arbAccessDiagnostic, { maxLength: 3 }),
+        fc.nat({ max: 1 << 20 }),
+      )
+      .map(([tables, fileDiagnostics, byteLength]) =>
+        recovered(tables, fileDiagnostics, byteLength),
+      ),
+    weight: 4,
+  },
+);

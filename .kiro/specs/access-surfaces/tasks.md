@@ -98,25 +98,25 @@ tasks, including test tasks, are required (no `*` markers).
 - [x] 5. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Implement Access dispatch in `packages/cli`
-  - [-] 6.1 Build a synthetic `AccessExhumation` arbitrary in
+- [x] 6. Implement Access dispatch in `packages/cli`
+  - [x] 6.1 Build a synthetic `AccessExhumation` arbitrary in
         `packages/cli/test/arbitraries.ts`
     - Table count, table-name shapes (duplicates, hostile characters), file/table
       warning counts all vary; reuse `@exhumed/core` generic generators where
       possible
     - _Requirements: 4.1, 5.1, 5.2, 5.3_
-  - [~] 6.2 Implement `dispatchExhumation` in `packages/cli/src/dispatch.ts`
+  - [x] 6.2 Implement `dispatchExhumation` in `packages/cli/src/dispatch.ts`
     - Calls `classifyInput`, then `exhumeDbf` or `exhumeAccess`; never passes
       `memoBytes` to `exhumeAccess`
     - Add a `skipMemo` parameter to `locateInputs` (default `false`) so Access
       inputs never trigger a sidecar search
     - _Requirements: 2.1, 2.2, 2.3_
-  - [~] 6.3 Write a unit test asserting Access inputs skip memo sidecar lookup
+  - [x] 6.3 Write a unit test asserting Access inputs skip memo sidecar lookup
     - Use a fake `FsAccess` whose `readDir` throws if called for an Access input
     - _Requirements: 2.3_
 
-- [ ] 7. Implement Access output-path computation in `packages/cli`
-  - [~] 7.1 Implement `computeAccessOutputPaths` in
+- [x] 7. Implement Access output-path computation in `packages/cli`
+  - [x] 7.1 Implement `computeAccessOutputPaths` in
         `packages/cli/src/access-outputs.ts`
     - File-level pair named `{stem}.report.json`/`.report.txt`; per-table files
       named `{stem}.{slug}.csv`/`.report.json`/`.report.txt` using

@@ -284,6 +284,11 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293736940
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293848016
       }
     ],
     "6.2 Implement `dispatchExhumation` in `packages/cli/src/dispatch.ts`": [
@@ -291,6 +296,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111477
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293848846
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293904269
       }
     ],
     "6.3 Write a unit test asserting Access inputs skip memo sidecar lookup": [
@@ -298,6 +313,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111506
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293905274
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293966105
       }
     ],
     "7.1 Implement `computeAccessOutputPaths` in": [
@@ -305,6 +330,16 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293111535
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293905781
+      },
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293966582
       }
     ],
     "8.1 Write the property test for write completeness": [
@@ -648,6 +683,20 @@
         "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796293723306
+      }
+    ],
+    "6. Implement Access dispatch in `packages/cli`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293966149
+      }
+    ],
+    "7. Implement Access output-path computation in `packages/cli`": [
+      {
+        "executionId": "9e10a9f3-8a06-4b9d-a4c2-71122b6b1b4b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796293966621
       }
     ]
   }
