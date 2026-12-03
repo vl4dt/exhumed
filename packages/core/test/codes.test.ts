@@ -1,5 +1,6 @@
 import { describe, expect, it, inject } from 'vitest';
 import { CODES } from '../src/codes.js';
+import { LOSS_REASON_EXPLANATIONS } from '../src/report/loss.js';
 
 const REGISTRY_FILE = 'src/codes.ts';
 const KEY_PATTERN = /^(DBF|MEMO)_[A-Z0-9_]+$/;
@@ -51,8 +52,11 @@ function designTable(section: string): Map<string, string> {
 describe('code registry', () => {
   it('every code literal in src/ is registered in CODES', () => {
     const registered = new Set(Object.keys(CODES));
+    // Loss reasons (report/loss.ts) share the MEMO_ prefix but are not diagnostic codes.
+    const lossReasons = new Set(Object.keys(LOSS_REASON_EXPLANATIONS));
     const unregistered: string[] = [];
     for (const [code, files] of literalsIn(inject('srcFiles'))) {
+      if (lossReasons.has(code)) continue;
       if (!registered.has(code)) unregistered.push(`${code} (${files.join(', ')})`);
     }
     expect(unregistered).toEqual([]);

@@ -7,6 +7,11 @@ Package: `packages/core`. Constraints from `.kiro/steering/tech.md` apply:
 Out of scope: writing DBF, index files (`.ndx`, `.mdx`, `.cdx`), encryption,
 VFP `V`/`Q`/`W` types (read as `unknown`, see R3.7).
 
+> Note, 2026-12-02: `parseDbf` now lives in `packages/core/src/dbf-parse.ts` and is no longer
+> exported from the package root. The root exports `exhumeDbf`, which returns the table together
+> with a verification report (verification-report spec, Assumption 2). Text below that places
+> `parseDbf` in `src/index.ts` records the original design.
+
 ## Interface
 
 ```ts
@@ -199,7 +204,9 @@ Any column may yield `null` as defined in its own section and R3.9.
   equal to the input length, `expected` the computed header length, `found` the input length.
   R6.4 and R6.6 apply independently of this diagnostic.
 - R6.8 Let `p` be the offset after the last whole record (`computed header length + count * record
-  length`) and `r = input length - p`. WHEN `r` is 0 THEN no diagnostic. WHEN the byte at `p`
+  length`) and `r = input length - p`. WHEN `r` is 0 THEN the parser SHALL emit
+  `DBF_EOF_MARKER_MISSING` at `p` (amended 2026-12-02, see note below; the original text said
+  "no diagnostic"). WHEN the byte at `p`
   is `0x1A` THEN it is the EOF marker (R7), and if `r > 1` the parser SHALL emit
   `DBF_TRAILING_BYTES` at `p + 1` with `found` the count `r - 1`. Otherwise the parser SHALL
   emit `DBF_RECORD_TRUNCATED` at `p`, `expected` the record length, `found` `r`, and SHALL NOT
@@ -209,7 +216,15 @@ Any column may yield `null` as defined in its own section and R3.9.
 
 - R7.1 WHEN `0x1A` is present at `p` (R6.8) THEN the parser SHALL NOT treat it as data and SHALL
   emit no diagnostic for it.
-- R7.2 WHEN no `0x1A` is present THEN the parser SHALL emit no diagnostic.
+- R7.2 WHEN no `0x1A` is present and no bytes remain after the last whole record (`r` is 0) THEN
+  the parser SHALL emit `DBF_EOF_MARKER_MISSING` at `p`. WHEN no `0x1A` is present and bytes
+  remain, R6.8 applies (`DBF_RECORD_TRUNCATED`) and no marker diagnostic is emitted.
+
+> Note (amended 2026-12-02, spec `eof-marker-and-offset-wording`): R6.8 and R7.2 originally
+> required no diagnostic when `r` is 0 or when no `0x1A` is present. That is superseded: the
+> workspace rule `format-archaeology` treats a missing EOF marker as a warning. The code
+> `DBF_EOF_MARKER_MISSING` (warning, dbf, offset `p`) is emitted only when `r` is 0 and the
+> header fits in the input.
 
 ## R8. Deletion flags
 

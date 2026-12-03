@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import { CODES, type DiagnosticCode } from '../../src/codes.js';
-import { parseDbf } from '../../src/index.js';
+import { parseDbf } from '../../src/dbf-parse.js';
 import type { Diagnostic, ParseResult } from '../../src/index.js';
 import { descriptor, table, type TableSpec } from '../quirks/helpers.js';
 

@@ -233,8 +233,26 @@ describe('checkRemainder', () => {
   // layout(): header 33, record length 10, count 2, so p = 53.
   const p = 53;
 
-  it('reports nothing when the input ends at p (R6.8)', () => {
-    expect(checkRemainder(makeSource(input(p)), layout())).toEqual([]);
+  it('input ends at p: DBF_EOF_MARKER_MISSING at p with expected and found filled (R1.2, R1.3, R1.4, R1.5)', () => {
+    const out = checkRemainder(makeSource(input(p)), layout());
+    expect(codes(out)).toEqual(['DBF_EOF_MARKER_MISSING']);
+    expect(out[0]?.offset).toBe(p);
+    expect(out[0]?.expected).not.toBe('');
+    expect(out[0]?.found).not.toBe('');
+  });
+
+  it('input ends at p with a count of zero: DBF_EOF_MARKER_MISSING at the header length (R1.2, R1.3)', () => {
+    const out = checkRemainder(makeSource(input(33)), layout({ recordCount: 0 }));
+    expect(codes(out)).toEqual(['DBF_EOF_MARKER_MISSING']);
+    expect(out[0]?.offset).toBe(33);
+  });
+
+  it('does not report a missing marker when the marker or other bytes are present at p (R1.6, R1.7)', () => {
+    for (const bytes of [input(p + 1, { [p]: EOF }), input(p + 4, { [p]: EOF }), input(p + 4)]) {
+      expect(codes(checkRemainder(makeSource(bytes), layout()))).not.toContain(
+        'DBF_EOF_MARKER_MISSING',
+      );
+    }
   });
 
   it('reports nothing for a lone EOF marker at p (R6.8, R7.1)', () => {
@@ -320,7 +338,8 @@ describe('checkRemainder', () => {
             headerTruncated: false,
           });
           if (r === 0) {
-            expect(out).toEqual([]);
+            expect(codes(out)).toEqual(['DBF_EOF_MARKER_MISSING']);
+            expect(out[0]?.offset).toBe(p0);
           } else if (marker) {
             if (r === 1) {
               expect(out).toEqual([]);

@@ -1,0 +1,1048 @@
+{
+  "pbtResults": {
+    "3.3 Write property test for chunk-invariance, non-mutation, and node:crypto cross-check": {
+      "status": "passed",
+      "lastRunTimestamp": 1796248594949
+    },
+    "5.2 Write property test for checksum sensitivity and independence": {
+      "status": "passed",
+      "lastRunTimestamp": 1796248866549
+    },
+    "8.3 Write property test for loss-reason triggering and ordering": {
+      "status": "passed",
+      "lastRunTimestamp": 1796249218882
+    },
+    "10.2 Write property test for check correctness, including constructed mismatches": {
+      "status": "passed",
+      "lastRunTimestamp": 1796249269290
+    },
+    "13.6 Write property test for never-throws totality, including mutually inconsistent input": {
+      "status": "passed",
+      "lastRunTimestamp": 1796249771304
+    },
+    "13.5 Write property test for outcome and ok:false defaults": {
+      "status": "passed",
+      "lastRunTimestamp": 1796249789436
+    },
+    "13.9 Write property test for row totals": {
+      "status": "passed",
+      "lastRunTimestamp": 1796249793545
+    },
+    "13.7 Write property test for determinism, purity, and non-mutation": {
+      "status": "passed",
+      "lastRunTimestamp": 1796249801844
+    },
+    "13.10 Write property test for column counts": {
+      "status": "passed",
+      "lastRunTimestamp": 1796249951076
+    },
+    "13.11 Write property test for diagnostics and diagnosticSummary": {
+      "status": "passed",
+      "lastRunTimestamp": 1796249954318
+    },
+    "15.3 Write property test for rendered-text ordering, completeness, and capping": {
+      "status": "passed",
+      "lastRunTimestamp": 1796250363453
+    },
+    "16.2 Write property test for entry-point coupling": {
+      "status": "passed",
+      "lastRunTimestamp": 1796250422625
+    }
+  },
+  "executionHistory": {
+    "1. Move `parseDbf` off the package root": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247004876
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247011202
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248251881
+      }
+    ],
+    "2. Checkpoint - core still compiles and the existing suite still passes": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247004926
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248254802
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248280973
+      }
+    ],
+    "3.1 Implement `createSha256` and `sha256Hex`": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247004962
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248285107
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248460768
+      }
+    ],
+    "3.2 Write NIST known-answer tests": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005001
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248467073
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248613032
+      }
+    ],
+    "3.3 Write property test for chunk-invariance, non-mutation, and node:crypto cross-check": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005038
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248467580
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248751999
+      }
+    ],
+    "4.1 Implement value and header encoders": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005101
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248285910
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248462310
+      }
+    ],
+    "4.2 Write the hand-computed canonical-encoding vector test": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005134
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248468381
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248612485
+      }
+    ],
+    "5.1 Implement `columnChecksum` and `deletionFlagsChecksum`": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005171
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248756374
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248805757
+      }
+    ],
+    "5.2 Write property test for checksum sensitivity and independence": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005214
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248809186
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248946657
+      }
+    ],
+    "6.1 Create `src/report/generic-table.ts`": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005266
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248286649
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248461503
+      }
+    ],
+    "6.2 Create `src/report/dbf-adapter.ts`": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005306
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248469019
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248612593
+      }
+    ],
+    "6.3 Write new generic-table generators": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005335
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248809750
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248946221
+      }
+    ],
+    "7. Checkpoint - hashing and generic-table foundations pass": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005368
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248950004
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249022451
+      }
+    ],
+    "8.1 Implement `computeLossReasons` and `LOSS_REASON_EXPLANATIONS`": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005405
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249025994
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249153805
+      }
+    ],
+    "8.2 Write the loss-reason registry completeness test": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005435
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249159070
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249282180
+      }
+    ],
+    "8.3 Write property test for loss-reason triggering and ordering": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005472
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249159869
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249282981
+      }
+    ],
+    "9.1 Implement `EXPLANATIONS`, `UNREGISTERED_EXPLANATION`, `explanationFor`": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005505
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249027028
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249153877
+      }
+    ],
+    "9.2 Write the explanation-registry enforcement test": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005539
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249160673
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249283773
+      }
+    ],
+    "10.1 Implement the seven named check functions": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005571
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249027586
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249154586
+      }
+    ],
+    "10.2 Write property test for check correctness, including constructed mismatches": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005605
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249161329
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249284350
+      }
+    ],
+    "11. Checkpoint - loss reasons, explanations, and checks pass": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005638
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249287692
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249375356
+      }
+    ],
+    "12.1 Create `Report`, `ReportInput`, and every nested field type": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005688
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249028384
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249155389
+      }
+    ],
+    "12.2 Create the `Statement` constant and `Banned_Terms` list": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005721
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249028984
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249155956
+      }
+    ],
+    "13.1 Implement `buildReport` for `ok: false`": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005755
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249381893
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249449384
+      }
+    ],
+    "13.2 Implement `buildReport` for `ok: true`: source, rows, columns": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005789
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249450077
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249524022
+      }
+    ],
+    "13.3 Implement `buildReport`'s `checks`, `diagnostics`, `diagnosticSummary`, `summary`": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005824
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249524794
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249611192
+      }
+    ],
+    "13.4 Add the top-level defect guard": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005860
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249610483
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249690011
+      }
+    ],
+    "13.5 Write property test for outcome and ok:false defaults": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005900
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249698957
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250043985
+      }
+    ],
+    "13.6 Write property test for never-throws totality, including mutually inconsistent input": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005940
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249699751
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249847365
+      }
+    ],
+    "13.7 Write property test for determinism, purity, and non-mutation": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247005982
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249700734
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249847441
+      }
+    ],
+    "13.8 Write property test for JSON stability": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006023
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249701351
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250044811
+      }
+    ],
+    "13.9 Write property test for row totals": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006060
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249701793
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249847524
+      }
+    ],
+    "13.10 Write property test for column counts": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006128
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249847574
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249978633
+      }
+    ],
+    "13.11 Write property test for diagnostics and diagnosticSummary": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006165
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249848381
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249978701
+      }
+    ],
+    "13.12 Write property test for no claim of correctness": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006202
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249849031
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249979450
+      }
+    ],
+    "14. Checkpoint - report assembly passes": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006235
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250065115
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250150776
+      }
+    ],
+    "15.1 Implement `escapeControlAndSurrogates`": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006271
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250154026
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250186912
+      }
+    ],
+    "15.2 Implement `renderReportText`": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006306
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250187563
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250283518
+      }
+    ],
+    "15.3 Write property test for rendered-text ordering, completeness, and capping": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006341
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250288898
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250377854
+      }
+    ],
+    "15.4 Write property test for escaping and character safety": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006382
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250289695
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250378634
+      }
+    ],
+    "16.1 Implement `exhumeDbf`": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006422
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250290339
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250377041
+      }
+    ],
+    "16.2 Write property test for entry-point coupling": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006464
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250382308
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250433145
+      }
+    ],
+    "17.1 Export `exhumeDbf`, `buildReport`, `renderReportText`, and the new types": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006501
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250382903
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250433943
+      }
+    ],
+    "17.2 Write the export-surface fixed test": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006541
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250438186
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250471349
+      }
+    ],
+    "18. Checkpoint - rendering and the public surface pass": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006581
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250475610
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250514521
+      }
+    ],
+    "19.1 Write property test for truncation safety": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006617
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250524488
+      },
+      {
+        "executionId": "2ab1cf5b-bee8-4ba2-9598-ae8ea1cbf8cc",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796252662781
+      },
+      {
+        "executionId": "2ab1cf5b-bee8-4ba2-9598-ae8ea1cbf8cc",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796252715589
+      }
+    ],
+    "19.2 Write property test for round-trip fidelity against an independent count": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006652
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250525246
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250660134
+      }
+    ],
+    "20.1 Write the zero-byte-input example test": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006688
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250526024
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250659918
+      }
+    ],
+    "20.2 Write the golden report-text test": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006725
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250526876
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250660002
+      }
+    ],
+    "21.1 Audit and fix remaining root-import references": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006763
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250527430
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250660192
+      }
+    ],
+    "21.2 Update `README.md`": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006798
+      },
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250664511
+      },
+      {
+        "executionId": "2ab1cf5b-bee8-4ba2-9598-ae8ea1cbf8cc",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796252659115
+      }
+    ],
+    "22. Final checkpoint": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796247006838
+      },
+      {
+        "executionId": "2ab1cf5b-bee8-4ba2-9598-ae8ea1cbf8cc",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796252718608
+      },
+      {
+        "executionId": "2ab1cf5b-bee8-4ba2-9598-ae8ea1cbf8cc",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796252801401
+      }
+    ],
+    "4. Canonical encoding (`src/report/canonical.ts`)": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248612524
+      }
+    ],
+    "3. Pure SHA-256 (`src/hash/sha256.ts`)": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248752059
+      }
+    ],
+    "6. Generic table shape and the DBF adapter": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248946277
+      }
+    ],
+    "5. Checksums (`src/report/checksum.ts`)": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796248946695
+      }
+    ],
+    "12. Report types and the Statement (`src/report/types.ts`, `src/report/statement.ts`)": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249155997
+      }
+    ],
+    "8. Loss reasons (`src/report/loss.ts`)": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249283029
+      }
+    ],
+    "9. Explanation registry (`src/report/explanations.ts`)": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249283817
+      }
+    ],
+    "10. Checks (`src/report/checks.ts`)": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796249284396
+      }
+    ],
+    "13. Report assembly (`src/report/build.ts`)": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250044868
+      }
+    ],
+    "15. Rendering (`src/report/escape.ts`, `src/report/render.ts`)": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250378684
+      }
+    ],
+    "16. Entry point (`src/exhume.ts`)": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250433201
+      }
+    ],
+    "17. Public export surface (`src/index.ts`)": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250471404
+      }
+    ],
+    "20. Fixed tests and golden files": [
+      {
+        "executionId": "f270ade5-acc2-4921-a61a-ed4a33a27056",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796250660076
+      }
+    ],
+    "21. Update existing tests and documentation that reference `parseDbf` from the package root": [
+      {
+        "executionId": "2ab1cf5b-bee8-4ba2-9598-ae8ea1cbf8cc",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796252659168
+      }
+    ],
+    "19. Truncation safety and round-trip fidelity at the report layer": [
+      {
+        "executionId": "2ab1cf5b-bee8-4ba2-9598-ae8ea1cbf8cc",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796252715649
+      }
+    ]
+  }
+}

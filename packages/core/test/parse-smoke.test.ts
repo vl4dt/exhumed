@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDbf } from '../src/index.js';
+import { parseDbf } from '../src/dbf-parse.js';
 
 // Hand-assembled dBASE III table. Every structural byte is written out; only the padded ASCII
 // field text goes through `ascii`. No test writer is involved.

@@ -53,6 +53,21 @@ module.exports = tseslint.config(
     },
   },
   {
+    // The SHA-256 oracle may import node:* (design.md, requirement 8.7). Nothing else is exempt.
+    files: ['packages/core/test/oracle/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: ['fs', 'path', 'buffer'].map((name) => ({
+            name,
+            message: `${name} is forbidden in core.`,
+          })),
+        },
+      ],
+    },
+  },
+  {
     files: ['packages/core/src/**/*.ts'],
     ignores: ['packages/core/src/bytes/**'],
     rules: {

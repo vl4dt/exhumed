@@ -7,7 +7,7 @@
 // and review the diff.
 
 import { describe, expect, it } from 'vitest';
-import { parseDbf } from '../../src/index.js';
+import { parseDbf } from '../../src/dbf-parse.js';
 import codepage1252 from './codepage-cp1252.json?raw';
 import codepage437 from './codepage-cp437.json?raw';
 import codepage850 from './codepage-cp850.json?raw';

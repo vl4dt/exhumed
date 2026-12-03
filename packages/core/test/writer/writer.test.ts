@@ -7,7 +7,7 @@
 // header). A change to writer output fails these tests and must be a deliberate fixture edit.
 
 import { describe, expect, it } from 'vitest';
-import { parseDbf } from '../../src/index.js';
+import { parseDbf } from '../../src/dbf-parse.js';
 import ledgerHex from './fixtures/ledger.hex.json';
 import notesHex from './fixtures/notes.hex.json';
 import stockHex from './fixtures/stock.hex.json';

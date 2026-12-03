@@ -79,7 +79,10 @@ export interface TableOptions {
   maxRows?: number;
   /** Allow `M` columns. Default true. */
   memo?: boolean;
-  /** Fix the EOF marker. Default: arbitrary. A table with no columns never gets one. */
+  /**
+   * Fix the EOF marker. Default: true, so a generated file is complete. `false` writes a file
+   * that ends at the last record. A table with no columns never gets one.
+   */
   eofMarker?: boolean;
 }
 
@@ -91,7 +94,11 @@ export interface GeneratedTable {
 
 export interface ExpectedTable {
   table: DbfTable;
-  /** Codes a clean parse emits. Empty except for `DBF_NO_FIELDS` on a table with no columns. */
+  /**
+   * Codes a clean parse emits, in parser emit order: `DBF_NO_FIELDS` for a table with no
+   * columns, then `DBF_EOF_MARKER_MISSING` when the file carries no marker. A table with no
+   * columns never carries one, so it gets both. Otherwise empty.
+   */
   warningCodes: string[];
 }
 
@@ -343,7 +350,7 @@ function arbBase(family: Family, opts: TableOptions): fc.Arbitrary<Base> {
       // Names are unique ASCII case-insensitively (R3.6).
       selector: (c) => c.name.toLowerCase(),
     }),
-    eofMarker: opts.eofMarker === undefined ? fc.boolean() : fc.constant(opts.eofMarker),
+    eofMarker: opts.eofMarker === undefined ? fc.constant(true) : fc.constant(opts.eofMarker),
     vfpBacklink: fc.boolean(),
     memoFormat: arbMemoFormat(family),
     fptBlockSize: fc.constantFrom(1, 33, 64, 512, 1024, 4096),
@@ -459,7 +466,13 @@ function assemble(base: Base, rows: readonly GeneratedRow[]): GeneratedTable {
 
   return {
     spec,
-    expected: { table, warningCodes: columns.length === 0 ? ['DBF_NO_FIELDS'] : [] },
+    expected: {
+      table,
+      warningCodes: [
+        ...(columns.length === 0 ? ['DBF_NO_FIELDS'] : []),
+        ...(spec.eofMarker ? [] : ['DBF_EOF_MARKER_MISSING']),
+      ],
+    },
   };
 }
 

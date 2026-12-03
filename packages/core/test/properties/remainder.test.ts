@@ -1,23 +1,29 @@
-// Property 9: remainder handling (design.md P9, R6.8, R7.1, R7.2).
+// Property 2 of eof-marker-and-offset-wording: remainder classification is exclusive
+// (formerly P9; R6.8, R7.1, R7.2, and eof-marker-and-offset-wording R1.2, R1.6, R1.7, R3.3).
 //
 // A valid file is written without an EOF marker, so its length is exactly p = header length +
-// rows * record length. A tail is then appended and the diagnostics are checked against R6.8:
-//   - nothing, or a lone 0x1A: no diagnostic about the remainder;
-//   - 0x1A followed by 1-3 junk bytes: DBF_TRAILING_BYTES at p + 1, found = junk count;
-//   - 1 to recordLength - 1 bytes not starting with 0x1A: DBF_RECORD_TRUNCATED at p, expected
-//     recordLength, found = tail length, and the partial record is not in `rows`.
+// rows * record length. A tail is then appended and the diagnostics are checked:
+//   - no tail: exactly one DBF_EOF_MARKER_MISSING at p, and no other remainder diagnostic;
+//   - a lone 0x1A: no remainder diagnostic;
+//   - 0x1A followed by 1-3 junk bytes: only DBF_TRAILING_BYTES at p + 1, found = junk count;
+//   - 1 to recordLength - 1 bytes not starting with 0x1A: only DBF_RECORD_TRUNCATED at p,
+//     expected recordLength, found = tail length, and the partial record is not in `rows`.
 // In every case the rows equal the rows of the file without the tail.
 
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { parseDbf } from '../../src/index.js';
+import { parseDbf } from '../../src/dbf-parse.js';
 import type { DbfTable } from '../../src/dbf/types.js';
 import type { Diagnostic } from '../../src/result.js';
 import { arbValidFileWith, type ValidFile } from '../arbitraries.js';
 
 const EOF = 0x1a;
 
-const REMAINDER_CODES: readonly string[] = ['DBF_TRAILING_BYTES', 'DBF_RECORD_TRUNCATED'];
+const REMAINDER_CODES: readonly string[] = [
+  'DBF_EOF_MARKER_MISSING',
+  'DBF_TRAILING_BYTES',
+  'DBF_RECORD_TRUNCATED',
+];
 
 /** A valid file with at least one column and no EOF marker, so its length is `p`. */
 const arbBase: fc.Arbitrary<ValidFile> = arbValidFileWith({ eofMarker: false }).filter(
@@ -77,6 +83,8 @@ function expectOk(result: ReturnType<typeof parseDbf>): DbfTable | undefined {
 
 describe('P9 remainder handling', () => {
   it('reports the bytes after the last whole record as R6.8 requires', () => {
+    // Guard against the generator never producing every tail kind.
+    const kinds = new Set<string>();
     fc.assert(
       fc.property(
         arbBase.chain((file) => {
@@ -84,6 +92,7 @@ describe('P9 remainder handling', () => {
           return arbTail(recordLength).map((tail) => ({ file, tail, recordLength }));
         }),
         ({ file, tail, recordLength }) => {
+          kinds.add(tail.kind);
           const { headerLength } = file.expected.table.header.computed;
           const rowCount = file.expected.table.rows.length;
           const p = headerLength + rowCount * recordLength;
@@ -102,15 +111,26 @@ describe('P9 remainder handling', () => {
 
           const result = parseDbf(input, file.memo);
           const found = remainderDiagnostics(result.warnings);
+          // The baseline (no tail) ends at p, so it carries exactly one missing-marker warning.
           const baselineFound = remainderDiagnostics(parseDbf(file.dbf, file.memo).warnings);
-          expect(baselineFound).toEqual([]);
+          expect(baselineFound).toHaveLength(1);
+          expect(baselineFound[0]?.code).toBe('DBF_EOF_MARKER_MISSING');
+          expect(baselineFound[0]?.offset).toBe(p);
+          expect(baselineFound[0]?.expected).not.toBe('');
+          expect(baselineFound[0]?.found).not.toBe('');
 
           switch (tail.kind) {
             case 'none':
-              // R6.8 r = 0, R7.2
-              expect(found).toEqual([]);
+              // r = 0: the input ends at Record_End, so the marker is missing.
+              expect(found).toEqual(baselineFound);
+              expect(found).toHaveLength(1);
+              expect(found[0]?.code).toBe('DBF_EOF_MARKER_MISSING');
+              expect(found[0]?.offset).toBe(p);
+              expect(found[0]?.expected).not.toBe('');
+              expect(found[0]?.found).not.toBe('');
               break;
             case 'marker':
+              expect(found.some((d) => d.code === 'DBF_EOF_MARKER_MISSING')).toBe(false);
               if (tail.junk.length === 0) {
                 // R7.1: the marker alone raises nothing.
                 expect(found).toEqual([]);
@@ -122,6 +142,7 @@ describe('P9 remainder handling', () => {
               }
               break;
             case 'partial':
+              expect(found.some((d) => d.code === 'DBF_EOF_MARKER_MISSING')).toBe(false);
               expect(found).toHaveLength(1);
               expect(found[0]?.code).toBe('DBF_RECORD_TRUNCATED');
               expect(found[0]?.offset).toBe(p);
@@ -133,6 +154,7 @@ describe('P9 remainder handling', () => {
       ),
       { numRuns: 300 },
     );
+    expect([...kinds].sort()).toEqual(['marker', 'none', 'partial']);
   });
 
   it('treats a generated EOF marker as no remainder (R7.1)', () => {

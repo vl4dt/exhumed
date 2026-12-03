@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { CODES, isDiagnosticCode } from '../../src/codes.js';
 import type { DbfTable } from '../../src/dbf/types.js';
-import { parseDbf } from '../../src/index.js';
+import { parseDbf } from '../../src/dbf-parse.js';
 import type { Diagnostic, ParseResult } from '../../src/result.js';
 import count from './count-0xffffffff.hex.json';
 import descriptorLength from './descriptor-length-65535.hex.json';

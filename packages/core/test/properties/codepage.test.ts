@@ -3,7 +3,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { decodeText, type Codepage } from '../../src/dbf/codepage/decode.js';
-import { parseDbf } from '../../src/index.js';
+import { parseDbf } from '../../src/dbf-parse.js';
 import { arbCodepageBytes } from '../arbitraries.js';
 import cp437 from '../data/cp437.json';
 import cp850 from '../data/cp850.json';

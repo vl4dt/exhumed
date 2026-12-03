@@ -35,6 +35,7 @@ export const CODES = {
   DBF_HEADER_TRUNCATED_BODY: { severity: 'warning', buffer: 'dbf', requirement: 'R6.7' },
   DBF_TRAILING_BYTES: { severity: 'warning', buffer: 'dbf', requirement: 'R6.8' },
   DBF_RECORD_TRUNCATED: { severity: 'warning', buffer: 'dbf', requirement: 'R6.8' },
+  DBF_EOF_MARKER_MISSING: { severity: 'warning', buffer: 'dbf', requirement: 'R6.8' },
   DBF_DELETION_FLAG_INVALID: { severity: 'warning', buffer: 'dbf', requirement: 'R8.3' },
   DBF_LANGUAGE_DRIVER_ABSENT: { severity: 'warning', buffer: 'dbf', requirement: 'R9.2' },
   DBF_LANGUAGE_DRIVER_UNSUPPORTED: { severity: 'warning', buffer: 'dbf', requirement: 'R9.3' },

@@ -9,7 +9,7 @@
 // **Validates: Requirements 2.2, 2.3, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6**
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { parseDbf } from '../../src/index.js';
+import { parseDbf } from '../../src/dbf-parse.js';
 import { arbValidFile, toValidFile, type ValidFile } from '../arbitraries.js';
 import { planLayout } from '../writer/header.js';
 

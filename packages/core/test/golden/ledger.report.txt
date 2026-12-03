@@ -1,0 +1,93 @@
+This report lists the checks performed and their results. It does not state that the conversion is correct.
+
+Outcome: RECOVERED
+
+SOURCE
+Format: DBF
+DBF file: 246 bytes, SHA-256 45885bff68f30a2735ffa48f2713d81e9378d88f323d44536612320b1c1e25eb
+Memo file: not supplied
+Version: byte 03, family DBASE_III
+Codepage: CP437, language driver byte 1, selection LANGUAGE_DRIVER
+
+ROWS
+Declared in header: 3
+Computed from file size: 3
+Returned: 3
+Deleted: 1
+Live: 2
+Declared count matches computed count: yes
+Deletion flags checksum: 1bf0c6e76a74d96f0768d43720d8b50e25bbd577d762a714b8bc2697c02af106
+
+COLUMNS
+Columns recovered: 4
+Checksum encoding: Each column checksum is the SHA-256 digest of a byte stream. The stream begins with the ASCII line "exhumed.column.v1:<type>:<row count>" and a line feed, followed by one entry per returned row in row order. A null value is the tag 0x00. A boolean is the tag 0x01 and one byte, 0x01 for true and 0x00 for false. A number is the tag 0x02 and the eight bytes of its IEEE 754 binary64 form, big-endian; negative zero is written as positive zero and every NaN is written as 0x7FF8000000000000. A string is the tag 0x03, a four-byte big-endian count of UTF-8 bytes, and the UTF-8 bytes; an unpaired surrogate is written in the three-byte form of its own 16-bit value. A byte array is the tag 0x04, a four-byte big-endian length, and the bytes. Column name, source type, and deletion flag are not part of the stream.
+
+Column 0: NAME
+  Source type: C
+  Normalized type: string
+  Length: 10
+  Decimals: 0
+  Loss: no
+  Values: 3
+  Null: 0
+  Empty: 0
+  Present: 3
+  Checksum (SHA-256/exhumed-column-v1): 61a6d36ccc05340d9a04d272fa0520904f2fa9322de47e478026422175792f71
+
+Column 1: AMOUNT
+  Source type: N
+  Normalized type: number
+  Length: 8
+  Decimals: 2
+  Loss: no
+  Values: 3
+  Null: 1
+  Empty: 0
+  Present: 2
+  Checksum (SHA-256/exhumed-column-v1): d551a362a643011f0ee149da680abc2184ab21450880f74676090c457130fb0a
+
+Column 2: BORN
+  Source type: D
+  Normalized type: date
+  Length: 8
+  Decimals: 0
+  Loss: no
+  Values: 3
+  Null: 1
+  Empty: 0
+  Present: 2
+  Checksum (SHA-256/exhumed-column-v1): f5139ba88ccbc2e9a8b2614354d4f159382649a56eb2b63c5ceafc6c633cf7de
+
+Column 3: PAID
+  Source type: L
+  Normalized type: boolean
+  Length: 1
+  Decimals: 0
+  Loss: no
+  Values: 3
+  Null: 1
+  Empty: 0
+  Present: 2
+  Checksum (SHA-256/exhumed-column-v1): e38d35eb49c622c1df66fe102925ce9c20f8c69d754d3ff9f0c4b37915ff6448
+
+CHECKS
+ROWS_RETURNED_EQUALS_COMPUTED: passed
+  3 rows returned; 3 rows computed from the buffer size.
+ROWS_DECLARED_EQUALS_COMPUTED: passed
+  3 rows declared in the header; 3 rows computed.
+EVERY_ROW_HAS_ONE_VALUE_PER_COLUMN: passed
+  3 rows each hold 4 values, one per column.
+VALUES_MATCH_NORMALIZED_TYPE: passed
+  9 non-null values each have a type permitted for their column.
+DIAGNOSTIC_OFFSETS_WITHIN_BUFFER: passed
+  0 diagnostic offsets each lie within their buffer.
+DIAGNOSTIC_CODES_REGISTERED: passed
+  0 diagnostics each carry a registered code.
+DELETED_ROWS_RETAINED: passed
+  1 deleted and 2 live rows account for 3 rows returned.
+
+DIAGNOSTIC SUMMARY
+No diagnostics were raised.
+
+DIAGNOSTICS
+No diagnostics were raised.

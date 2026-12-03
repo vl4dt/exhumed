@@ -19,6 +19,10 @@ function hex2(n: number): string {
 }
 
 /**
+ * This file was `src/index.ts`. `parseDbf` is no longer exported from the package root, so that
+ * no public function returns a table without a report. Core tests and `exhume.ts` import it
+ * from here by relative path.
+ *
  * Parses a dBASE, FoxPro or Visual FoxPro table. Never throws. `memo` is the `.dbt` or `.fpt`
  * sidecar, when the caller has one. Diagnostics are returned in discovery order: header,
  * descriptors, layout, codepage, memo, records in file order, then the remainder.

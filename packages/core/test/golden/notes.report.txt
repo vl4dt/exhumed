@@ -1,0 +1,69 @@
+This report lists the checks performed and their results. It does not state that the conversion is correct.
+
+Outcome: RECOVERED
+
+SOURCE
+Format: DBF
+DBF file: 128 bytes, SHA-256 34ca9c017197a61468b9f74fc54edc05f77080248a0bc6a2b64fecaf053441c8
+Memo file: 1024 bytes, SHA-256 37b0d1bf3a07e2ca8dbdc86c864dcd1f688b072b64ab57f63ed2a3b60f86e09c
+Version: byte 8B, family DBASE_IV
+Codepage: CP437, language driver byte 1, selection LANGUAGE_DRIVER
+
+ROWS
+Declared in header: 2
+Computed from file size: 2
+Returned: 2
+Deleted: 0
+Live: 2
+Declared count matches computed count: yes
+Deletion flags checksum: 1011054ad4b0d0d734c91aeca038714c4780d158cad448a2b08a52b863fdfaa7
+
+COLUMNS
+Columns recovered: 2
+Checksum encoding: Each column checksum is the SHA-256 digest of a byte stream. The stream begins with the ASCII line "exhumed.column.v1:<type>:<row count>" and a line feed, followed by one entry per returned row in row order. A null value is the tag 0x00. A boolean is the tag 0x01 and one byte, 0x01 for true and 0x00 for false. A number is the tag 0x02 and the eight bytes of its IEEE 754 binary64 form, big-endian; negative zero is written as positive zero and every NaN is written as 0x7FF8000000000000. A string is the tag 0x03, a four-byte big-endian count of UTF-8 bytes, and the UTF-8 bytes; an unpaired surrogate is written in the three-byte form of its own 16-bit value. A byte array is the tag 0x04, a four-byte big-endian length, and the bytes. Column name, source type, and deletion flag are not part of the stream.
+
+Column 0: ID
+  Source type: N
+  Normalized type: number
+  Length: 4
+  Decimals: 0
+  Loss: no
+  Values: 2
+  Null: 0
+  Empty: 0
+  Present: 2
+  Checksum (SHA-256/exhumed-column-v1): 5d559bb61c4aec945cb14aae46123797bc26eaffb3d4b50be57dc5db590cff9a
+
+Column 1: NOTE
+  Source type: M
+  Normalized type: memo
+  Length: 10
+  Decimals: 0
+  Loss: no
+  Values: 2
+  Null: 1
+  Empty: 0
+  Present: 1
+  Checksum (SHA-256/exhumed-column-v1): 072faf88d8181c0b89484d6a07d396901ffada8a034637bc09fe4b5f4bc931aa
+
+CHECKS
+ROWS_RETURNED_EQUALS_COMPUTED: passed
+  2 rows returned; 2 rows computed from the buffer size.
+ROWS_DECLARED_EQUALS_COMPUTED: passed
+  2 rows declared in the header; 2 rows computed.
+EVERY_ROW_HAS_ONE_VALUE_PER_COLUMN: passed
+  2 rows each hold 2 values, one per column.
+VALUES_MATCH_NORMALIZED_TYPE: passed
+  3 non-null values each have a type permitted for their column.
+DIAGNOSTIC_OFFSETS_WITHIN_BUFFER: passed
+  0 diagnostic offsets each lie within their buffer.
+DIAGNOSTIC_CODES_REGISTERED: passed
+  0 diagnostics each carry a registered code.
+DELETED_ROWS_RETAINED: passed
+  0 deleted and 2 live rows account for 2 rows returned.
+
+DIAGNOSTIC SUMMARY
+No diagnostics were raised.
+
+DIAGNOSTICS
+No diagnostics were raised.

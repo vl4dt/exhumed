@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { parseDbf } from '../../src/index.js';
+import { parseDbf } from '../../src/dbf-parse.js';
 import type { Diagnostic } from '../../src/index.js';
 import { makeSource } from '../../src/bytes/source.js';
 import { sliceBytes } from '../../src/bytes/read.js';

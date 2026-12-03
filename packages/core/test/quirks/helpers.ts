@@ -1,5 +1,5 @@
 import { assert } from 'vitest';
-import { parseDbf } from '../../src/index.js';
+import { parseDbf } from '../../src/dbf-parse.js';
 import type { DbfTable, Diagnostic } from '../../src/index.js';
 
 // Hand-assembled tables for the quirk tests. No test writer is involved: each quirk is a

@@ -105,7 +105,8 @@ const EOF_MARKER = 0x1a;
 
 /**
  * Checks the bytes after the last whole record (R6.8, R7).
- * No bytes left: nothing to report. A 0x1A at the first remaining byte is the EOF marker and
+ * No bytes left: the input ends at the last whole record without the EOF marker, reported as
+ * `DBF_EOF_MARKER_MISSING` at `p`. A 0x1A at the first remaining byte is the EOF marker and
  * is not reported. Bytes after the marker are `DBF_TRAILING_BYTES`. Any other remainder is a
  * partial record: `DBF_RECORD_TRUNCATED`, and the bytes are not returned as a row.
  * The marker is checked only at that position and never changes the record count.
@@ -115,7 +116,17 @@ export function checkRemainder(src: Source, computed: ComputedLayout): Diagnosti
   if (computed.headerTruncated) return [];
   const p = computed.headerLength + computed.recordCount * computed.recordLength;
   const r = src.length - p;
-  if (r <= 0) return [];
+  if (r <= 0) {
+    return [
+      makeDiag(
+        src,
+        'DBF_EOF_MARKER_MISSING',
+        p,
+        'EOF marker 0x1A at the end of the last record',
+        `input ends at offset ${p}`,
+      ),
+    ];
+  }
 
   const first = readU8(src, p, 'DBF_RECORD_TRUNCATED');
   if (!first.ok) return [first.diagnostic];

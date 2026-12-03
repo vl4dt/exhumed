@@ -7,6 +7,11 @@ Source of truth: `requirements.md` (R1-R12, interface, resolved decisions). Risk
 This document describes the architecture for the full requirements. Section 10 maps it to the
 2-day sprint cut list in `tasks.md`.
 
+> Note, 2026-12-02: `parseDbf` now lives in `packages/core/src/dbf-parse.ts` and is no longer
+> exported from the package root. The root exports `exhumeDbf`, which returns the table together
+> with a verification report (verification-report spec, Assumption 2). References below to
+> `parseDbf` in `src/index.ts` record the original design.
+
 ## Overview
 
 `parseDbf(bytes, memo?)` takes the bytes of a `.dbf` file and, optionally, its memo sidecar. It
@@ -796,6 +801,7 @@ and in `[0, buffer length]`.
 | `DBF_HEADER_TRUNCATED_BODY` | warning | dbf | input length | R6.7 |
 | `DBF_TRAILING_BYTES` | warning | dbf | `p + 1` | R6.8 |
 | `DBF_RECORD_TRUNCATED` | warning | dbf | `p` | R6.8 |
+| `DBF_EOF_MARKER_MISSING` | warning | dbf | `p` | R6.8 |
 | `DBF_DELETION_FLAG_INVALID` | warning | dbf | start of the record | R8.3 |
 | `DBF_LANGUAGE_DRIVER_ABSENT` | warning | dbf | 29 | R9.2 |
 | `DBF_LANGUAGE_DRIVER_UNSUPPORTED` | warning | dbf | 29 | R9.3 |

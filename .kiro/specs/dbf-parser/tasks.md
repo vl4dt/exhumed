@@ -467,7 +467,7 @@ Conventions for every task:
       `Buffer`, `TextDecoder`, or `node:*` in `packages/core/src` or `packages/core/test`.
     - _Requirements: tech.md rules 1-4_
 
-- [-] 18. Final checkpoint
+- [x] 18. Final checkpoint
   - Run `vitest --run`, `tsc --noEmit`, and `eslint .` for `packages/core`. Every requirement
     R1-R12 is covered by a task above. Ask the user if questions arise.
 

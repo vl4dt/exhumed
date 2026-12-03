@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { parseDbf } from '../../src/index.js';
+import { parseDbf } from '../../src/dbf-parse.js';
 
 // R2.1
 it('zero-byte-input: reports DBF_HEADER_TRUNCATED at offset 0', () => {

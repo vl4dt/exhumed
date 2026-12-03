@@ -110,6 +110,14 @@ describe('triggers: layout', () => {
     const bytes = single('C', ascii('ab'), {}, 0, [0x20, ...ascii('ab'), 0x20, ...ascii('a')]);
     covers('DBF_RECORD_TRUNCATED', parse(bytes));
   });
+  it('DBF_EOF_MARKER_MISSING: input ends at the last whole record', () => {
+    const bytes = single('C', ascii('abc'), {}, 0, [0x20, ...ascii('abc')]);
+    const diag = covers('DBF_EOF_MARKER_MISSING', parse(bytes));
+    // Record_End equals the input length: the input stops right after the last record.
+    expect(diag.offset).toBe(bytes.length);
+    expect(diag.expected).not.toBe('');
+    expect(diag.found).not.toBe('');
+  });
   it('DBF_DELETION_FLAG_INVALID: flag byte 0x41', () => {
     const bytes = single('C', ascii('a'), {}, 0, [0x41, ...ascii('a'), 0x1a]);
     covers('DBF_DELETION_FLAG_INVALID', parse(bytes));

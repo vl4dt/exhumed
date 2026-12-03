@@ -4,7 +4,7 @@
 // generated spec (`ValidFile.expected`), so the comparison does not depend on the parser.
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { parseDbf } from '../../src/index.js';
+import { parseDbf } from '../../src/dbf-parse.js';
 import { arbValidFile, arbValidFileWith, type ValidFile } from '../arbitraries.js';
 
 const MISMATCH_CODES = [
@@ -122,7 +122,11 @@ describe('P2 round-trip fidelity', () => {
         expect(result.ok).toBe(true);
         if (!result.ok) return;
         expect(result.value.rows).toEqual(file.expected.table.rows);
-        expect(result.warnings.map((w) => w.code)).toEqual(['DBF_NO_FIELDS']);
+        // A zero-column file cannot carry a marker, so it also ends at Record_End.
+        expect(result.warnings.map((w) => w.code)).toEqual([
+          'DBF_NO_FIELDS',
+          'DBF_EOF_MARKER_MISSING',
+        ]);
       }),
       { numRuns: 50 },
     );

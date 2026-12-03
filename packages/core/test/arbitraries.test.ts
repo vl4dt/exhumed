@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { parseDbf } from '../src/index.js';
+import { parseDbf } from '../src/dbf-parse.js';
 import {
   applyMemoMutation,
   applyMutation,
@@ -119,6 +119,15 @@ describe('valid-file arbitraries', () => {
     );
   });
 
+  it('eofMarker: false yields files with columns and no marker, and lists the warning', () => {
+    const files = fc.sample(arbValidFileWith({ eofMarker: false }), { numRuns: 300, seed: 15 });
+    expect(files.some((f) => f.spec.columns.length > 0)).toBe(true);
+    for (const f of files) {
+      expect(f.spec.eofMarker).toBe(false);
+      expect(f.expected.warningCodes).toContain('DBF_EOF_MARKER_MISSING');
+    }
+  });
+
   it('the generators reach every family, driver, memo format, deleted flag and EOF setting', () => {
     const files = fc.sample(arbValidFile, { numRuns: 600, seed: 14 });
     const families = new Set<Family>(files.map((f) => f.spec.family));
@@ -131,7 +140,9 @@ describe('valid-file arbitraries', () => {
     );
     expect(files.some((f) => f.spec.rows.some((r) => r.deleted))).toBe(true);
     expect(files.some((f) => f.spec.eofMarker)).toBe(true);
-    expect(files.some((f) => f.spec.columns.length > 0 && !f.spec.eofMarker)).toBe(true);
+    // The default arbitrary writes the marker for every file with columns (R4.1).
+    expect(files.some((f) => f.spec.columns.length > 0)).toBe(true);
+    expect(files.every((f) => f.spec.columns.length === 0 || f.spec.eofMarker)).toBe(true);
     expect(files.some((f) => f.spec.columns.some((c) => c.nullable))).toBe(true);
     const types = new Set(files.flatMap((f) => f.spec.columns.map((c) => c.type)));
     expect([...types].sort()).toEqual(['@', 'B', 'C', 'D', 'F', 'I', 'L', 'M', 'N', 'O', 'T', 'Y']);

@@ -8,7 +8,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { CODES, isDiagnosticCode } from '../../src/codes.js';
-import { parseDbf } from '../../src/index.js';
+import { parseDbf } from '../../src/dbf-parse.js';
 import type { Diagnostic, ParseResult } from '../../src/result.js';
 import type { DbfTable } from '../../src/dbf/types.js';
 import { arbValidFile, arbValidFileWith, scanDescriptors } from '../arbitraries.js';
