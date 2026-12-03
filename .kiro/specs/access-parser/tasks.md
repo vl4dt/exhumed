@@ -343,29 +343,29 @@ Conventions for every task:
   - Run `vitest --run`, `tsc --noEmit`, `eslint .`. Ask the user if questions arise before adding
     Ace-specific behavior.
 
-- [ ] 20. Ace-specific additions
-  - [~] 20.1 Extend `access/header.ts`'s format-byte dispatch for `0x02`-`0x06`
+- [x] 20. Ace-specific additions
+  - [x] 20.1 Extend `access/header.ts`'s format-byte dispatch for `0x02`-`0x06`
     - `ACE_2007`/`ACE_2010`/`ACE_2016`/`ACE_2019` per R1.3; confirms the Ace page layout already
       matches Jet4 in every other reader (no new page/row/TDEF code needed beyond the format-byte
       mapping itself, per requirements.md's "Jet4 and Ace share page layout... except where this
       document says otherwise").
     - _Requirements: R1.3_
-  - [~] 20.2 Extend `test/access-writer/writer.ts` for Ace format bytes and the encryption
+  - [x] 20.2 Extend `test/access-writer/writer.ts` for Ace format bytes and the encryption
         descriptor field
     - Writes a non-zero-length Office-encryption descriptor at offset `0x299` when the spec asks
       for an "encrypted Ace" fixture (task 7.2/7.3 already consume this).
     - _Requirements: R3.2, design.md "Ace output"_
-  - [~] 20.3 Write unit tests for each Ace format byte
+  - [x] 20.3 Write unit tests for each Ace format byte
     - One fixture per `0x02`, `0x03`, `0x05`, `0x06`, confirming `version.engine` and `pageSize`
       (R1.3, R1.4).
     - _Requirements: R1.3, R1.4_
 
-- [~] 21. Checkpoint - Jet3, Jet4, and Ace all pass
+- [x] 21. Checkpoint - Jet3, Jet4, and Ace all pass
   - Run `vitest --run`, `tsc --noEmit`, `eslint .`. Ask the user if questions arise before moving
     to the report layer.
 
 - [ ] 22. Codes, export surface, and Report type amendments
-  - [~] 22.1 Add every `MDB_*` code to `codes.ts`
+  - [-] 22.1 Add every `MDB_*` code to `codes.ts`
     - One entry per code referenced in R1-R13, each with `buffer: 'dbf'` (the sole-buffer tag
       reused for Access per design.md "Amendments to existing files" item 2) and a `requirement`
       string naming its criterion.

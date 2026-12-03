@@ -950,6 +950,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864389
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282251236
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282345711
       }
     ],
     "20.2 Extend `test/access-writer/writer.ts` for Ace format bytes and the encryption": [
@@ -957,6 +967,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864420
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282252514
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282347232
       }
     ],
     "20.3 Write unit tests for each Ace format byte": [
@@ -964,6 +984,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864454
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282348045
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282408241
       }
     ],
     "21. Checkpoint - Jet3, Jet4, and Ace all pass": [
@@ -971,6 +1001,16 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864487
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282409069
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282510377
       }
     ],
     "22.1 Add every `MDB_*` code to `codes.ts`": [
@@ -978,6 +1018,11 @@
         "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796272864524
+      },
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282510736
       }
     ],
     "22.2 Amend `report/types.ts`: extend `SourceFormat`": [
@@ -1174,6 +1219,13 @@
         "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796282125663
+      }
+    ],
+    "20. Ace-specific additions": [
+      {
+        "executionId": "9ee10f8a-fa74-4769-a01b-b6c31e130770",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796282408349
       }
     ]
   }

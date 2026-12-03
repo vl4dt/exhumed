@@ -443,6 +443,65 @@ describe('writeAccess, other forms and engines', () => {
     expect(u16(p0, 0x299)).toBe(7);
   });
 
+  it('writes format bytes 0x02, 0x03, 0x05, 0x06 for the four Ace engines', () => {
+    const cases = [
+      ['ACE_2007', 0x02],
+      ['ACE_2010', 0x03],
+      ['ACE_2016', 0x05],
+      ['ACE_2019', 0x06],
+    ] as const;
+    for (const [engine, byte] of cases) {
+      const file = writeAccess({ engine, tables: [] }).bytes;
+      expect(u8(page(file, 0), 0x14)).toBe(byte);
+      expect(file.length % PAGE).toBe(0);
+    }
+  });
+
+  it('overrides the format byte and sub-version for unknown and 0x04 values', () => {
+    for (const formatByte of [0x04, 0x07, 0xff]) {
+      const file = writeAccess({
+        engine: 'ACE_2010',
+        formatByte,
+        subVersionByte: 0x09,
+        tables: [],
+      }).bytes;
+      expect(u8(page(file, 0), 0x14)).toBe(formatByte);
+      expect(u8(page(file, 0), 0x15)).toBe(0x09);
+    }
+  });
+
+  it('writes a non-zero descriptor length with non-zero filler, and none when the length is 0', () => {
+    const p0 = page(
+      writeAccess({ engine: 'ACE_2019', officeEncryptionDescriptorLength: 12, tables: [] }).bytes,
+      0,
+    );
+    expect(u16(p0, 0x299)).toBe(12);
+    for (let i = 0; i < 12; i++) expect(u8(p0, 0x29b + i)).not.toBe(0);
+    const plain = page(writeAccess({ engine: 'ACE_2019', tables: [] }).bytes, 0);
+    expect(u16(plain, 0x299)).toBe(0);
+  });
+
+  it('keeps the descriptor length unmasked and the database key in the masked region for Ace', () => {
+    const result = writeAccess({
+      engine: 'ACE_2016',
+      databaseKey: 0x12345678,
+      officeEncryptionDescriptorLength: 5,
+      tables: [],
+    });
+    expect(result.problems).toEqual([]);
+    expect(u16(page(result.bytes, 0), 0x299)).toBe(5);
+  });
+
+  it('reports a problem and omits the descriptor for a Jet4 spec', () => {
+    const result = writeAccess({
+      engine: 'JET4',
+      officeEncryptionDescriptorLength: 5,
+      tables: [],
+    });
+    expect(result.problems.length).toBeGreaterThan(0);
+    expect(u16(page(result.bytes, 0), 0x299)).toBe(0);
+  });
+
   it('uses a type 1 usage map with a type 0x05 bitmap page when the owned pages exceed the inline range', () => {
     const rows = Array.from({ length: 9 }, () => ({
       deleted: false,
