@@ -2,7 +2,9 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { makeSource } from '../../src/bytes/source.js';
 import {
+  readF32LE,
   readF64LE,
+  readI16LE,
   readI32LE,
   readI64LE,
   readU16BE,
@@ -24,7 +26,9 @@ const FIXED: ReadonlyArray<{ name: string; width: number; read: Reader }> = [
   { name: 'readU8', width: 1, read: readU8 },
   { name: 'readU16LE', width: 2, read: readU16LE },
   { name: 'readU32LE', width: 4, read: readU32LE },
+  { name: 'readI16LE', width: 2, read: readI16LE },
   { name: 'readI32LE', width: 4, read: readI32LE },
+  { name: 'readF32LE', width: 4, read: readF32LE },
   { name: 'readF64LE', width: 8, read: readF64LE },
   { name: 'readI64LE', width: 8, read: readI64LE },
   { name: 'readU16BE', width: 2, read: readU16BE },
@@ -133,7 +137,11 @@ describe('bounds-checked readers', () => {
           expect(value(readU16BE(src, o, CODE))).toBe(ref.getUint16(o, false));
           expect(value(readU32LE(src, o, CODE))).toBe(ref.getUint32(o, true));
           expect(value(readU32BE(src, o, CODE))).toBe(ref.getUint32(o, false));
+          expect(value(readI16LE(src, o, CODE))).toBe(ref.getInt16(o, true));
           expect(value(readI32LE(src, o, CODE))).toBe(ref.getInt32(o, true));
+          const f32 = value(readF32LE(src, o, CODE));
+          const g32 = ref.getFloat32(o, true);
+          expect(Object.is(f32, g32) || (Number.isNaN(f32) && Number.isNaN(g32))).toBe(true);
           expect(value(readI64LE(src, o, CODE))).toBe(ref.getBigInt64(o, true));
           const f = value(readF64LE(src, o, CODE));
           const g = ref.getFloat64(o, true);
@@ -170,6 +178,46 @@ describe('bounds-checked readers', () => {
       const src = makeSource(new Uint8Array([0x01, 0x02]));
       expect(readU16LE(src, 0, CODE)).toEqual({ ok: true, value: 0x0201 });
       expect(readU16BE(src, 0, CODE)).toEqual({ ok: true, value: 0x0102 });
+    });
+
+    it('i16 little-endian is signed', () => {
+      const src = makeSource(new Uint8Array([0xff, 0xff, 0x00, 0x80, 0x34, 0x12]));
+      expect(readI16LE(src, 0, CODE)).toEqual({ ok: true, value: -1 });
+      expect(readI16LE(src, 2, CODE)).toEqual({ ok: true, value: -32768 });
+      expect(readI16LE(src, 4, CODE)).toEqual({ ok: true, value: 0x1234 });
+    });
+
+    it('f32 little-endian reads IEEE 754 single precision', () => {
+      // 1.5 = 0x3FC00000, -2 = 0xC0000000.
+      const src = makeSource(new Uint8Array([0x00, 0x00, 0xc0, 0x3f, 0x00, 0x00, 0x00, 0xc0]));
+      expect(readF32LE(src, 0, CODE)).toEqual({ ok: true, value: 1.5 });
+      expect(readF32LE(src, 4, CODE)).toEqual({ ok: true, value: -2 });
+    });
+
+    it('i16 and f32 reject a buffer one byte short of the read width', () => {
+      const short16 = readI16LE(makeSource(new Uint8Array(1)), 0, 'DBF_RECORD_TRUNCATED');
+      expect(short16.ok).toBe(false);
+      if (!short16.ok) {
+        expect(short16.diagnostic.code).toBe('DBF_RECORD_TRUNCATED');
+        expect(short16.diagnostic.offset).toBe(0);
+      }
+      const short32 = readF32LE(makeSource(new Uint8Array(3)), 0, CODE);
+      expect(short32.ok).toBe(false);
+      if (!short32.ok) {
+        expect(short32.diagnostic.code).toBe(CODE);
+        expect(short32.diagnostic.offset).toBe(0);
+      }
+    });
+
+    it('i16 and f32 reject an offset past the end and read the last valid position', () => {
+      const src = makeSource(new Uint8Array(6));
+      expect(readI16LE(src, 4, CODE).ok).toBe(true);
+      expect(readI16LE(src, 5, CODE).ok).toBe(false);
+      expect(readF32LE(src, 2, CODE).ok).toBe(true);
+      expect(readF32LE(src, 3, CODE).ok).toBe(false);
+      const far = readF32LE(src, 100, CODE);
+      expect(far.ok).toBe(false);
+      if (!far.ok) expect(far.diagnostic.offset).toBe(6);
     });
 
     it('an empty buffer fails every read at offset 0', () => {

@@ -38,8 +38,8 @@ Primary sources, both reproduced under their project licenses:
   of the mdbtools notes with additional detail on the database definition page's RC4 header mask
   and the forward-compatibility version/sub-version gate.
 - Jackcess (pure-Java Access library) source, read at the `master` branch:
-  `JetFormat.java` (per-version field offsets, the 132-byte `BASE_HEADER_MASK` RC4 key stream and
-  its two slice lengths, page sizes), `TableImpl.java` (row offset masks `0x1FFF`/`0x4000`/`0x8000`,
+  `JetFormat.java` (per-version field offsets, the 128-byte `BASE_HEADER_MASK` RC4 key stream and
+  its two slice lengths (126 for Jet3, 128 for Jet4/Ace), page sizes), `TableImpl.java` (row offset masks `0x1FFF`/`0x4000`/`0x8000`,
   overflow-row and deleted-row handling, var-column offset decoding, the `MAGIC_TABLE_NUMBER`
   structure tag `1625`), `ColumnImpl.java` (NUMERIC/MONEY/GUID/DATETIME/text decoding, text
   decompression), `DatabaseImpl.java` (`MSysObjects` column names, `SYSTEM_OBJECT_FLAGS`,
@@ -69,8 +69,9 @@ than a sentence is quoted verbatim from any one source.
 - **Database_Definition_Page**: Page 0. Holds the engine name, format byte, an RC4-header-masked
   region with the database key, code page, and (Jet4) creation date, and (Ace) the Office
   encryption descriptor.
-- **Header_Mask**: the fixed 132-byte RC4 key stream applied to the masked region of the
-  Database_Definition_Page. Jet 3 uses its first 130 bytes; Jet 4 and Ace use all 132.
+- **Header_Mask**: the fixed 128-byte RC4 key stream applied to the masked region of the
+  Database_Definition_Page, starting at file offset `0x18`. Jet 3 uses its first 126 bytes; Jet 4
+  and Ace use all 128.
 - **Database_Key**: the 4-byte little-endian value at masked offset `0x3E`. Zero means the
   Database_File carries no Jet/ACE page encryption. Non-zero means every Page after Page 0 is
   individually RC4-encrypted (Jet3/Jet4) or, for Ace, that the file may use Office password
@@ -96,9 +97,11 @@ than a sentence is quoted verbatim from any one source.
 - **Null_Mask**: the bitmask at the end of a Row, one bit per Column (including deleted ones),
   least-significant bit of the first byte first. `0` means null; for a `BOOL` Column the bit
   itself is the value (no separate storage).
-- **Long_Value**: a memo (`MEMO`) or OLE (`OLE`/`BIGBINARY`) Column's stored content: inline in the
+- **Long_Value**: a memo (`MEMO`) or OLE (`OLE`) Column's stored content: inline in the
   Row, a single Row on a Lval_Page, or a chain of Lval_Page Rows, selected by a 2-bit tag in the
-  Column's 12-byte in-Row header.
+  Column's 12-byte in-Row header. `BIGBINARY` is not a Long_Value (R7.4).
+- **Overflow_Target**: a Row slot that an overflow pointer (`0x4000`) in the same table names as the
+  location of a relocated Row. The Row is read only through the pointer (R6.10, R6.11).
 - **Access_Table**: the normalized output for one User_Table: columns, rows, and version/encoding
   metadata, structured in parallel with DBF's `DbfTable` (Requirement 14).
 - **Access_Value**: a normalized cell value: `string | number | boolean | Uint8Array | null`, the
@@ -255,7 +258,7 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 
 - R2.1 THE parser SHALL remove the Header_Mask from the masked region of the
   Database_Definition_Page (offset `0x18`, length 126 for Jet3 and 128 for Jet4/Ace) by XOR with
-  the fixed 132-byte key stream (design.md records the stream's exact bytes; this requirement
+  the fixed 128-byte key stream (Jet3 uses its first 126 bytes) (design.md records the stream's exact bytes; this requirement
   fixes only the offsets and per-version lengths, since the stream itself has no semantic meaning
   to state as a requirement).
 - R2.2 THE parser SHALL read the unmasked 4-byte little-endian Database_Key at masked offset
@@ -308,6 +311,9 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
   parser SHALL return `ok: false` with `MDB_SYSTEM_CATALOG_UNREADABLE`, offset the byte offset of
   Page 2, expected `a readable table-definition page`, found a description of what prevented it
   (page type mismatch, truncation, or similar).
+- R4.7 THE parser SHALL read the start page of a Page usage map exactly as stored and SHALL NOT
+  assume it is aligned to any multiple (writers round a new map's start page down to a multiple of
+  8, but readers must not depend on that).
 
 ## R5. Table definition (TDEF) parsing
 
@@ -335,8 +341,10 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
   mark the table's row data as unreadable WHEN a Data_Page cannot be matched to a complete column
   list (empty `rows`), and emit `MDB_TDEF_TRUNCATED` at the offset where reading stopped.
 - R5.7 THE parser SHALL compute `header.computed.recordCount` by counting Rows actually present
-  across the table's Data_Pages (R4.4), and SHALL report `header.declared.recordCount` from the
-  TDEF's `num_rows` field. WHEN they differ THEN the parser SHALL emit
+  across the table's Data_Pages (R4.4), counting each relocated Row once (R6.11), and SHALL report
+  `header.declared.recordCount` from the TDEF's `num_rows` field as a declared count only (the
+  field includes deleted Rows, because writers increment it on add and do not decrement it on
+  delete). WHEN they differ THEN the parser SHALL emit
   `MDB_RECORD_COUNT_MISMATCH` at the TDEF's `num_rows` offset, `expected` the computed value,
   `found` the declared value, matching the DBF parser's declared-versus-computed convention
   (dbf-parser R6.4).
@@ -372,8 +380,22 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
   real Row on another Data_Page and decode that Row's data as this Row's values. WHEN the pointed-
   to Page or Row cannot be read THEN the parser SHALL set every Column of that Row to `null` and
   emit `MDB_OVERFLOW_ROW_UNREADABLE` at the original Row's offset.
-- R6.8 A Row MAY be both deleted and an overflow pointer (R6.6 and R6.7 both apply); the parser
+- R6.8 A Row slot MAY be both deleted and an overflow pointer (R6.6 and R6.7 both apply); the parser
   SHALL still attempt R6.7's follow-through when both flags are set, consistent with the format.
+- R6.9 THE parser SHALL determine whether each Column is stored in the fixed-length or the
+  variable-length area of a Row from the fixed-length flag (bit `0x01` of the flags byte in the
+  Column's header block in the Table_Definition_Page), and SHALL NOT infer placement from the
+  Column's type code. A `NUMERIC` Column is therefore read from the variable-length area when its
+  flag bit is clear and from the fixed-length area when it is set.
+- R6.10 WHEN decoding a table's Data_Pages THEN the parser SHALL first collect the target page
+  number and row number of every overflow pointer (`0x4000`) in that table, before classifying
+  any other Row slot of the table.
+- R6.11 WHEN a Row slot is an Overflow_Target THEN the parser SHALL read that Row only through its
+  overflow pointer, SHALL ignore the target slot's own deleted flag (`0x8000`; the format marks
+  relocated Rows on their target slot as deleted), SHALL NOT report the slot as a deleted Row, and
+  SHALL NOT return the Row a second time.
+- R6.12 THE parser SHALL exclude Overflow_Targets from every deleted-Row count it reports,
+  including the deleted-row count in the verification report.
 
 ## R7. Column type mapping
 
@@ -393,7 +415,7 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 | `0x0C` | MEMO | `memo` | decoded text or raw bytes, Long_Value (R11) |
 | `0x0F` | REPID | `guid` | braced hex string (R12) |
 | `0x10` | NUMERIC | `decimal` | decimal string, scale from column definition (R12) |
-| `0x11` | BIGBINARY | `unknown` | raw bytes, Long_Value, Jet4 only |
+| `0x11` | BIGBINARY | `unknown` | raw bytes of the column's declared length, not a Long_Value (R7.4), Jet4/Ace only |
 | `0x12` | COMPLEX | `number` | the complex id (raw `LONG`), with a loss diagnostic (Assumption 3) |
 | `0x13` | BIGINT | `unknown` | raw 8 bytes, with a loss diagnostic (Assumption 4) |
 | `0x14` | EXTDATETIME | `unknown` | raw 42 bytes, with a loss diagnostic (Assumption 4) |
@@ -408,6 +430,10 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 - R7.3 WHEN a Column's source type is `0x12` (COMPLEX), `0x13` (BIGINT), or `0x14` (EXTDATETIME)
   THEN the parser SHALL emit `MDB_COLUMN_TYPE_UNSUPPORTED` once per affected Column (not once per
   value), naming the Access type by name in the diagnostic message, per Assumptions 3 and 4.
+- R7.4 THE parser SHALL read a `BIGBINARY` Column's value as raw bytes of the Column's declared
+  length from the storage area its fixed-length flag selects (R6.9), SHALL return them as
+  `Uint8Array` with `type: 'unknown'` (which the report already classifies as lossy
+  `UNINTERPRETED_BYTES`), and SHALL NOT interpret them as a 12-byte Long_Value header.
 
 ## R8. Boolean and null-mask-stored values
 
@@ -454,7 +480,7 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 
 ## R11. Long Value (memo/OLE) resolution
 
-- R11.1 THE parser SHALL read a `MEMO`, `OLE`, or `BIGBINARY` Column's 12-byte in-Row header as: a
+- R11.1 THE parser SHALL read a `MEMO` or `OLE` Column's 12-byte in-Row header as: a
   30-bit length and 2-bit type tag packed into the first 4 bytes (mask `0xC0000000` for the type,
   the rest for the length), a 4-byte data pointer (row number low byte, page number upper three
   bytes), and a 4-byte write-stamp the parser SHALL ignore.
@@ -473,7 +499,7 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 - R11.6 WHEN a `MEMO` Long_Value's assembled bytes begin with the compressed-text marker (R10.3)
   THEN the parser SHALL decompress and decode them as Jet4/Ace text, applying R10.3-R10.5. A
   `MEMO` Long_Value otherwise decodes under the same text rules its inline form would.
-- R11.7 WHEN an `OLE` or `BIGBINARY` Long_Value's assembled bytes cannot be interpreted as text (as
+- R11.7 WHEN an `OLE` Long_Value's assembled bytes cannot be interpreted as text (as
   they never are; `type` is `unknown`) THEN the parser SHALL return them as `Uint8Array` with no
   diagnostic for that alone (binary is the expected form).
 
@@ -528,7 +554,7 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
   type is introduced into `report/generic-table.ts`.
 - R14.3 `rows.length` SHALL equal `header.computed.recordCount` exactly; no Row SHALL be dropped
   because it is deleted, an overflow pointer, or has fewer than `max_cols` stored columns (R6.4,
-  R6.6).
+  R6.6, R6.11).
 
 ## R15. Access_Database shape
 
@@ -601,6 +627,11 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 Round-trip generators need a test-only Access writer producing valid Jet4 pages (header,
 System_Catalog, one or more TDEF pages, Data_Pages with a controlled mix of fixed, variable, null,
 deleted, and overflow rows), per `testing.md`'s rule that the writer is test-only and never ships.
+The writer SHALL be able to emit `NUMERIC` Columns in the variable-length area (the layout Jackcess
+writes by default) as well as the fixed-length area (R6.9), and SHALL be able to place
+Overflow_Targets on unowned Data_Pages and on Data_Pages owned by the table with the deleted flag
+set (the layout Jackcess writes). The truncation-safety and round-trip properties cover both
+placements.
 Jet3 and Ace variations are produced by parameterizing the same writer per `testing.md`'s "Compose
 arbitraries" rule, not by three separate writers.
 
@@ -622,5 +653,7 @@ and follow-up, in the same style as `dbf-parser/risks.md`.
   decoded; a table using them returns usable data for its other columns but loses those columns'
   content, reported as a loss, not silently.
 - Ace's Office/Agile encryption detection (R3.2) checks for the presence of an encryption
-  descriptor at a fixed offset; it does not validate the descriptor's internal structure, since
+  descriptor at a fixed offset, `0x299`, which the Jackcess source does not confirm (design.md
+  "Format cross-check against Jackcess"); none of the real Ace samples is encrypted, so a refusal
+  on them would show the offset is wrong; it does not validate the descriptor's internal structure, since
   this spec never parses it further than detecting its presence.

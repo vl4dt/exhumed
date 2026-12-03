@@ -1,0 +1,448 @@
+// Self-check for the test-only Access writer (task 4.4).
+//
+// The writer is later used as ground truth for parser tests, so a mistake in it would be copied
+// into the parser. These tests read the writer's output with small readers local to this file
+// (nothing from `src/access` is imported) and assert structure against the Jackcess layout.
+//
+// Jackcess reference (Apache License 2.0, https://github.com/jahlborn/jackcess), read only:
+//   JetFormat.java        BASE_HEADER_MASK, per-version offsets, Jet4 field sizes
+//   TableImpl.java        TDEF fields, row-offset flags, row layout, null mask, overflow rows
+//   LongValueColumnImpl   Long_Value header bits and Lval_Page rows
+//   UsageMap.java         type 0 and type 1 usage maps
+import { describe, expect, it } from 'vitest';
+import { HEADER_MASK, writeAccess } from './writer.js';
+import type { AccessSpec } from './model.js';
+
+const PAGE = 4096;
+
+/**
+ * BASE_HEADER_MASK from Jackcess JetFormat.java (Copyright (c) 2005 Health Market Science, Inc.,
+ * Apache License 2.0). 128 bytes. Jet3 uses the first 126. Pasted as hex so a mistake in the
+ * writer's copy shows up here.
+ */
+const JACKCESS_BASE_HEADER_MASK: readonly number[] = [
+  0xb5, 0x6f, 0x03, 0x62, 0x61, 0x08, 0xc2, 0x55, 0xeb, 0xa9, 0x67, 0x72, 0x43, 0x3f, 0x00, 0x9c,
+  0x7a, 0x9f, 0x90, 0xff, 0x80, 0x9a, 0x31, 0xc5, 0x79, 0xba, 0xed, 0x30, 0xbc, 0xdf, 0xcc, 0x9d,
+  0x63, 0xd9, 0xe4, 0xc3, 0x7b, 0x42, 0xfb, 0x8a, 0xbc, 0x4e, 0x86, 0xfb, 0xec, 0x37, 0x5d, 0x44,
+  0x9c, 0xfa, 0xc6, 0x5e, 0x28, 0xe6, 0x13, 0xb6, 0x8a, 0x60, 0x54, 0x94, 0x7b, 0x36, 0xf5, 0x72,
+  0xdf, 0xb1, 0x77, 0xf4, 0x13, 0x43, 0xcf, 0xaf, 0xb1, 0x33, 0x34, 0x61, 0x79, 0x5b, 0x92, 0xb5,
+  0x7c, 0x2a, 0x05, 0xf1, 0x7c, 0x99, 0x01, 0x1b, 0x98, 0xfd, 0x12, 0x4f, 0x4a, 0x94, 0x6c, 0x3e,
+  0x60, 0x26, 0x5f, 0x95, 0xf8, 0xd0, 0x89, 0x24, 0x85, 0x67, 0xc6, 0x1f, 0x27, 0x44, 0xd2, 0xee,
+  0xcf, 0x65, 0xed, 0xff, 0x07, 0xc7, 0x46, 0xa1, 0x78, 0x16, 0x0c, 0xed, 0xe9, 0x2d, 0x62, 0xd4,
+];
+
+// ---- Local readers ---------------------------------------------------------------------------
+
+function u8(b: Uint8Array, o: number): number {
+  return b[o] ?? 0;
+}
+function u16(b: Uint8Array, o: number): number {
+  return new DataView(b.buffer, b.byteOffset, b.byteLength).getUint16(o, true);
+}
+function u32(b: Uint8Array, o: number): number {
+  return new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(o, true);
+}
+function page(file: Uint8Array, n: number): Uint8Array {
+  return file.subarray(n * PAGE, (n + 1) * PAGE);
+}
+function ascii(b: Uint8Array, o: number, n: number): string {
+  let s = '';
+  for (let i = 0; i < n; i++) s += String.fromCharCode(u8(b, o + i));
+  return s;
+}
+function ucs2(b: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i + 1 < b.length; i += 2) s += String.fromCharCode(u16(b, i));
+  return s;
+}
+
+/** Row `i` of a data or Lval page: [start, end) with the flag bits stripped. */
+function rowSlot(p: Uint8Array, i: number): { bytes: Uint8Array; flags: number } {
+  const raw = u16(p, 14 + 2 * i);
+  const start = raw & 0x1fff;
+  const end = i === 0 ? PAGE : u16(p, 14 + 2 * (i - 1)) & 0x1fff;
+  return { bytes: p.subarray(start, end), flags: raw & 0xe000 };
+}
+
+interface ParsedRow {
+  columnCount: number;
+  fixed: Uint8Array;
+  vars: Uint8Array[];
+  mask: Uint8Array;
+}
+
+/** Jet4 row: column count u16, fixed area, variable data, offsets, var count, null mask. */
+function parseRow(row: Uint8Array, fixedSize: number): ParsedRow {
+  const columnCount = u16(row, 0);
+  const maskBytes = Math.floor((columnCount + 7) / 8);
+  const varCountPos = row.length - maskBytes - 2;
+  const varCount = u16(row, varCountPos);
+  const offsets: number[] = [];
+  for (let i = 0; i <= varCount; i++) offsets.push(u16(row, varCountPos - 2 * (i + 1)));
+  const vars: Uint8Array[] = [];
+  for (let i = 0; i < varCount; i++) {
+    vars.push(row.subarray(offsets[i] ?? 0, offsets[i + 1] ?? 0));
+  }
+  return {
+    columnCount,
+    fixed: row.subarray(2, 2 + fixedSize),
+    vars,
+    mask: row.subarray(row.length - maskBytes),
+  };
+}
+
+// ---- Fixed spec ------------------------------------------------------------------------------
+
+const MEMO_BYTES = new Uint8Array([1, 2, 3, 4, 5]);
+
+function baseSpec(): AccessSpec {
+  return {
+    engine: 'JET4',
+    databaseKey: 0x12345678,
+    codepage: 1252,
+    tables: [
+      {
+        name: 'Clients',
+        columns: [
+          { name: 'Id', type: 'INT' },
+          { name: 'Name', type: 'TEXT', length: 100 },
+          { name: 'Active', type: 'BOOL' },
+          { name: 'Notes', type: 'MEMO' },
+        ],
+        rows: [
+          {
+            deleted: false,
+            cells: [
+              { kind: 'value', value: 7 },
+              { kind: 'value', value: 'Ab' },
+              { kind: 'value', value: true },
+              { kind: 'long', value: { form: 'single', bytes: MEMO_BYTES } },
+            ],
+          },
+          {
+            deleted: true,
+            cells: [{ kind: 'null' }, { kind: 'null' }, { kind: 'value', value: false }],
+          },
+          {
+            deleted: false,
+            cells: [
+              { kind: 'value', value: -2 },
+              { kind: 'null' },
+              { kind: 'value', value: false },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+// ---- Tests -----------------------------------------------------------------------------------
+
+describe('Jackcess BASE_HEADER_MASK', () => {
+  it('has 128 bytes, not 132', () => {
+    expect(JACKCESS_BASE_HEADER_MASK.length).toBe(128);
+  });
+
+  it('equals the writer HEADER_MASK byte for byte', () => {
+    expect([...HEADER_MASK]).toEqual([...JACKCESS_BASE_HEADER_MASK]);
+  });
+});
+
+describe('writeAccess, Jet4 fixed table', () => {
+  const result = writeAccess(baseSpec());
+  const file = result.bytes;
+
+  it('reports no problems and writes whole pages', () => {
+    expect(result.problems).toEqual([]);
+    expect(file.length % PAGE).toBe(0);
+    expect(file.length / PAGE).toBe(7);
+  });
+
+  it('writes the page types: header, usage, two TDEFs, then data and Lval pages', () => {
+    const types = Array.from({ length: 7 }, (_, n) => u8(page(file, n), 0));
+    expect(types).toEqual([0x00, 0x01, 0x02, 0x02, 0x01, 0x01, 0x01]);
+    const lval = Array.from({ length: 7 }, (_, n) => ascii(page(file, n), 4, 4) === 'LVAL');
+    expect(lval.filter(Boolean).length).toBe(1);
+  });
+
+  it('writes page 0: engine name, format byte, unmasked key, code page and sort order', () => {
+    const p0 = page(file, 0);
+    expect([...p0.subarray(0, 4)]).toEqual([0x00, 0x01, 0x00, 0x00]);
+    expect(ascii(p0, 4, 15)).toBe('Standard Jet DB');
+    expect(u8(p0, 0x14)).toBe(0x01);
+
+    const plain = p0.slice();
+    for (let i = 0; i < 128; i++) {
+      plain[0x18 + i] = u8(p0, 0x18 + i) ^ (JACKCESS_BASE_HEADER_MASK[i] ?? 0);
+    }
+    expect(u16(plain, 0x3c)).toBe(1252);
+    expect(u32(plain, 0x3e)).toBe(0x12345678);
+    expect(u16(plain, 0x6e)).toBe(0x0409);
+    // Stored form is masked: the key bytes on disk are the key XOR the mask.
+    expect(u32(p0, 0x3e)).not.toBe(0x12345678);
+    expect(u8(p0, 0x3e)).toBe(0x78 ^ (JACKCESS_BASE_HEADER_MASK[0x3e - 0x18] ?? 0));
+  });
+
+  it('writes the MSysObjects TDEF on page 2', () => {
+    const t = page(file, 2);
+    expect(u8(t, 1)).toBe(0x01);
+    expect(u32(t, 4)).toBe(0);
+    expect(u32(t, 16)).toBe(1);
+    expect(u8(t, 40)).toBe(0x53);
+    expect(u16(t, 41)).toBe(7);
+    expect(u16(t, 45)).toBe(7);
+  });
+
+  it('writes the table TDEF fields at the Jet4 offsets', () => {
+    const t = page(file, 3);
+    expect(u32(t, 4)).toBe(0);
+    expect(u32(t, 16)).toBe(3); // rows written, the deleted row included
+    expect(u8(t, 40)).toBe(0x4e);
+    expect(u16(t, 41)).toBe(4);
+    expect(u16(t, 43)).toBe(2);
+    expect(u16(t, 45)).toBe(4);
+    expect(u32(t, 47)).toBe(0);
+    expect(u32(t, 51)).toBe(0);
+  });
+
+  it('writes 25-byte column blocks at the Jet4 offsets', () => {
+    const t = page(file, 3);
+    const col = (i: number): number => 63 + 25 * i;
+    const block = (i: number) => ({
+      type: u8(t, col(i)),
+      number: u16(t, col(i) + 5),
+      varIndex: u16(t, col(i) + 7),
+      id: u16(t, col(i) + 9),
+      flags: u8(t, col(i) + 15),
+      fixedOffset: u16(t, col(i) + 21),
+      length: u16(t, col(i) + 23),
+    });
+    expect(block(0)).toEqual({
+      type: 0x03,
+      number: 0,
+      varIndex: 0,
+      id: 0,
+      flags: 0x03,
+      fixedOffset: 0,
+      length: 2,
+    });
+    expect(block(1)).toMatchObject({
+      type: 0x0a,
+      number: 1,
+      varIndex: 0,
+      flags: 0x02,
+      length: 100,
+    });
+    expect(block(2)).toMatchObject({
+      type: 0x01,
+      number: 2,
+      flags: 0x03,
+      fixedOffset: 0,
+      length: 1,
+    });
+    expect(block(3)).toMatchObject({ type: 0x0c, number: 3, varIndex: 1, flags: 0x02, length: 0 });
+    // Sort order sits at +11 for text columns.
+    expect(u16(t, col(1) + 11)).toBe(0x0409);
+
+    // Names follow the blocks: u16 byte length, UCS-2 text.
+    let at = 63 + 25 * 4;
+    const names: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      const n = u16(t, at);
+      names.push(ucs2(t.subarray(at + 2, at + 2 + n)));
+      at += 2 + n;
+    }
+    expect(names).toEqual(['Id', 'Name', 'Active', 'Notes']);
+  });
+
+  it('points the owned-pages and free-pages fields at usage rows (row byte low, page high)', () => {
+    const t = page(file, 3);
+    const owned = u32(t, 55);
+    const free = u32(t, 59);
+    expect(owned >>> 8).toBe(1);
+    expect(free >>> 8).toBe(1);
+    const usage = page(file, 1);
+    const ownedRow = rowSlot(usage, owned & 0xff).bytes;
+    expect(ownedRow.length).toBe(64);
+    expect(u8(ownedRow, 0)).toBe(0); // type 0, inline
+    const start = u32(ownedRow, 1);
+    const members: number[] = [];
+    for (let bit = 0; bit < 59 * 8; bit++) {
+      if (((u8(ownedRow, 5 + (bit >> 3)) >> (bit & 7)) & 1) !== 0) members.push(start + bit);
+    }
+    expect(members).toEqual([6]);
+    expect(rowSlot(usage, free & 0xff).bytes.length).toBe(64);
+  });
+
+  it('marks every written page in the global usage map', () => {
+    const global = rowSlot(page(file, 1), 0).bytes;
+    expect(u8(global, 0)).toBe(0);
+    expect(u32(global, 1)).toBe(0);
+    const members: number[] = [];
+    for (let bit = 0; bit < 59 * 8; bit++) {
+      if (((u8(global, 5 + (bit >> 3)) >> (bit & 7)) & 1) !== 0) members.push(bit);
+    }
+    expect(members).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  });
+
+  it('lays out the data page: header, slot flags, row layout, null mask', () => {
+    const d = page(file, 6);
+    expect(u8(d, 0)).toBe(0x01);
+    expect(u8(d, 1)).toBe(0x01);
+    expect(u32(d, 4)).toBe(3); // TDEF page
+    expect(u16(d, 12)).toBe(3);
+
+    const r0 = rowSlot(d, 0);
+    const r1 = rowSlot(d, 1);
+    const r2 = rowSlot(d, 2);
+    expect([r0.flags, r1.flags, r2.flags]).toEqual([0, 0x8000, 0]);
+
+    // Id (2 bytes), then Name and Notes; BOOL takes no row bytes.
+    const p0 = parseRow(r0.bytes, 2);
+    expect(p0.columnCount).toBe(4);
+    expect(u16(p0.fixed, 0)).toBe(7);
+    expect(ucs2(p0.vars[0] ?? new Uint8Array(0))).toBe('Ab');
+    expect(p0.vars[1]?.length).toBe(12);
+    expect([...p0.mask]).toEqual([0b1111]);
+
+    const p1 = parseRow(r1.bytes, 2);
+    expect([...p1.mask]).toEqual([0]); // all null, BOOL false
+    expect(p1.vars.map((v) => v.length)).toEqual([0, 0]);
+
+    const p2 = parseRow(r2.bytes, 2);
+    expect(new DataView(p2.fixed.buffer, p2.fixed.byteOffset, 2).getInt16(0, true)).toBe(-2);
+    expect([...p2.mask]).toEqual([0b0001]);
+  });
+
+  it('writes the single-page Long_Value header and its Lval_Page row', () => {
+    const d = page(file, 6);
+    const header = parseRow(rowSlot(d, 0).bytes, 2).vars[1] ?? new Uint8Array(0);
+    const lengthWord = u32(header, 0);
+    expect(lengthWord >>> 24).toBe(0x40);
+    expect(lengthWord & 0x3fffffff).toBe(MEMO_BYTES.length);
+    const pointer = u32(header, 4);
+    const lval = page(file, pointer >>> 8);
+    expect(u8(lval, 0)).toBe(0x01);
+    expect(ascii(lval, 4, 4)).toBe('LVAL');
+    expect(u16(lval, 12)).toBe(1);
+    expect([...rowSlot(lval, pointer & 0xff).bytes]).toEqual([...MEMO_BYTES]);
+  });
+});
+
+describe('writeAccess, other forms and engines', () => {
+  it('writes an inline Long_Value with tag 0x80 and the content after the header', () => {
+    const spec: AccessSpec = {
+      engine: 'JET4',
+      tables: [
+        {
+          name: 'T',
+          columns: [{ name: 'M', type: 'MEMO' }],
+          rows: [
+            {
+              deleted: false,
+              cells: [{ kind: 'long', value: { form: 'inline', bytes: MEMO_BYTES } }],
+            },
+          ],
+        },
+      ],
+    };
+    const file = writeAccess(spec).bytes;
+    const d = page(file, file.length / PAGE - 1);
+    const header = parseRow(rowSlot(d, 0).bytes, 0).vars[0] ?? new Uint8Array(0);
+    expect(u32(header, 0) >>> 24).toBe(0x80);
+    expect(u32(header, 0) & 0x3fffffff).toBe(5);
+    expect([...header.subarray(12)]).toEqual([...MEMO_BYTES]);
+  });
+
+  it('writes a chained Long_Value as tag 0x00 with a 4-byte next pointer per row', () => {
+    const bytes = new Uint8Array([10, 11, 12, 13, 14]);
+    const spec: AccessSpec = {
+      engine: 'JET4',
+      tables: [
+        {
+          name: 'T',
+          columns: [{ name: 'M', type: 'MEMO' }],
+          rows: [
+            {
+              deleted: false,
+              cells: [{ kind: 'long', value: { form: 'chained', bytes, chunkSizes: [3, 2] } }],
+            },
+          ],
+        },
+      ],
+    };
+    const file = writeAccess(spec).bytes;
+    const d = page(file, file.length / PAGE - 1);
+    const header = parseRow(rowSlot(d, 0).bytes, 0).vars[0] ?? new Uint8Array(0);
+    expect(u32(header, 0) >>> 24).toBe(0x00);
+    const out: number[] = [];
+    let pointer = u32(header, 4);
+    for (let hops = 0; pointer !== 0 && hops < 8; hops++) {
+      const row = rowSlot(page(file, pointer >>> 8), pointer & 0xff).bytes;
+      out.push(...row.subarray(4));
+      pointer = u32(row, 0);
+    }
+    expect(out).toEqual([...bytes]);
+  });
+
+  it('writes an overflow row: stub flagged 0x4000, target flagged deleted, pointer low byte row', () => {
+    const spec = baseSpec();
+    const table = spec.tables[0];
+    const row = table?.rows[0];
+    if (row !== undefined) row.overflow = true;
+    const file = writeAccess(spec).bytes;
+    let found = false;
+    for (let n = 0; n < file.length / PAGE; n++) {
+      const p = page(file, n);
+      if (u8(p, 0) !== 0x01 || u32(p, 4) !== 3) continue;
+      const slot = rowSlot(p, 0);
+      if ((slot.flags & 0x4000) === 0) continue;
+      found = true;
+      const target = u32(slot.bytes, 0);
+      const t = rowSlot(page(file, target >>> 8), target & 0xff);
+      expect(t.flags).toBe(0x8000);
+      expect(parseRow(t.bytes, 2).columnCount).toBe(4);
+    }
+    expect(found).toBe(true);
+  });
+
+  it('writes an Ace file: engine name, format byte and the unmasked descriptor length at 0x299', () => {
+    const spec: AccessSpec = {
+      engine: 'ACE_2007',
+      officeEncryptionDescriptorLength: 7,
+      tables: [],
+    };
+    const file = writeAccess(spec).bytes;
+    const p0 = page(file, 0);
+    expect(ascii(p0, 4, 15)).toBe('Standard ACE DB');
+    expect(u8(p0, 0x14)).toBe(0x02);
+    expect(u16(p0, 0x299)).toBe(7);
+  });
+
+  it('uses a type 1 usage map with a type 0x05 bitmap page when the owned pages exceed the inline range', () => {
+    const rows = Array.from({ length: 9 }, () => ({
+      deleted: false,
+      cells: [{ kind: 'value' as const, value: 'x'.repeat(40) }],
+    }));
+    const spec: AccessSpec = {
+      engine: 'JET4',
+      tables: [
+        {
+          name: 'T',
+          columns: [{ name: 'S', type: 'TEXT', length: 100 }],
+          rows,
+          dataPageCount: 700,
+        },
+      ],
+    };
+    const file = writeAccess(spec).bytes;
+    const t = page(file, 3);
+    const owned = u32(t, 55);
+    const row = rowSlot(page(file, owned >>> 8), owned & 0xff).bytes;
+    expect(u8(row, 0)).toBe(1);
+    const first = u32(row, 1);
+    expect(u8(page(file, first), 0)).toBe(0x05);
+    expect(u32(row, 5)).toBe(0); // all owned pages fall in group 0, so slot 1 is empty
+  });
+});

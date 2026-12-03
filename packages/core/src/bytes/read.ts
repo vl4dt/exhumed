@@ -51,9 +51,19 @@ export function readU32LE(src: Source, offset: number, code: DiagnosticCode): Re
   return d ? fail(d) : { ok: true, value: src.view.getUint32(offset, true) };
 }
 
+export function readI16LE(src: Source, offset: number, code: DiagnosticCode): Read<number> {
+  const d = check(src, offset, 2, code);
+  return d ? fail(d) : { ok: true, value: src.view.getInt16(offset, true) };
+}
+
 export function readI32LE(src: Source, offset: number, code: DiagnosticCode): Read<number> {
   const d = check(src, offset, 4, code);
   return d ? fail(d) : { ok: true, value: src.view.getInt32(offset, true) };
+}
+
+export function readF32LE(src: Source, offset: number, code: DiagnosticCode): Read<number> {
+  const d = check(src, offset, 4, code);
+  return d ? fail(d) : { ok: true, value: src.view.getFloat32(offset, true) };
 }
 
 export function readF64LE(src: Source, offset: number, code: DiagnosticCode): Read<number> {

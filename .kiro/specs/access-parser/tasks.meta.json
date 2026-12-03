@@ -1,0 +1,666 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add `readI16LE` and `readF32LE` to `bytes/read.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272857090
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272956030
+      }
+    ],
+    "1.2 Write unit tests for `readI16LE` and `readF32LE`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862429
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272969103
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796273434246
+      }
+    ],
+    "1.3 Extract a shared decimal-formatting helper": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862471
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272865096
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272956517
+      }
+    ],
+    "1.4 Run the existing DBF currency tests unchanged": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862528
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272970099
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796273435085
+      }
+    ],
+    "2. Checkpoint - shared amendments compile and existing suite passes": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862569
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796274262064
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796274333059
+      }
+    ],
+    "3.1 Create `access/types.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862611
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272865134
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272958029
+      }
+    ],
+    "3.2 Create `access/page.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862654
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272865173
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272958514
+      }
+    ],
+    "3.3 Write unit tests for `pageAt` and `pageType`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862687
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272971100
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796273436082
+      }
+    ],
+    "4.1 Create `test/access-writer/model.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862720
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272865820
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272959357
+      }
+    ],
+    "4.2 Create `test/access-writer/writer.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862761
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272972107
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796273437084
+      }
+    ],
+    "4.3 Create `test/access-writer/longvalue.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862804
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272972681
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796273437597
+      }
+    ],
+    "4.4 Write a writer self-check test": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862870
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796273449128
+      },
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796273800530
+      }
+    ],
+    "5.1 Implement `access/header.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862903
+      }
+    ],
+    "5.2 Write named example tests for truncation and engine detection": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862937
+      }
+    ],
+    "5.3 Write property test for header-mask round trip": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272862969
+      }
+    ],
+    "6. Checkpoint - header parsing passes against the writer": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863004
+      }
+    ],
+    "7.1 Implement `access/encryption.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863036
+      }
+    ],
+    "7.2 Write unit tests for each encryption branch": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863072
+      }
+    ],
+    "7.3 Write property test for encryption refusal and no page reads beyond page 0": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863106
+      }
+    ],
+    "8.1 Implement `access/rows.ts` row-boundary and null-mask helpers": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863139
+      }
+    ],
+    "8.2 Implement `decodeRow` and `decodeTable` in `access/rows.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863174
+      }
+    ],
+    "8.3 Write property test for truncation safety over row decoding": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863206
+      }
+    ],
+    "9.1 Implement `access/columns/boolean.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863240
+      }
+    ],
+    "9.2 Implement `access/columns/numeric.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863275
+      }
+    ],
+    "9.3 Write unit tests for `NUMERIC` sign, scale, and overflow": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863320
+      }
+    ],
+    "9.4 Implement `access/columns/datetime.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863353
+      }
+    ],
+    "9.5 Implement `access/codepage.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863389
+      }
+    ],
+    "9.6 Implement `access/columns/text.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863422
+      }
+    ],
+    "9.7 Implement `access/columns/guid.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863455
+      }
+    ],
+    "9.8 Write property test for round-trip fidelity across column types": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863490
+      }
+    ],
+    "9.9 Write property test for codepage stability": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863524
+      }
+    ],
+    "10.1 Implement `access/columns/longvalue.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863556
+      }
+    ],
+    "10.2 Write unit tests for each Long_Value form and for truncation": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863603
+      }
+    ],
+    "10.3 Implement `access/columns/unsupported.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863637
+      }
+    ],
+    "10.4 Implement `access/columns/index.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863670
+      }
+    ],
+    "10.5 Write unit test for the full Requirement 7 type table": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863700
+      }
+    ],
+    "11. Checkpoint - column and Long Value decoding pass against the writer": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863731
+      }
+    ],
+    "12.1 Implement `access/tdef.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863762
+      }
+    ],
+    "12.2 Write unit tests for TDEF parsing": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863795
+      }
+    ],
+    "12.3 Write property test for bounds safety over TDEF parsing": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863828
+      }
+    ],
+    "13.1 Implement `access/usagemap.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863862
+      }
+    ],
+    "13.2 Write unit tests for both map types and the fallback": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863897
+      }
+    ],
+    "14.1 Implement `access/catalog.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863930
+      }
+    ],
+    "14.2 Write unit tests for classification": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272863971
+      }
+    ],
+    "15. Checkpoint - catalog, TDEF, and usage maps pass against a multi-table writer fixture": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864014
+      }
+    ],
+    "16.1 Implement `access-parse.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864046
+      }
+    ],
+    "16.2 Write unit tests for the end-to-end Jet4 pipeline": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864078
+      }
+    ],
+    "16.3 Write property test for idempotence and input immutability": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864111
+      }
+    ],
+    "17. Checkpoint - Jet4 parsing is feature-complete": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864145
+      }
+    ],
+    "18.1 Extend `test/access-writer/writer.ts` and `model.ts` for `engine: 'JET3'`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864186
+      }
+    ],
+    "18.2 Extend `access/tdef.ts`, `access/rows.ts`, and `access/columns/index.ts` for Jet3": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864223
+      }
+    ],
+    "18.3 Extend `access/header.ts`'s mask-length selection for Jet3 (126 bytes vs 128)": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864256
+      }
+    ],
+    "18.4 Write unit tests for Jet3-specific byte layouts": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864289
+      }
+    ],
+    "18.5 Write property test for Jet3 round-trip fidelity": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864322
+      }
+    ],
+    "19. Checkpoint - Jet3 and Jet4 both pass": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864356
+      }
+    ],
+    "20.1 Extend `access/header.ts`'s format-byte dispatch for `0x02`-`0x06`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864389
+      }
+    ],
+    "20.2 Extend `test/access-writer/writer.ts` for Ace format bytes and the encryption": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864420
+      }
+    ],
+    "20.3 Write unit tests for each Ace format byte": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864454
+      }
+    ],
+    "21. Checkpoint - Jet3, Jet4, and Ace all pass": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864487
+      }
+    ],
+    "22.1 Add every `MDB_*` code to `codes.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864524
+      }
+    ],
+    "22.2 Amend `report/types.ts`: extend `SourceFormat`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864558
+      }
+    ],
+    "22.3 Amend `src/index.ts`: add the new exports": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864594
+      }
+    ],
+    "22.4 Run the existing `test/codes.test.ts` and `test/static/exports.test.ts` unchanged": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864627
+      }
+    ],
+    "23.1 Refactor `report/build.ts` to expose `buildReportFromGeneric`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864661
+      }
+    ],
+    "23.2 Run the full existing `verification-report` test suite unchanged": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864693
+      }
+    ],
+    "23.3 Add `decimal` and `guid` to `report/checks.ts`'s `PERMITTED` table": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864724
+      }
+    ],
+    "23.4 Write a unit test confirming the DBF `PERMITTED` entries are unchanged": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864758
+      }
+    ],
+    "24. Checkpoint - report-layer amendments pass, DBF reports unaffected": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864791
+      }
+    ],
+    "25.1 Implement `report/access-adapter.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864823
+      }
+    ],
+    "25.2 Implement `report/access-file-report.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864858
+      }
+    ],
+    "25.3 Write unit tests for `buildAccessFileReport`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864896
+      }
+    ],
+    "26.1 Implement `access-exhume.ts`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864927
+      }
+    ],
+    "26.2 Write property test for multi-table report parity": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864961
+      }
+    ],
+    "27. Real-sample verification against `samples/access/`": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272864994
+      }
+    ],
+    "28. Final checkpoint - full cross-environment verification": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796272865047
+      }
+    ],
+    "1. Shared byte-level amendments": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796273435121
+      }
+    ],
+    "3. Access type definitions and page abstraction": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796273436121
+      }
+    ],
+    "4. Test-only Access writer, Jet4 shape": [
+      {
+        "executionId": "d280d04b-d50d-49da-9aba-05dbf152acd9",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796273800565
+      }
+    ]
+  }
+}

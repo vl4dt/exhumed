@@ -1,3 +1,4 @@
+import { formatScaledDecimal } from '../../bytes/decimal.js';
 import { makeDiag } from '../../bytes/diag.js';
 import { readF64LE, readI32LE, readI64LE } from '../../bytes/read.js';
 import type { Source } from '../../bytes/source.js';
@@ -69,10 +70,5 @@ export function decodeCurrency(bytes: Uint8Array, offset: number, src: Source): 
   if (short) return short;
   const r = readI64LE(src, offset, 'DBF_FIELD_LENGTH_INVALID');
   if (!r.ok) return { kind: 'invalid', diagnostics: [r.diagnostic] };
-  const negative = r.value < 0n;
-  const abs = negative ? -r.value : r.value;
-  const whole = abs / 10000n;
-  const frac = (abs % 10000n).toString().padStart(4, '0');
-  const text = `${negative ? '-' : ''}${whole.toString()}.${frac}`;
-  return { kind: 'value', value: text, diagnostics: [] };
+  return { kind: 'value', value: formatScaledDecimal(r.value, 4), diagnostics: [] };
 }

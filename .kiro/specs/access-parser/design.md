@@ -48,7 +48,8 @@ requirements.md "Sources consulted"):
 - **Jackcess source** (`JetFormat.java`, `TableImpl.java`, `ColumnImpl.java`, `DatabaseImpl.java`,
   `UsageMap.java`, `LongValueColumnImpl.java`), read at its `master` branch, supplies exact
   per-version byte offsets (the two prose sources describe structure but not every offset
-  precisely), the 132-byte RC4 `BASE_HEADER_MASK` key stream, the row-offset mask constants
+  precisely), the 128-byte RC4 `BASE_HEADER_MASK` key stream
+  (`JetFormat.java:89-116`), the row-offset mask constants
   (`0x1FFF`/`0x4000`/`0x8000`), the `NUMERIC`/`MONEY`/`REPID` decode byte-orders, and
   `MSysObjects`' column names and system-object flag constants.
 - **Yingtong Li's `.accdb` encryption writeup** (2025-11-20) supplies the ACE password-encryption
@@ -57,6 +58,51 @@ requirements.md "Sources consulted"):
 
 Where a source marks a field unknown (`????` in the original tables), this design does not invent
 a meaning for it; such fields are skipped by declared byte length only (R5.5).
+
+### Format cross-check against Jackcess
+
+The Access layouts above were checked against the Jackcess source (Apache-2.0, `impl/` package).
+This subsection is reference only; no Jackcess code is copied.
+
+Matched, no change needed:
+- Page 0 offsets: engine name at `0x04`, 15 bytes (`JetFormat.java:78`); version byte at 20
+  (`0x14`, `JetFormat.java:55`); code page at 60; database key at 62; sort order at 110
+  (`JetFormat.java:241-243` and the per-version `define...` methods).
+- TDEF header for Jet4 is 63 bytes (`JetFormat.java:992`) with the field offsets the constants table
+  uses; the column header block is 25 bytes for Jet4/Ace (`JetFormat.java:980`) and 18 for Jet3
+  (`JetFormat.java:740`), with the same per-field offsets.
+- Data page header, row slot flags (`0x8000` deleted, `0x4000` overflow) and offset mask `0x1FFF`
+  (`TableImpl.java:72-74`, `:3255-3263`), and the row layout (column count, fixed area, variable
+  area, offset table, null mask).
+- Long value header bits (inline, single page, chained), the `LVAL` page layout, and usage map
+  types 0 (inline) and 1 (reference) (`LongValueColumnImpl.java`, `UsageMap.java`).
+
+Corrections applied (each is now a requirement and is reflected in the sections above):
+1. Header mask length: `BASE_HEADER_MASK` is 128 bytes (`JetFormat.java:89-116`), not 132. Jet3
+   uses the first 126 (`JetFormat.java:626`), Jet4/ACE all 128 (`JetFormat.java:867`), starting at
+   file offset 24 (R2.1).
+2. `BIGBINARY` (`0x11`) is a fixed-length 3992-byte type read as plain bytes (`DataType.java:151`,
+   `ColumnImpl.java:897`), not a Long_Value with a 12-byte header (R7.4, R11.1).
+3. Fixed versus variable storage follows the column flag bit `0x01` (`ColumnImpl.java:137`,
+   `:328`), not the type; `NUMERIC` is variable-length-capable (`DataType.java:141-143`) and
+   Jackcess writes it variable by default (R6.9). The test writer emits both forms.
+4. Overflow targets carry the deleted flag. Jackcess writes the target row with `0x8000` set
+   (`TableImpl.java:2649-2652`) and the reader ignores target flags (`TableImpl.java:1024-1060`).
+   The parser collects pointers first, never reports a target as deleted, and never returns it
+   twice (R6.10-R6.12). The TDEF row count is incremented on add and never decremented on delete,
+   so it is treated as a declared count only and checked against the rows found (R5.7). The test
+   writer emits both the owned-deleted and the unowned target placements.
+5. Usage map start pages are rounded down to a multiple of 8 on write (`UsageMap.java:484-487`) but
+   read as stored; the parser assumes no alignment (R4.7).
+6. The Office encryption descriptor offset `0x299` for ACE is **unverified against Jackcess**,
+   which has no such reader. Task 27 checks the real ACE samples (none encrypted) for a false
+   detection.
+
+Counting note: the constants table below lists the TDEF header block as 35 bytes (Jet3) and 55
+bytes (Jet4/Ace), counted after the 8-byte page prefix (page type, unknown byte, `VC` marker,
+`next_pg`). Jackcess `SIZE_TDEF_HEADER` is 43 and 63 (`JetFormat.java:752`, `:992`), counted from
+the start of the page. The two agree (35 + 8 = 43, 55 + 8 = 63). Every TDEF field offset in code is
+an absolute offset from the start of the page, as Jackcess uses it.
 
 ## Architecture
 
@@ -90,7 +136,7 @@ packages/core/src/
       guid.ts             REPID (R12.4)
       longvalue.ts         Long_Value header parse and chase: inline / single-page / chained
                          (R11)
-      unsupported.ts       BINARY/OLE/BIGBINARY (raw bytes), COMPLEX/BIGINT/EXTDATETIME (raw
+      unsupported.ts       BINARY/OLE/BIGBINARY (raw bytes; BIGBINARY per R7.4), COMPLEX/BIGINT/EXTDATETIME (raw
                          bytes plus MDB_COLUMN_TYPE_UNSUPPORTED, Assumptions 3-4)
     usagemap.ts           readUsageMap, iterateTablePages: type 0 inline and type 1 reference
                          maps, with the page-scan fallback (R4.4)
@@ -138,7 +184,7 @@ flowchart TD
     G --> H["usagemap.iterateTablePages / page-scan fallback (R4.4)"]
     H --> I["for each Data_Page: decodeTable -> rows (R6)"]
     I --> J["per column: columns/index.ts dispatch (R7-R12)"]
-    J -->|MEMO/OLE/BIGBINARY| K["longvalue.ts: inline / single-page / chained (R11)"]
+    J -->|MEMO/OLE| K["longvalue.ts: inline / single-page / chained (R11)"]
     J --> L["AccessValue + diagnostics"]
     K --> L
     I --> M["AccessTable: columns, rows, declared/computed counts (R5.7)"]
@@ -231,8 +277,9 @@ export function parseDatabaseDefinitionPage(src: Source): ParseResult<DatabaseHe
 - R1.3-R1.5: `formatByte`/`subVersionByte` read directly (unmasked; they sit before offset `0x18`).
 - R2.1: the mask removal is a plain XOR of bytes `0x18` through `0x18 + maskLength - 1` against
   `HEADER_MASK[0..maskLength)`, where `maskLength` is `126` for Jet3 and `128` for Jet4/ACE (the
-  Jackcess `JetFormat` subclasses' `defineHeaderMask()` slice the same fixed 132-byte stream to
-  these two lengths; this design copies the stream's bytes as a `const` `Uint8Array`, reproduced
+  Jackcess `JetFormat` subclasses' `defineHeaderMask()` use the first 126 bytes of the 128-byte
+  stream for Jet3, `JetFormat.java:626`, and all 128 for Jet4/ACE, `JetFormat.java:867`; masking
+  starts at file offset 24, `0x18`; this design copies the stream's bytes as a `const` `Uint8Array`, reproduced
   from the public Jackcess source, not reverse-derived independently). XOR is applied into a
   **fresh** `Uint8Array` copy of that byte range, never into the caller's `bytes` (tech.md rule 2,
   "never mutate input").
@@ -240,7 +287,10 @@ export function parseDatabaseDefinitionPage(src: Source): ParseResult<DatabaseHe
   offsets the field is defined to sit at within the masked region (`0x3E`, `0x3C`), both
   little-endian, both named explicitly per format-archaeology.md's endianness rule.
 - `officeEncryptionDescriptorLength`: read unmasked (it sits at absolute offset `0x299`, well past
-  the masked region) directly from `src`, only consulted by `access/encryption.ts`.
+  the masked region) directly from `src`, only consulted by `access/encryption.ts`. The offset
+  `0x299` comes from the Yingtong Li writeup and is **unverified against Jackcess**, which does not
+  read an Office encryption descriptor (see "Format cross-check against Jackcess"). Task 27 checks
+  it against the real Ace samples, none of which is encrypted.
 
 ### Encryption detection (`access/encryption.ts`)
 
@@ -362,7 +412,7 @@ value here is a count of bytes, not a semantic field this design interprets furt
 
 | Constant | Jet3 | Jet4/Ace |
 |---|---|---|
-| TDEF header block size | 35 | 55 |
+| TDEF header block size, after the 8-byte page prefix (Jackcess counts 43 / 63 from page start) | 35 | 55 |
 | Column header block size | 18 | 25 |
 | Index definition block size | 39 (30 + 9) | 52 (30 + 22) |
 | Logical index info block size | 20 | 28 |
@@ -397,6 +447,12 @@ export function decodeTable(
   column's bytes are never dereferenced, which both matches the format (a null fixed column's
   "offset" may be stale after a column deletion, per "Sources consulted") and avoids a bounds
   check that would otherwise be needed for data this design does not use.
+- R6.9: `planColumn` decides fixed versus variable storage for every column from
+  `RawColumnHeader.flags & 0x01` (set means fixed), never from `sourceType`. Jackcess does the same:
+  it derives `_variableLength` from the flag (`ColumnImpl.java:137` for the mask, `:328` for the
+  derivation) and declares `NUMERIC` as a variable-length-capable type (`DataType.java:141-143`),
+  writing it variable by default. A `NUMERIC` column with the flag clear is read through the
+  variable-offset table at `variableTableIndex`; with the flag set it is read at `fixedDataOffset`.
 - R6.2/R6.4: fixed-length columns are read at `RawColumnHeader.fixedDataOffset` within the row
   regardless of the row's own declared column count (`max_cols` is never decremented, so an
   older row may have fewer columns than the table now declares); R6.4 is exactly "beyond the
@@ -419,6 +475,23 @@ export function decodeTable(
   row data for `values` while keeping `deleted: true`, exactly matching R6.8's "both flags
   apply." An unreadable overflow target yields all-`null` values plus
   `MDB_OVERFLOW_ROW_UNREADABLE`, not a dropped row.
+- R6.10-R6.12: `decodeTable` runs two passes over a table's Data_Pages. Pass 1 walks every row slot
+  and records the (page number, row number) of each overflow pointer in a set; it reads pointers
+  only and decodes no values. Pass 2 walks the slots again: a slot whose (page, row) is in the set
+  is skipped as a row of its own, whatever its deleted flag says, and its data is read only when
+  the pointer slot that names it is decoded. This matches Jackcess, which writes a relocated row's
+  target on a data page with the deleted flag set so that normal traversal ignores it
+  (`TableImpl.java:2649-2652`; the comment there says overflow rows are always marked deleted) and
+  which, when following a pointer, ignores the target's flags (`TableImpl.java:1024-1060`). The
+  target page may be owned by the table (Jackcess layout) or not owned (the writer's original
+  placement); pass 1 covers both because it works from pointers, not from the usage map. A slot
+  that no pointer names is not an overflow target and is handled as an ordinary row, so a deleted
+  slot with no pointer is still reported as deleted. An unreadable pointer target emits
+  `MDB_OVERFLOW_ROW_UNREADABLE` at the pointer. The deleted-row count the report carries (R6.12) is computed from `rows` entries with
+  `deleted: true`, which by construction excludes overflow targets. `declaredRowCount` (R5.7) is
+  never used for iteration: Jackcess increments the TDEF row count on add and never decrements it
+  on delete, so it can exceed the live row count. `decodeTable` compares it with the rows found and
+  `MDB_RECORD_COUNT_MISMATCH` reports a difference, as the DBF parser does.
 
 ### Columns (`access/columns/*`)
 
@@ -474,9 +547,16 @@ per table instead of looked up per value, since Access column layout is the same
   (R12.4), format uppercase braced-hyphenated hex. This is a pure byte-rearrangement, no decimal
   math, implemented as a small fixed-index copy loop.
 - `columns/longvalue.ts`: see "Long Value resolution" below.
-- `columns/unsupported.ts`: `BINARY`/`OLE`/`BIGBINARY` return `sliceBytes(...).slice()` (a copy,
+- `columns/unsupported.ts`: `BINARY`/`OLE` return `sliceBytes(...).slice()` (a copy,
   never an aliasing `subarray`, per tech.md "never mutate input" extended to "never alias input
   as output") with `type: 'unknown'` and no diagnostic (R11.7: binary is the expected form).
+  `BIGBINARY` (type `0x11`, R7.4) is not a Long_Value. Jackcess declares it a fixed-length type of
+  3992 bytes (`DataType.java:151`), reads it as plain bytes (`ColumnImpl.java:897`), and uses it
+  only for `MSysAccessObjects.Data`. `planColumn` gives it a `decode` closure that copies the
+  column's declared-length bytes from the storage area its fixed flag selects (R6.9), never calls
+  `parseLongValueHeader`, and returns `type: 'unknown'` with no diagnostic of its own. The report
+  layer marks the column lossy `UNINTERPRETED_BYTES` from `type: 'unknown'`, as for `BINARY`. A
+  bounds failure follows R6.5 (`null` plus `MDB_ROW_BOUNDS_INVALID`).
   `COMPLEX` returns the raw `LONG` id as `type: 'number'` plus one `MDB_COLUMN_TYPE_UNSUPPORTED`
   per column (not per value, R7.3). `BIGINT`/`EXTDATETIME` return the raw bytes as `Uint8Array`
   with `type: 'unknown'` plus the same per-column diagnostic. Any other unrecognized source type
@@ -549,7 +629,10 @@ export function iterateTablePages(
 - Reads the map-type byte (`0x00` inline, `0x01` reference) and, for a reference map, follows its
   4-byte page pointers to type-`0x05` usage-bitmap pages, decoding each bitmap least-significant-
   bit-first, per "Sources consulted". This is used only to build the list of Data_Pages belonging
-  to a table; the design never writes to a usage map and never computes free space.
+  to a table; the design never writes to a usage map and never computes free space. The start page
+  stored in a map is used exactly as read (R4.7): Jackcess rounds a new inline map's start page down
+  to a multiple of 8 when it writes (`UsageMap.java:484-487`) but reads whatever is stored, so the
+  parser applies no alignment assumption and treats bit `k` as page `startPage + k`.
 - R4.4: WHEN the map row itself cannot be read (page missing, wrong type, or a bitmap page a
   reference map points to is unreadable), `iterateTablePages` falls back to a linear scan of
   every page in `src` whose type byte is `0x01` (Data_Page) and whose `tdef_pg` field (the 4 bytes
@@ -841,6 +924,18 @@ writer is new (dbf-parser's `test/writer/` only produces `.dbf` bytes) and is ex
   `TableSpec` the caller supplies, parallel to dbf-parser's `test/writer/model.ts` `TableSpec`),
   and one or more Data_Pages per table holding the caller's rows (deleted, overflow, and
   null-mixed rows all representable, since `requirements.md`'s property tests need them).
+- `ColumnSpec` carries a `storage: 'fixed' | 'variable'` choice for every column, defaulting to
+  the natural placement for the type, and `NUMERIC` can be emitted either way. The default for
+  `NUMERIC` is variable, which is what Jackcess writes (R6.9); the generators also draw the fixed
+  form. The writer sets the TDEF column flag bit `0x01` to match, so the parser's flag-driven
+  placement is what the round-trip property exercises.
+- `RowSpec` carries an `overflow` option with two placements for the relocated row's target. In
+  `unowned` placement the target sits on a data page not in the table's usage map and without the
+  deleted flag (the writer's original layout). In `owned-deleted` placement the target sits on a
+  data page the table owns, with the deleted flag `0x8000` set on its slot, and the original slot
+  holds the 4-byte pointer with `0x4000` (the Jackcess layout, `TableImpl.java:2649-2652`). Both
+  placements round-trip to one live row, never to an extra deleted row.
+- `BIGBINARY` columns are written as plain declared-length bytes with no Long_Value header (R7.4).
 - Jet3 output is the same writer parameterized by `engine: 'JET3'` (2048-byte pages, 18-byte
   column headers, 1-byte row column-count field, jump table when needed), per `testing.md`'s
   "Compose arbitraries" rule — one writer, not three.
@@ -903,9 +998,11 @@ which are specific to this spec and have no DBF equivalent.
 *For any* valid Access file and any cut point `n` in `[0, length]`, `parseAccess(bytes.slice(0,
 n))` does not throw, returns a well-formed `ParseResult`, and every table and row returned for a
 table whose Data_Pages are fully present inside `n` bytes equals the matching table and row of the
-full parse.
+full parse. The generator covers both overflow-target
+placements (owned with the deleted flag, and unowned), so a cut that removes a pointer slot never
+turns its target into a reported deleted row.
 
-**Validates: Requirements 13.1, 13.2, 13.3, 1.1, 1.6, 4.6, 5.6**
+**Validates: Requirements 13.1, 13.2, 13.3, 1.1, 1.6, 4.6, 5.6, 6.11**
 
 ### Property 2: Round-trip fidelity
 
@@ -913,9 +1010,12 @@ full parse.
 parsing the written bytes and reading back every row's values (respecting null, deleted, and
 overflow flags) SHALL produce values equal to what the writer was asked to write, for every column
 type Requirements 7-12 define a decode rule for, including the `decimal` and `guid` string forms,
-the `DATETIME` millisecond formatting, and the Jet3/Jet4 text and compressed-text paths.
+the `DATETIME` millisecond formatting, and the Jet3/Jet4 text and compressed-text paths. The
+generated tables include `NUMERIC` columns stored both variable and fixed, `BIGBINARY` columns, and
+overflow rows in both target placements; every written row is read back once, with a deleted count
+equal to the writer's deleted rows only.
 
-**Validates: Requirements 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 7.1, 8.1, 9.1, 9.2, 10.1, 10.2, 10.3, 10.6, 11.2, 11.3, 11.4, 11.6, 12.1, 12.2, 12.4, 14.1, 14.3**
+**Validates: Requirements 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12, 7.1, 7.4, 8.1, 9.1, 9.2, 10.1, 10.2, 10.3, 10.6, 11.2, 11.3, 11.4, 11.6, 12.1, 12.2, 12.4, 14.1, 14.3**
 
 ### Property 3: Bounds safety
 
@@ -1014,7 +1114,9 @@ Risk register, in the style of `dbf-parser/risks.md`:
   non-standard structure at that offset that nonetheless has a non-zero length byte is still
   correctly refused (conservatively — refusing is always safe for an encrypted-or-ambiguous file),
   but a future Access version placing something else entirely at offset `0x299` could in principle
-  cause a false "encrypted" refusal on an actually-unencrypted file. Status: accepted; refusing
+  cause a false "encrypted" refusal on an actually-unencrypted file. The offset `0x299` is also
+  unverified against Jackcess; task 27 checks the real Ace samples (none encrypted) for a false
+  detection. Status: accepted; refusing
   when uncertain is the safer default for a product that "never attempts to decrypt."
 - **RK-A6. The Jet3 "two writers" flag byte (offset `0x38` after unmasking) is read by neither this
   design nor `requirements.md`.** It is undocumented in meaning beyond "which of two writers"; this
