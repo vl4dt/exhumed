@@ -127,6 +127,7 @@
      texture styles; only its opacity is a token. The vignette is a gradient. */
   --grain-opacity: 0.06;
   --vignette: radial-gradient(ellipse at center, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 40%) 100%);
+  --vignette-paper-strength: 0.05; /* scales the vignette on paper; keeps text at AA */
 
   /* Durations. Used by motion.css only. The reveal stays under 900 ms. */
   --duration-fast: 120ms;

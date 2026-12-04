@@ -1,0 +1,51 @@
+/*
+ * Surface texture (requirement 15.8). Tokens only. Static: no animation, no canvas.
+ * Each textured panel gets two pseudo-elements, both placed behind the panel's content
+ * (z-index -1 inside an isolated stacking context) and inert to the pointer. Text is
+ * therefore never painted under the grain or the vignette from above.
+ *   ::before  tiled grain image at --grain-opacity.
+ *   ::after   --vignette gradient darkening the panel corners.
+ * Contrast: the grain image is black with alpha, so it can only darken its surface.
+ * On the ink panels darkening raises the contrast of light text. On the paper surface the
+ * vignette is scaled by --vignette-paper-strength so that grain plus vignette stays within
+ * the Token_Pair minimums (see design.md, "Grain and vignette contrast").
+ */
+.report-view,
+.download-panel__group,
+.row-preview__scroll,
+.size-advisory {
+  position: relative;
+  isolation: isolate;
+}
+.report-view::before,
+.report-view::after,
+.download-panel__group::before,
+.download-panel__group::after,
+.row-preview__scroll::before,
+.row-preview__scroll::after,
+.size-advisory::before,
+.size-advisory::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.report-view::before,
+.download-panel__group::before,
+.row-preview__scroll::before,
+.size-advisory::before {
+  background-image: url('./grain.png');
+  background-repeat: repeat;
+  opacity: var(--grain-opacity);
+}
+.report-view::after,
+.download-panel__group::after,
+.row-preview__scroll::after,
+.size-advisory::after {
+  background-image: var(--vignette);
+}
+.report-view::after {
+  opacity: var(--vignette-paper-strength);
+}

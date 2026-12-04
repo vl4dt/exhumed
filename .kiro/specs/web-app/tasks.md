@@ -526,23 +526,23 @@ markers).
 - [x] 37. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 38. Build the visual texture components
-  - [~] 38.1 Add the paper-grain PNG asset and the vignette CSS to
+- [x] 38. Build the visual texture components
+  - [x] 38.1 Add the paper-grain PNG asset and the vignette CSS to
         `packages/web/src/theme/`
     - _Requirements: 15.8_
-  - [~] 38.2 Add the unearthing-reveal keyframes to `motion.css` and apply the
+  - [x] 38.2 Add the unearthing-reveal keyframes to `motion.css` and apply the
         animation class to `ReportView`'s root on the `done` transition
     - _Requirements: 15.7_
-  - [~] 38.3 Write a unit test asserting the reveal animation class is absent (or
+  - [x] 38.3 Write a unit test asserting the reveal animation class is absent (or
         a zero-duration variant is applied) when `prefers-reduced-motion: reduce`
         is simulated
     - _Requirements: 15.7, 15.9, 14.8_
-  - [~] 38.4 Write `packages/web/test/static/no-animation-lib.static.test.ts`
+  - [x] 38.4 Write `packages/web/test/static/no-animation-lib.static.test.ts`
     - Confirms no animation/CSS-framework/icon-font/router/state-library package
       appears in `packages/web/package.json`
     - _Requirements: 15.11_
 
-- [~] 39. Checkpoint — ensure all tests pass
+- [-] 39. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 40. Build error-handling surfaces

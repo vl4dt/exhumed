@@ -1034,6 +1034,17 @@ system font is bundled or redistributed.
   `background-image` at low opacity (`--grain-opacity`, token) over `--color-ink`
   panels only, never over text; a radial `box-shadow`/`background` vignette darkens
   panel corners. Both are static CSS, no canvas, no run-time generation.
+  **Grain and vignette contrast (Requirement 15.8)**: `texture.css` paints both layers
+  as `::before`/`::after` pseudo-elements behind the content (`z-index: -1` in an isolated
+  stacking context), and `grain.png` is black with alpha, so it can only darken. On
+  the ink panels, darkening raises the contrast of the light text. On the paper surface
+  the worst case is the paper token darkened by the maximum grain alpha (0.06 × 252/255 =
+  0.0593) plus the vignette scaled by `--vignette-paper-strength` (0.05 × 40% = 2%),
+  a total darkening of 0.0781, measured with `contrastRatio` against every paper pair in
+  `TOKEN_PAIRS`: paper-ink 9.83 (undarkened 11.63), paper-muted 5.37 (6.35), paper-null 4.67
+  (5.53), stamp-ok 4.97, stamp-warn 4.83, stamp-bad 5.31. All stay at or above 4.5:1. The
+  full-strength vignette (40%) would drop paper-null to 1.82:1 in the corner, which is why
+  the paper uses the scaled strength.
 - **Unearthing reveal**: on transition to the `done` phase, `ReportView`'s root
   animates `opacity` and `clip-path` (a rising "soil line" `inset()` sweep) over
   ≤900 ms, defined in `motion.css`, fully disabled (the element appears at its final

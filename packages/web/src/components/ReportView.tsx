@@ -11,6 +11,12 @@ import './ReportView.css';
 
 export interface ReportViewProps {
   report: Report | AccessFileReport;
+  /**
+   * Plays the unearthing reveal (motion.css `.reveal`) when the element mounts. Set only on the
+   * run's main report, which mounts once on the transition to done; the selected-table report
+   * leaves it off so a table selection does not replay the reveal.
+   */
+  reveal?: boolean;
 }
 
 interface FactProps {
@@ -320,9 +326,9 @@ function AccessReportView({ report }: { report: AccessFileReport }): JSX.Element
  * The report as a document: statement first, in the words of the report's own statement field
  * (requirement 10.10), then the sections. Pure function of its props.
  */
-export function ReportView({ report }: ReportViewProps): JSX.Element {
+export function ReportView({ report, reveal = false }: ReportViewProps): JSX.Element {
   return (
-    <article className="report-view">
+    <article className={reveal ? 'report-view reveal' : 'report-view'}>
       <h3 className="report-view__title">{strings.report.heading}</h3>
       <p className="report-view__statement">{printable(report.statement)}</p>
       {report.schemaVersion === 1 ? (

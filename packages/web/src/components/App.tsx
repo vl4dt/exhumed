@@ -75,7 +75,7 @@ function ResultView({
         {strings.a11y.resultHeading}
       </h2>
       <Stamp verdict={verdict} />
-      <ReportView report={main} />
+      <ReportView report={main} reveal />
       {accessReport === null ? null : (
         <TableList
           tables={accessReport.tables}
