@@ -1,33 +1,36 @@
 # Exhumed
 
-**Verified migration for dead data formats.**
+**Data recovery from dBase and Access files, with a verification report.**
 
-Businesses are stuck with data in formats nobody can read anymore — `.dbf` (dBase/FoxPro/Clipper), `.mdb`/`.accdb` (Access), and the memo sidecars that come with them. The data is alive. The tools that read it are not.
+Exhumed reads tables from `.dbf` files (dBase, FoxPro, Clipper) with `.dbt` or `.fpt` memo files, and from Access `.mdb` and `.accdb` files, read-only. Each conversion produces a normalized table and a verification report. The report lists row counts, a checksum per column, the type mapping of each column, and every diagnostic raised. It states what was checked and what passed. It does not claim that a conversion is correct.
 
-Existing tools are Windows-only, cost $299–$499, and give you no way to prove the migration was faithful. Exhumed runs in the browser, never uploads your files, and produces a verification report you can hand to a client.
+Processing is local, in the browser, on the command line, or in a local MCP server. Files are not uploaded.
 
 ## Status
 
-Early development. Built for [Kiroween 2026](https://kiroween.devpost.com).
+The web app, the command line, and the MCP server work and produce the same output files. The test suites cover the core parsers, the three surfaces, and an end-to-end run in Chromium.
+
+To try it as a user, follow [docs/DEMO.md](docs/DEMO.md).
 
 ## Surfaces
 
-- **Web app** — `packages/web`. Select a file, process it in the browser, download CSV and reports. See Web app below.
-- **CLI** — `packages/cli`. See Command line below.
-- **MCP server** — `packages/mcp`. See MCP server below.
+- **Web app** (`packages/web`): select a file, process it in the browser, download CSV and reports. See Web app below.
+- **CLI** (`packages/cli`): see Command line below.
+- **MCP server** (`packages/mcp`): see MCP server below.
 
 ## Scope
 
-| Supported                                  | Not supported (yet)    |
-| ------------------------------------------ | ---------------------- |
-| `.dbf` + `.dbt`/`.fpt` memo                | Lotus Notes `.nsf`     |
-| `.mdb` / `.accdb` (read-only, unencrypted) | Encrypted Access files |
-| CSV / TSV                                  | `.xls` BIFF8           |
-| In-memory SQLite materialization           | Fixed-width copybooks  |
+| Supported                                         | Not supported                                   |
+| ------------------------------------------------- | ----------------------------------------------- |
+| `.dbf` with `.dbt`/`.fpt` memo                    | Lotus Notes `.nsf`, Paradox, `.xls`             |
+| `.mdb` / `.accdb` tables (read-only, unencrypted) | Encrypted Access files                          |
+| CSV output with JSON and plain-text reports       | Writing `.dbf`, `.mdb`, or `.accdb` files       |
+| One ZIP of all output files (web app)             | Access forms, reports, queries, macros, and VBA |
+|                                                   | Fixed-width copybooks                           |
 
 ## Outputs
 
-Every `.dbf` conversion produces two outputs together:
+Every conversion, dBase or Access, produces two outputs together:
 
 1. **Normalized table.** Column definitions and rows, including deleted-record flags. A blank value, a null, and zero are kept distinct.
 2. **Verification report.** A record of what was checked, what passed, and every diagnostic raised.
@@ -239,7 +242,7 @@ The end-to-end test needs Chromium. The first command installs it.
 
 1. **Files never leave the machine.** Parsing happens in the browser or locally.
 2. **Never trust the file.** Length headers lie. Files get truncated. Handle it and report it.
-3. **Prove the migration.** A row count is not verification.
+3. **Report what was checked.** A row count alone is not a verification. The report lists each check and its result.
 4. **Pure TypeScript.** No `Buffer`, no native modules, no runtime dependencies in the core.
 
 ## AI disclosure

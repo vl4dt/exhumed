@@ -53,8 +53,9 @@ types the parser must report as unsupported rather than guess.
 
 Access files were opened with mdbtools 1.0.1 on 2026-12-03. Table names and
 row counts were read with `mdb-tables` and `mdb-export` and are recorded below.
-The Exhumed Access parser is not implemented yet, so these are independent
-readings to check the future parser against, not Exhumed output.
+These are independent readings, not Exhumed output. The Exhumed sample tests
+(`packages/cli/test/access-samples.test.ts`) check the parser's table names and
+row counts against them.
 
 | File                             | Table                 | Rows |
 | -------------------------------- | --------------------- | ---: |

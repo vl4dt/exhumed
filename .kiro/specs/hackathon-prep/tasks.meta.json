@@ -1,0 +1,73 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Correct README.md claims": [
+      {
+        "executionId": "6623aabc-fe05-47c7-abc9-df3ac8e469b7",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796356259059
+      },
+      {
+        "executionId": "6623aabc-fe05-47c7-abc9-df3ac8e469b7",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796356275416
+      },
+      {
+        "executionId": "6623aabc-fe05-47c7-abc9-df3ac8e469b7",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796356355627
+      }
+    ],
+    "2. Remove the stray untracked folder `tmp=packages/`": [
+      {
+        "executionId": "6623aabc-fe05-47c7-abc9-df3ac8e469b7",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796356259087
+      },
+      {
+        "executionId": "6623aabc-fe05-47c7-abc9-df3ac8e469b7",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796356276002
+      },
+      {
+        "executionId": "6623aabc-fe05-47c7-abc9-df3ac8e469b7",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796356356134
+      }
+    ],
+    "3. Write `docs/DEMO.md`": [
+      {
+        "executionId": "6623aabc-fe05-47c7-abc9-df3ac8e469b7",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796356259115
+      },
+      {
+        "executionId": "6623aabc-fe05-47c7-abc9-df3ac8e469b7",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796356369142
+      },
+      {
+        "executionId": "6623aabc-fe05-47c7-abc9-df3ac8e469b7",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796357026527
+      }
+    ],
+    "4. Final check": [
+      {
+        "executionId": "6623aabc-fe05-47c7-abc9-df3ac8e469b7",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796356259140
+      },
+      {
+        "executionId": "6623aabc-fe05-47c7-abc9-df3ac8e469b7",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796357026652
+      },
+      {
+        "executionId": "6623aabc-fe05-47c7-abc9-df3ac8e469b7",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796357073050
+      }
+    ]
+  }
+}
