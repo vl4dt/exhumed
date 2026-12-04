@@ -252,5 +252,3 @@ Planning notes were drafted with AI assistance before development and then regen
 ## License
 
 AGPL-3.0. See [LICENSE](LICENSE).
-
-Commercial licenses are available for organizations that cannot accept copyleft terms.

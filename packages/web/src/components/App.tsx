@@ -117,6 +117,8 @@ export function App({ createClient }: AppProps) {
   const [state, dispatch] = useReducer(reduceRun, initialRunState);
   const [trayKey, setTrayKey] = useState(0);
   const [reading, setReading] = useState(false);
+  // True from Cancel until the next selection, Start, or Start over. The reducer keeps no trace of it.
+  const [cancelled, setCancelled] = useState(false);
   const [readError, setReadError] = useState<{ text: string; detail: string } | null>(null);
   const starting = useRef(false);
   const [previewState, setPreviewState] = useState<{
@@ -170,6 +172,7 @@ export function App({ createClient }: AppProps) {
 
   function onSelect(sel: RunSelection): void {
     setReadError(null);
+    setCancelled(false);
     dispatch({ type: 'SELECTED', sel });
   }
 
@@ -203,11 +206,13 @@ export function App({ createClient }: AppProps) {
     const runId = client().run({ format, bytes, memoBytes, stem: outputStem(file.name) });
     starting.current = false;
     setReading(false);
+    setCancelled(false);
     dispatch({ type: 'START', runId });
   }
 
   function onCancel(): void {
     client().cancel();
+    setCancelled(true);
     dispatch({ type: 'CANCEL' });
   }
 
@@ -215,6 +220,7 @@ export function App({ createClient }: AppProps) {
     // Terminate any run still in progress so no stale result can arrive.
     if (running) client().cancel();
     setReadError(null);
+    setCancelled(false);
     setTrayKey((key) => key + 1);
     dispatch({ type: 'START_OVER' });
   }
@@ -260,6 +266,7 @@ export function App({ createClient }: AppProps) {
         <RunStatus
           phase={state.phase}
           {...(file === null ? {} : { fileName: file.name })}
+          cancelled={cancelled}
           onCancel={onCancel}
         />
         {noWorker ? null : (

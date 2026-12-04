@@ -107,13 +107,13 @@ describe('live region and focus on terminal run states', () => {
     expect(liveRegion().textContent).toBe(strings.run.failed(NAME));
   });
 
-  it('cancelled: announces the selecting state and returns focus to Start', async () => {
+  it('cancelled: announces the cancellation and returns focus to Start', async () => {
     const start = await selectFile('hold');
     fireEvent.click(start);
     const cancel = await screen.findByRole('button', { name: strings.intake.cancelButton });
     expect(liveRegion().textContent).toBe(strings.run.started(NAME));
     fireEvent.click(cancel);
     await waitFor(() => expect(document.activeElement).toBe(start));
-    expect(liveRegion().textContent).toBe(strings.run.selecting);
+    expect(liveRegion().textContent).toBe(strings.run.cancelled(NAME));
   });
 });
