@@ -39,6 +39,18 @@ export function captureCli() {
   return { stdout: r.stdout.trim(), stderr: r.stderr.trim(), status: r.status };
 }
 
+/** Exit code meanings, read from the CLI's own help text (packages/cli/src/messages.ts). */
+export function exitCodeMeanings() {
+  const src = readFileSync(join(root, 'packages/cli/src/messages.ts'), 'utf8');
+  const meanings = new Map();
+  const start = src.indexOf("'Exit codes");
+  if (start < 0) return meanings;
+  for (const m of src.slice(start).matchAll(/^\s*'\s+(\d+)\s+(.+?)',?$/gm)) {
+    meanings.set(Number(m[1]), m[2].trim());
+  }
+  return meanings;
+}
+
 /**
  * Lay the single-line summary out as lines. Text is only split, never changed:
  * the summary sentences, then one written path per line, then the trailing note.
@@ -59,7 +71,8 @@ export function layoutCliOutput({ stdout, stderr, status }) {
   } else {
     lines = text.split('\n');
   }
-  lines.push(`exit code ${status}`);
+  const meaning = exitCodeMeanings().get(status);
+  lines.push(meaning === undefined ? `exit code ${status}` : `exit code ${status} (${meaning})`);
   return lines.map(escapeHtml).join('\n');
 }
 

@@ -114,6 +114,9 @@ h2 {
   overflow-wrap: anywhere;
   color: var(--color-text);
 }
+.terminal.output {
+  margin-top: 28px;
+}
 .terminal .prompt {
   color: var(--color-amber);
 }

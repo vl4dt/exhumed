@@ -78,7 +78,7 @@ Build `demo/` as a standalone Node script pipeline that narrates, records, assem
   - Add an "Automated demo video" subsection under section f with the `npm run demo:video` command, the `DEMO_VOICE` prerequisite and how to install the voice, and the output paths `demo/out/exhumed-demo.mp4`, `demo/out/exhumed-demo.srt` and `demo/out/frames/`
   - _Requirements: 8.4_
 
-- [-] 12. Run `npm run demo:video` end to end
+- [x] 12. Run `npm run demo:video` end to end
   - If the configured voice (or its fallback) is not installed, report that fact and stop; do not substitute a different voice
   - If the voice is installed, run the full pipeline once and confirm `demo/out/exhumed-demo.mp4` and `demo/out/exhumed-demo.srt` are produced, the duration is under 180 seconds, and the extracted frames in `demo/out/frames/` look correct
   - _Requirements: 1.1, 1.2, 1.3, 1.4_

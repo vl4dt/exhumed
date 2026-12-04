@@ -69,11 +69,24 @@ export function buildFfmpegArgs(webmPath, timeline, audioPaths, outPath) {
     '-ar',
     '48000',
     '-shortest',
-    '-movflags',
-    '+faststart',
-    outPath,
   );
+  const end = endSec(timeline);
+  if (end !== null) args.push('-t', end.toFixed(3));
+  args.push('-movflags', '+faststart', outPath);
   return args;
+}
+
+/** Seconds of tail kept after the last narration clip ends. */
+export const TAIL_SEC = 2.5;
+
+/**
+ * Pure. Output length: last scene start + its narration + the tail. Null for an empty timeline.
+ * @param {Array<{startSec: number, durationSec: number}>} timeline
+ * @returns {number | null}
+ */
+export function endSec(timeline) {
+  const last = timeline[timeline.length - 1];
+  return last === undefined ? null : last.startSec + last.durationSec + TAIL_SEC;
 }
 
 /**

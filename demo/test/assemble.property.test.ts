@@ -72,6 +72,12 @@ describe('buildFfmpegArgs', () => {
         });
         // no adelay beyond the per-clip ones
         expect(graph.match(/adelay=/g)).toHaveLength(timeline.length);
+        // output ends 2.5 s after the last clip ends
+        const last = timeline[timeline.length - 1];
+        expect(Number(args[args.indexOf('-t') + 1])).toBeCloseTo(
+          last.startSec + last.durationSec + 2.5,
+          3,
+        );
       }),
       { numRuns: 100 },
     );
