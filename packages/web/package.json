@@ -11,6 +11,8 @@
     "preview": "vite preview",
     "pretest": "npm run build -w @exhumed/core",
     "test": "vitest run",
+    "pretest:e2e": "npm run build -w @exhumed/core",
+    "test:e2e": "vitest run -c vitest.e2e.config.ts",
     "pretypecheck": "npm run build -w @exhumed/core",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json"
   },

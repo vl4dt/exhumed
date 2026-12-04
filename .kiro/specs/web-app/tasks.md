@@ -601,25 +601,25 @@ markers).
 - [x] 43. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 44. Write the end-to-end smoke test
-  - [~] 44.1 Add `packages/web/e2e/smoke.spec.ts` (Playwright)
+- [x] 44. Write the end-to-end smoke test
+  - [x] 44.1 Add `packages/web/e2e/smoke.spec.ts` (Playwright)
     - Builds `dist/`, serves it locally, uploads a real sample `.dbf` file, waits
       for the `RECOVERED` stamp, checks the preview table, downloads the ZIP and
       asserts it is non-empty, runs `axe-core` and asserts no serious/critical
       violation, resizes to 320px width and asserts no horizontal scroll on
       `document.body`
     - _Requirements: 14.9, 9.1, 10.1, 11.1_
-  - [~] 44.2 Add `packages/web/playwright.config.ts` and an npm script
+  - [x] 44.2 Add `packages/web/playwright.config.ts` and an npm script
         `test:e2e` in `packages/web/package.json`
     - _Requirements: 14.9_
 
-- [ ] 45. Update documentation
-  - [~] 45.1 Add a Web App section to `README.md` describing the static build, the
+- [x] 45. Update documentation
+  - [x] 45.1 Add a Web App section to `README.md` describing the static build, the
         Content-Security-Policy, the Output_Set parity with the CLI, and the
         "files never leave the browser" guarantee
     - _Requirements: 1.1, 1.2, 5.1, 5.3_
 
-- [~] 46. Final checkpoint — full verification
+- [x] 46. Final checkpoint — full verification
   - Run each of the following from the repository root, redirecting combined
     stdout/stderr to a log file under a local, gitignored `./tmp/` directory and
     echoing each command's exit code immediately after it runs, so a failure in one
@@ -655,9 +655,9 @@ markers).
   rather than duplicating fixture construction, per the `access-surfaces` precedent.
 - Property tests run a minimum of 100 iterations each and carry a comment tag of the
   form `// Feature: web-app, Property N: <title>`.
-- The Core/CLI byte-parity integration test (task 8) and any test reading
-  `samples/` live only in `packages/core/test/output-set/` (configured to the
-  `node` vitest project only) or `packages/web/e2e/`, never in a context that would
+- The Core/CLI byte-parity integration test (task 8) lives in
+  `packages/cli/test/output-set-parity.samples.test.ts`, and any test reading
+  `samples/` lives only there or in `packages/web/e2e/`, never in a context that would
   violate core's no-`Buffer`/no-`node:*` rule for its own `src/`.
 - The end-to-end Playwright suite (task 44) and the `jsdom`/`@testing-library/react`
   dependencies (tasks 22+) are listed in requirements.md's Decisions as needing user

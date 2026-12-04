@@ -127,6 +127,8 @@ function makeFakeWorker(): FakeWorker {
 const startButton = (): HTMLElement =>
   screen.getByRole('button', { name: strings.intake.startButton });
 
+// numRuns is 30 on the two full-App properties below: each run mounts the whole App and awaits an
+// error phase. The 100-run minimum is relaxed only for full-App renders.
 describe('Raw exception detail stays inside the closed detail control', () => {
   // Feature: web-app, Property 42: Raw exception detail never appears outside an opened detail control
   // **Validates: Requirements 17.7**

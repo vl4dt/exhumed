@@ -10,11 +10,11 @@ Existing tools are Windows-only, cost $299–$499, and give you no way to prove 
 
 Early development. Built for [Kiroween 2026](https://kiroween.devpost.com).
 
-## Planned surfaces
+## Surfaces
 
-- **Web app** — drag a file in, parse client-side, export CSV or SQLite
-- **CLI** — `npx exhumed inspect | export | verify`
-- **MCP server** — expose a resurrected dataset to AI agents
+- **Web app** — `packages/web`. Select a file, process it in the browser, download CSV and reports. See Web app below.
+- **CLI** — `packages/cli`. See Command line below.
+- **MCP server** — `packages/mcp`. See MCP server below.
 
 ## Scope
 
@@ -175,6 +175,65 @@ A `.dbf` file passed to `exhume_access` is refused. The error directs the caller
 ### render_report
 
 Argument: `report`. It accepts a per-table report, from `exhume_dbf` or for one Access table, and an Access file report. The file report written by the command line as `{stem}.report.json` is accepted, including its per-table `slug` field, which is ignored. The result is the plain-text report.
+
+## Web app
+
+The web app in `packages/web` processes one `.dbf`, `.mdb`, or `.accdb` file in the browser. The file is not uploaded, and nothing is stored.
+
+### Running it
+
+```
+npm run dev -w @exhumed/web
+npm run build -w @exhumed/web
+npx vite preview
+```
+
+`dev` starts the development server. `build` writes a static folder, `packages/web/dist`, which any static file server can serve. `npx vite preview`, run in `packages/web`, serves that folder locally. Opening `index.html` directly from disk (a `file://` address) may fail, because browsers can refuse to start module workers from that address. Serve the folder instead.
+
+### Inputs
+
+- One `.dbf`, `.mdb`, or `.accdb` file. The format is detected from the file contents.
+- For a `.dbf` file, an optional memo sidecar: `.dbt` or `.fpt`. An Access file has no memo file. A memo file chosen with an Access file is discarded, and the page says so.
+- A file above 32 MiB receives a note before processing. Large files use more memory and may take several minutes. The run is still permitted.
+- A file above 512 MiB is refused.
+
+### Local processing
+
+Parsing runs in a Web Worker in the browser. The app makes no network requests, sends no telemetry, and writes to no browser storage. Static tests scan the source for network and storage APIs, and a run-through test checks that no storage API is called. The reports state what was checked and what passed. They do not state that a conversion is correct.
+
+### Content-Security-Policy
+
+`packages/web/index.html` declares this policy:
+
+```
+default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'
+```
+
+`connect-src 'none'` forbids every remote connection, including `fetch` and `XMLHttpRequest`. `script-src 'self'` permits only scripts served from the app's own origin, so inline scripts do not run. Styles, fonts, images, and workers load from the same origin only. Forms, `<base>` changes, and plug-in objects are forbidden.
+
+### Output files
+
+The app produces the same file names, with the same bytes, as the command line. A test compares the two on the sample files (`packages/cli/test/output-set-parity.samples.test.ts`).
+
+- `.dbf`: `{stem}.csv`, `{stem}.report.json`, and `{stem}.report.txt`.
+- Access: `{stem}.report.json` and `{stem}.report.txt` for the file, and for each table `{stem}.{slug}.csv`, `{stem}.{slug}.report.json`, and `{stem}.{slug}.report.txt`. The naming rules are those under Output files in the Command line section.
+
+The files of the set can also be downloaded together as `{stem}.exhumed.zip`.
+
+A CSV is never offered without both of its reports.
+
+### Fonts
+
+The interface uses Spectral and Space Mono, both under the SIL Open Font License. The font files are vendored in `packages/web/src/assets/fonts/` and loaded from the app's own origin. Each family has its license file (`OFL.txt`) in its folder.
+
+### End-to-end test
+
+```
+npx playwright install chromium
+npm run test:e2e -w @exhumed/web
+```
+
+The end-to-end test needs Chromium. The first command installs it.
 
 ## Design principles
 

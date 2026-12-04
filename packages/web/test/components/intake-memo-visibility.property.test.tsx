@@ -64,6 +64,7 @@ function assertFollowsClassification(
 }
 
 describe('Property 13: the memo field follows classification alone', () => {
+  // Feature: web-app, Property 13: The memo field's presence follows classification alone
   it('shows the memo input iff the selected bytes classify as DBF, whatever the name', async () => {
     await fc.assert(
       fc.asyncProperty(arbFileDescriptor, async (descriptor) => {
@@ -78,6 +79,7 @@ describe('Property 13: the memo field follows classification alone', () => {
     );
   });
 
+  // Feature: web-app, Property 13: The memo field's presence follows classification alone
   it('ignores a misleading extension: .dbf over Access bytes, .mdb/.accdb over dBase bytes', async () => {
     await fc.assert(
       fc.asyncProperty(arbMismatch, async (mismatch) => {

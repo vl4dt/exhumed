@@ -84,6 +84,7 @@ const TEXT: Readonly<Record<Verdict, string>> = {
 };
 
 describe('Property 21: Verdict derivation', () => {
+  // Feature: web-app, Property 21: The Verdict is a total, three-way function of outcome and warning counts
   it('is total, agrees with the CLI rule, and maps to exact strings.verdict text', () => {
     fc.assert(
       fc.property(inputArb, (input) => {
@@ -100,6 +101,7 @@ describe('Property 21: Verdict derivation', () => {
     );
   });
 
+  // Feature: web-app, Property 21: The Verdict is a total, three-way function of outcome and warning counts
   it('an UNREADABLE outcome wins over any warning count', () => {
     fc.assert(
       fc.property(fileReportArb, fc.array(reportArb, { maxLength: 4 }), (file, tables) => {
@@ -114,6 +116,7 @@ describe('Property 21: Verdict derivation', () => {
     );
   });
 
+  // Feature: web-app, Property 21: The Verdict is a total, three-way function of outcome and warning counts
   it('one warning in any single table report is enough for RECOVERED_WITH_WARNINGS', () => {
     fc.assert(
       fc.property(

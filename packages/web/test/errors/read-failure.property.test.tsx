@@ -58,6 +58,7 @@ function fakeClient(): FakeHarness {
 }
 
 describe('Property 39: file-read failure', () => {
+  // Feature: web-app, Property 39: A file-read failure is reported with the file's name and the browser's reason, and starts no run
   it('App: names the file, gives the mapped reason, starts no run and allows a retry', async () => {
     await fc.assert(
       fc.asyncProperty(arbFileName, arbReadError, async (name, error) => {
@@ -86,6 +87,7 @@ describe('Property 39: file-read failure', () => {
     );
   });
 
+  // Feature: web-app, Property 39: A file-read failure is reported with the file's name and the browser's reason, and starts no run
   it('IntakeTray: a classification read that rejects reports name and reason and selects nothing', async () => {
     await fc.assert(
       fc.asyncProperty(arbFileName, arbReadError, async (name, error) => {

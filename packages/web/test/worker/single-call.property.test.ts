@@ -41,6 +41,7 @@ function runMessage(runId: number, input: RunInput): WorkerRequest {
 const arbTableIndices = fc.array(fc.nat({ max: 20 }), { minLength: 0, maxLength: 4 });
 
 describe('Property 16: parsers run exactly once per run', () => {
+  // Feature: web-app, Property 16: `exhumeDbf`/`exhumeAccess` run exactly once per run, only in the worker
   it('one run makes one parser call, and later previews make none', () => {
     fc.assert(
       fc.property(arbRunInput, arbTableIndices, (input, indices) => {
@@ -59,6 +60,7 @@ describe('Property 16: parsers run exactly once per run', () => {
     );
   });
 
+  // Feature: web-app, Property 16: `exhumeDbf`/`exhumeAccess` run exactly once per run, only in the worker
   it('one run over a sample file makes one parser call, and later previews make none', () => {
     fc.assert(
       fc.property(arbSampleRunInput, arbTableIndices, (input, indices) => {
@@ -77,6 +79,7 @@ describe('Property 16: parsers run exactly once per run', () => {
     );
   });
 
+  // Feature: web-app, Property 16: `exhumeDbf`/`exhumeAccess` run exactly once per run, only in the worker
   it('a sequence of N runs makes exactly N parser calls, with previews interleaved', () => {
     fc.assert(
       fc.property(

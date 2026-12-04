@@ -70,7 +70,7 @@ describe('row-preview arbitraries', () => {
         expect(p.rows.length).toBe(PREVIEW_LIMIT);
         expect(p.totalRowCount).toBeGreaterThan(PREVIEW_LIMIT);
       }),
-      { numRuns: 30 },
+      { numRuns: 100 },
     );
   });
 });

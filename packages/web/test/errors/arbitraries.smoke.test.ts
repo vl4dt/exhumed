@@ -38,7 +38,7 @@ describe('error arbitraries', () => {
         expect(stackLeakMarkers(err.stack ?? '').length).toBeGreaterThan(0);
         expect(err.stack).toContain('at App (');
       }),
-      { numRuns: 50 },
+      { numRuns: 100 },
     );
   });
 
@@ -49,7 +49,7 @@ describe('error arbitraries', () => {
         expect(typeof ev.message).toBe('string');
         expect(['createObjectURL', 'click']).toContain(dl.stage);
       }),
-      { numRuns: 50 },
+      { numRuns: 100 },
     );
     expect(() => String(makeThrowingToString())).toThrow();
   });

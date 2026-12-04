@@ -52,7 +52,7 @@ describe('worker arbitraries', () => {
       fc.property(arbRawRunInput, (run) => {
         expect(run.bytes).toBeInstanceOf(ArrayBuffer);
       }),
-      { numRuns: 20 },
+      { numRuns: 100 },
     );
   });
 
@@ -62,7 +62,7 @@ describe('worker arbitraries', () => {
       fc.property(arbSampleRunInput, (run) => {
         expect(classifyInput(new Uint8Array(run.bytes))).toBe(run.truth);
       }),
-      { numRuns: 10 },
+      { numRuns: 100 },
     );
   });
 

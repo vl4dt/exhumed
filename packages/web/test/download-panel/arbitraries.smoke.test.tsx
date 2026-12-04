@@ -41,19 +41,19 @@ describe('download-panel arbitraries', () => {
         expect(c.files.length).toBeGreaterThan(0);
         expect(c.files.every((f) => f.kind === 'CSV')).toBe(true);
       }),
-      { numRuns: 30 },
+      { numRuns: 100 },
     );
     fc.assert(
       fc.property(arbUnreadableDownloadCase, (c) => {
         expect(c.files.some((f) => f.kind === 'CSV')).toBe(false);
       }),
-      { numRuns: 30 },
+      { numRuns: 100 },
     );
     fc.assert(
       fc.property(arbRealDownloadCase, (c) => {
         for (const f of c.files) expect(f.name.startsWith(c.stem)).toBe(true);
       }),
-      { numRuns: 50 },
+      { numRuns: 100 },
     );
   });
 });

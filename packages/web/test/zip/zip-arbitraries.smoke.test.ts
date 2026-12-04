@@ -32,7 +32,7 @@ describe('zip arbitraries', () => {
           expect(bs).toContain('\\');
         },
       ),
-      { numRuns: 50 },
+      { numRuns: 100 },
     );
   });
 

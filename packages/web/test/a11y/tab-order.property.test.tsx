@@ -215,6 +215,7 @@ function assertTabOrder(root: ParentNode, expectTables: number | null): void {
 // ---- Property --------------------------------------------------------------------------------
 
 describe('Property 30: tab order reaches every interactive control regardless of count', () => {
+  // Feature: web-app, Property 30: Tab order reaches every interactive control regardless of count
   it('holds in the selecting and done phases for any table and diagnostic count', async () => {
     await fc.assert(
       fc.asyncProperty(arbInjection, async (injection) => {

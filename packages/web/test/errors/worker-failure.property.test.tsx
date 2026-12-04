@@ -54,6 +54,7 @@ const arbRawMessage: fc.Arbitrary<string> = fc.oneof(
 );
 
 describe('Property 40: worker failure report', () => {
+  // Feature: web-app, Property 40: A worker failure is reported with the file's name and size, and offers recovery
   it('names the file and size, keeps raw text in closed details, and offers Start over', async () => {
     await fc.assert(
       fc.asyncProperty(arbFileName, arbFileSize, arbRawMessage, async (name, size, message) => {
