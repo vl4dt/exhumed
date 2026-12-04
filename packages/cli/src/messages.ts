@@ -1,4 +1,21 @@
+import { escapeControlAndSurrogates } from '@exhumed/core';
 import type { RunOutcome } from './outcome.js';
+
+/**
+ * Formats one path for a summary line. An ordinary path is printed verbatim. A path that is
+ * empty, starts with a double quote, contains ", ", or holds control characters or lone
+ * surrogates is quoted: backslash and double quote are doubled, and control characters and
+ * lone surrogates are escaped.
+ */
+function formatPathToken(path: string): string {
+  const escaped = escapeControlAndSurrogates(path);
+  const needsQuote = path === '' || path.startsWith('"') || path.includes(', ') || escaped !== path;
+  if (!needsQuote) return path;
+  // Backslash is doubled before escaping so that a literal `\u{0A}` stays distinguishable
+  // from an escaped newline. Escaping adds no double quote, so doubling quotes afterwards is safe.
+  const body = escapeControlAndSurrogates(path.replace(/\\/gu, '\\\\')).replace(/"/gu, '""');
+  return `"${body}"`;
+}
 
 /** The one-line stdout summary: the outcome, then every path written. */
 const OUTCOME_PHRASES: Readonly<Record<RunOutcome, string>> = {
@@ -11,7 +28,7 @@ const OUTCOME_PHRASES: Readonly<Record<RunOutcome, string>> = {
 export function formatSummaryLine(outcome: RunOutcome, written: readonly string[]): string {
   const phrase = OUTCOME_PHRASES[outcome];
   if (written.length === 0) return `${phrase}. Files written: none.`;
-  return `${phrase}. Files written: ${written.join(', ')}`;
+  return `${phrase}. Files written: ${written.map(formatPathToken).join(', ')}`;
 }
 
 /** Most paths the Access summary line prints; the rest are counted. */
@@ -28,7 +45,7 @@ export function formatAccessSummaryLine(
 ): string {
   const head = `${OUTCOME_PHRASES[outcome]}. Tables recovered: ${tableCount}. Files written: ${writtenPaths.length}.`;
   if (writtenPaths.length === 0) return head;
-  const shown = writtenPaths.slice(0, ACCESS_SUMMARY_PATH_CAP).join(', ');
+  const shown = writtenPaths.slice(0, ACCESS_SUMMARY_PATH_CAP).map(formatPathToken).join(', ');
   const omitted = writtenPaths.length - ACCESS_SUMMARY_PATH_CAP;
   if (omitted <= 0) return `${head} ${shown}`;
   return `${head} ${shown}. ${omitted} further ${omitted === 1 ? 'path' : 'paths'} omitted.`;
@@ -89,7 +106,9 @@ export function versionText(version: string): string {
  * No stack trace is ever included.
  */
 export function formatUsageError(expected: string, found: string): string {
-  return `Usage error. Expected: ${stripTerminalPunctuation(expected)}. Found: ${stripTerminalPunctuation(found)}.\nRun with --help for usage.`;
+  const safeExpected = stripTerminalPunctuation(escapeControlAndSurrogates(expected));
+  const safeFound = stripTerminalPunctuation(escapeControlAndSurrogates(found));
+  return `Usage error. Expected: ${safeExpected}. Found: ${safeFound}.\nRun with --help for usage.`;
 }
 
 /** Removes trailing whitespace and sentence punctuation so the template adds exactly one period. */

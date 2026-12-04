@@ -46,41 +46,43 @@ function isFsError(value: unknown): value is FsError {
   );
 }
 
-/**
- * Reads Target_File and, when one exists beside it, its Memo_Sidecar. A missing
- * sidecar is not an error. A matched sidecar that cannot be read is omitted and
- * a note is recorded. With `skipMemo`, no directory or sidecar lookup happens
- * (Access inputs have no sidecar).
- */
-export function locateInputs(
-  targetFile: string,
-  fsAccess: FsAccess,
-  skipMemo = false,
-): LocateOutcome {
-  const dbfBytes = fsAccess.readFile(targetFile);
-  if (isFsError(dbfBytes)) {
+export type ReadTargetOutcome = { ok: true; bytes: Uint8Array } | { ok: false; reason: string };
+
+/** Reads Target_File once. An unreadable file yields a reason, never a throw. */
+export function readTarget(targetFile: string, fsAccess: FsAccess): ReadTargetOutcome {
+  const bytes = fsAccess.readFile(targetFile);
+  if (isFsError(bytes)) {
     return {
       ok: false,
-      reason: `Expected a readable file at ${targetFile}; found: ${dbfBytes.error}.`,
+      reason: `Expected a readable file at ${targetFile}; found: ${bytes.error}.`,
     };
   }
+  return { ok: true, bytes };
+}
 
+/**
+ * Finds the Memo_Sidecar beside Target_File. A missing sidecar is not an
+ * error. A matched sidecar that cannot be read is omitted and a note is
+ * recorded.
+ */
+export function locateMemo(
+  targetFile: string,
+  dbfBytes: Uint8Array,
+  fsAccess: FsAccess,
+): LocateResult {
   const notes: string[] = [];
-  if (skipMemo) {
-    return { ok: true, value: { dbfBytes, memoBytes: undefined, notes } };
-  }
   const name = basename(targetFile);
   const stem = name.slice(0, name.length - extname(name).length);
   const directory = dirname(targetFile);
 
   const entries = fsAccess.readDir(directory);
   if (isFsError(entries)) {
-    return { ok: true, value: { dbfBytes, memoBytes: undefined, notes } };
+    return { dbfBytes, memoBytes: undefined, notes };
   }
 
   const match = matchMemoCandidates(stem, entries);
   if (match.matched === null) {
-    return { ok: true, value: { dbfBytes, memoBytes: undefined, notes } };
+    return { dbfBytes, memoBytes: undefined, notes };
   }
   if (match.ambiguous) {
     notes.push(
@@ -94,7 +96,26 @@ export function locateInputs(
     notes.push(
       `Memo sidecar ${memoPath} could not be read: ${memoBytes.error}. Memo values are unavailable.`,
     );
-    return { ok: true, value: { dbfBytes, memoBytes: undefined, notes } };
+    return { dbfBytes, memoBytes: undefined, notes };
   }
-  return { ok: true, value: { dbfBytes, memoBytes, notes } };
+  return { dbfBytes, memoBytes, notes };
+}
+
+/**
+ * Reads Target_File and, unless `skipMemo`, its Memo_Sidecar. With `skipMemo`,
+ * no directory or sidecar lookup happens (Access inputs have no sidecar).
+ */
+export function locateInputs(
+  targetFile: string,
+  fsAccess: FsAccess,
+  skipMemo = false,
+): LocateOutcome {
+  const target = readTarget(targetFile, fsAccess);
+  if (!target.ok) {
+    return target;
+  }
+  if (skipMemo) {
+    return { ok: true, value: { dbfBytes: target.bytes, memoBytes: undefined, notes: [] } };
+  }
+  return { ok: true, value: locateMemo(targetFile, target.bytes, fsAccess) };
 }

@@ -1,4 +1,4 @@
-import { classifyInput, exhumeDbf } from '@exhumed/core';
+import { classifyInput, escapeControlAndSurrogates, exhumeDbf } from '@exhumed/core';
 import type { AccessExhumation } from '@exhumed/core';
 import { fileURLToPath } from 'node:url';
 import { resolveAccessOutcome } from './access-outcome.js';
@@ -8,7 +8,7 @@ import { parseCliArgs } from './args.js';
 import { dispatchExhumation } from './dispatch.js';
 import { createNodeFsAccess } from './fs-access.js';
 import type { FsAccess } from './fs-access.js';
-import { locateInputs } from './locate.js';
+import { locateMemo, readTarget } from './locate.js';
 import {
   formatAccessSummaryLine,
   formatSummaryLine,
@@ -120,29 +120,26 @@ function runUnguarded(argv: readonly string[], io: CliIo): number {
   }
 
   // Classify the target bytes before any memo lookup, so Access input never searches for a sidecar.
-  const probe = locateInputs(args.targetFile, fsAccess, true);
-  if (!probe.ok) {
-    return usageError(io, formatUsageError('a readable input file', probe.reason));
+  const target = readTarget(args.targetFile, fsAccess);
+  if (!target.ok) {
+    return usageError(io, formatUsageError('a readable input file', target.reason));
   }
 
-  if (classifyInput(probe.value.dbfBytes) === 'ACCESS') {
-    const dispatched = dispatchExhumation(probe.value.dbfBytes, undefined);
+  if (classifyInput(target.bytes) === 'ACCESS') {
+    const dispatched = dispatchExhumation(target.bytes, undefined);
     if (dispatched.format === 'ACCESS') {
       return runAccess(args.targetFile, args.options, dispatched.exhumation, io, fsAccess);
     }
   }
 
-  const located = locateInputs(args.targetFile, fsAccess);
-  if (!located.ok) {
-    return usageError(io, formatUsageError('a readable input file', located.reason));
-  }
-  for (const note of located.value.notes) io.stderr(`${note}\n`);
+  const located = locateMemo(args.targetFile, target.bytes, fsAccess);
+  for (const note of located.notes) io.stderr(`${escapeControlAndSurrogates(note)}\n`);
 
   const paths = computeOutputPaths(args.targetFile, args.options.outDir);
   const exhumation =
-    located.value.memoBytes === undefined
-      ? exhumeDbf(located.value.dbfBytes)
-      : exhumeDbf(located.value.dbfBytes, located.value.memoBytes);
+    located.memoBytes === undefined
+      ? exhumeDbf(located.dbfBytes)
+      : exhumeDbf(located.dbfBytes, located.memoBytes);
 
   const written = writeOutputSet(
     paths,
