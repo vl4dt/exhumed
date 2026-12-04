@@ -14,6 +14,7 @@ import {
   outputUnwritableError,
   outsideRootError,
   pathFailureError,
+  responseTooLargeError,
   toToolError,
   unreadableError,
 } from '../src/errors.js';
@@ -31,7 +32,7 @@ describe('fixed error templates', () => {
   const summaries = Object.entries(ERROR_SUMMARIES);
 
   it('enumerates the expected templates', () => {
-    expect(summaries.length).toBe(11);
+    expect(summaries.length).toBe(12);
     for (const [, text] of summaries) expect(text.length).toBeGreaterThan(0);
   });
 
@@ -70,6 +71,7 @@ describe('builder output', () => {
     tableNotFoundError('Invoices'),
     tableNotFoundError(7),
     notAnAccessFileError(suppliedPath),
+    responseTooLargeError(suppliedPath),
     internalError(),
   ];
 

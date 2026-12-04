@@ -7,18 +7,14 @@ import type { ServerDeps } from '../deps.js';
 import {
   notAnAccessFileError,
   pathFailureError,
+  responseTooLargeError,
   tableNotFoundError,
   unreadableError,
 } from '../errors.js';
 import { resolveRealPathWithinRoot } from '../paths.js';
-import { buildTablePreview, DEFAULT_PREVIEW_BYTE_LIMIT, MAX_PREVIEW_ROWS } from '../preview.js';
+import { buildTablePreview, MAX_PREVIEW_ROWS } from '../preview.js';
+import { fitsResponseLimit, previewRowCandidates } from '../response-size.js';
 import type { ExhumeAccessInput, ExhumeAccessOutput } from '../schemas.js';
-
-const utf8 = new TextEncoder();
-
-function byteLength(value: unknown): number {
-  return utf8.encode(JSON.stringify(value)).length;
-}
 
 type Outcome = ExhumeAccessOutput['outcome'];
 
@@ -95,6 +91,16 @@ export async function handleExhumeAccess(
   if (input.outputDir !== undefined) {
     // The whole Output_Set is written. `table` is not validated here.
     if (input.table !== undefined) notes.push(ACCESS_NOTE_TEXTS.tableSelectorIgnored);
+    // Upper bound on the real response: both counts are non-negative safe integers.
+    const bound = toResult({
+      outcome,
+      fileReport: exhumation.fileReport,
+      naming,
+      notes,
+      preview: null,
+      writtenFiles: { count: Number.MAX_SAFE_INTEGER, bytes: Number.MAX_SAFE_INTEGER },
+    });
+    if (!fitsResponseLimit(bound)) return responseTooLargeError(input.path);
     const written = await writeAccessOutputSet(deps, exhumation, {
       path: input.path,
       outputDir: input.outputDir,
@@ -115,7 +121,7 @@ export async function handleExhumeAccess(
     // Requirements 6.2 and 6.5 are silent on a file with no tables. The preview is null and no
     // table lookup is made, so a supplied `table` is not reported as unmatched.
     notes.push(ACCESS_NOTE_TEXTS.noTableRecovered);
-    return toResult({
+    const result = toResult({
       outcome,
       fileReport: exhumation.fileReport,
       naming,
@@ -123,6 +129,7 @@ export async function handleExhumeAccess(
       preview: null,
       writtenFiles: null,
     });
+    return fitsResponseLimit(result) ? result : responseTooLargeError(input.path);
   }
 
   const table = selectTable(exhumation.database.tables, input.table);
@@ -130,7 +137,7 @@ export async function handleExhumeAccess(
     // An omitted selector on a file with zero tables is not a mismatch: return the file report.
     if (input.table !== undefined) return tableNotFoundError(input.table);
     notes.push(ACCESS_NOTE_TEXTS.noTableRecovered);
-    return toResult({
+    const result = toResult({
       outcome,
       fileReport: exhumation.fileReport,
       naming,
@@ -138,27 +145,29 @@ export async function handleExhumeAccess(
       preview: null,
       writtenFiles: null,
     });
+    return fitsResponseLimit(result) ? result : responseTooLargeError(input.path);
   }
 
-  // The result is serialized twice (text block and structured content), so the preview gets
-  // half of the byte bound minus everything else.
-  const reserve = 512;
-  const base: ExhumeAccessOutput = {
-    outcome,
-    fileReport: exhumation.fileReport,
-    naming,
-    notes,
-    preview: null,
-    writtenFiles: null,
-  };
-  const limit = Math.floor(DEFAULT_PREVIEW_BYTE_LIMIT / 2) - byteLength(base) - reserve;
-  const preview = buildTablePreview(table, MAX_PREVIEW_ROWS, Math.max(0, limit));
-  if (preview.includedRows < Math.min(MAX_PREVIEW_ROWS, preview.totalRows)) {
-    notes.push(ACCESS_NOTE_TEXTS.previewReduced(preview.includedRows));
+  // Each candidate is measured as the complete result; the first that fits is returned.
+  const first = buildTablePreview(table, MAX_PREVIEW_ROWS, Number.POSITIVE_INFINITY);
+  for (const n of previewRowCandidates(first.includedRows)) {
+    const preview = buildTablePreview(table, n, Number.POSITIVE_INFINITY);
+    const candidateNotes: string[] = [...notes];
+    if (preview.includedRows < Math.min(MAX_PREVIEW_ROWS, preview.totalRows)) {
+      candidateNotes.push(ACCESS_NOTE_TEXTS.previewReduced(preview.includedRows));
+    }
+    if (preview.rowsOmitted) {
+      candidateNotes.push(ACCESS_NOTE_TEXTS.rowsOmitted(preview.includedRows, preview.totalRows));
+    }
+    const result = toResult({
+      outcome,
+      fileReport: exhumation.fileReport,
+      naming,
+      notes: candidateNotes,
+      preview,
+      writtenFiles: null,
+    });
+    if (fitsResponseLimit(result)) return result;
   }
-  if (preview.rowsOmitted) {
-    notes.push(ACCESS_NOTE_TEXTS.rowsOmitted(preview.includedRows, preview.totalRows));
-  }
-
-  return toResult({ ...base, notes, preview });
+  return responseTooLargeError(input.path);
 }

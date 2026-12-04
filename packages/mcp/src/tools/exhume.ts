@@ -3,19 +3,21 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import { tableToCsv } from '../csv.js';
 import type { ServerDeps } from '../deps.js';
-import { outputUnwritableError, pathFailureError, unreadableError } from '../errors.js';
+import {
+  outputUnwritableError,
+  pathFailureError,
+  responseTooLargeError,
+  unreadableError,
+} from '../errors.js';
 import { findMemoSidecar } from '../memo-lookup.js';
 import { checkOutputTarget, isTarget } from '../output-target.js';
 import type { OutputTarget } from '../output-target.js';
 import { resolveRealPathWithinRoot } from '../paths.js';
-import { buildTablePreview, DEFAULT_PREVIEW_BYTE_LIMIT, MAX_PREVIEW_ROWS } from '../preview.js';
+import { buildTablePreview, MAX_PREVIEW_ROWS } from '../preview.js';
+import { fitsResponseLimit, previewRowCandidates } from '../response-size.js';
 import type { ExhumeInput, ExhumeOutput } from '../schemas.js';
 
 const utf8 = new TextEncoder();
-
-function byteLength(value: unknown): number {
-  return utf8.encode(JSON.stringify(value)).length;
-}
 
 type Outcome = ExhumeOutput['outcome'];
 
@@ -132,43 +134,63 @@ export async function handleExhume(deps: ServerDeps, input: ExhumeInput): Promis
   const outcome = classify(exhumation.ok, exhumation.report.summary.warningCount);
   const notes = [...memo.notes];
 
-  let preview: ExhumeOutput['preview'] = null;
-  let writtenFile: ExhumeOutput['writtenFile'] = null;
-
   if (exhumation.ok && target === undefined) {
-    // The result is serialized twice (text block and structured content), so
-    // the preview gets half of the byte bound minus everything else.
-    const reserve = 512;
-    const base: ExhumeOutput = {
-      outcome,
-      report: exhumation.report,
-      notes,
-      preview: null,
-      writtenFile: null,
-    };
-    const limit = Math.floor(DEFAULT_PREVIEW_BYTE_LIMIT / 2) - byteLength(base) - reserve;
-    preview = buildTablePreview(exhumation.table, input.maxRows, Math.max(0, limit));
+    // Each candidate is measured as the complete result; the first that fits is returned.
     const requested = Math.min(
       MAX_PREVIEW_ROWS,
       Math.max(0, Math.floor(input.maxRows ?? MAX_PREVIEW_ROWS)),
     );
-    if (preview.includedRows < Math.min(requested, preview.totalRows)) {
-      notes.push(NOTE_TEXTS.previewReduced(preview.includedRows));
+    const first = buildTablePreview(exhumation.table, input.maxRows, Number.POSITIVE_INFINITY);
+    for (const n of previewRowCandidates(first.includedRows)) {
+      const preview = buildTablePreview(exhumation.table, n, Number.POSITIVE_INFINITY);
+      const candidateNotes: string[] = [...notes];
+      if (preview.includedRows < Math.min(requested, preview.totalRows)) {
+        candidateNotes.push(NOTE_TEXTS.previewReduced(preview.includedRows));
+      }
+      if (preview.rowsOmitted) {
+        candidateNotes.push(NOTE_TEXTS.rowsOmitted(preview.includedRows, preview.totalRows));
+      }
+      const result = toResult({
+        outcome,
+        report: exhumation.report,
+        notes: candidateNotes,
+        preview,
+        writtenFile: null,
+      });
+      if (fitsResponseLimit(result)) return result;
     }
-    if (preview.rowsOmitted) {
-      notes.push(NOTE_TEXTS.rowsOmitted(preview.includedRows, preview.totalRows));
-    }
-  } else if (exhumation.ok && target !== undefined) {
+    return responseTooLargeError(input.dbfPath);
+  }
+
+  let writtenFile: ExhumeOutput['writtenFile'] = null;
+  if (exhumation.ok && target !== undefined) {
     const data = utf8.encode(tableToCsv(exhumation.table));
+    const path = input.outputPath ?? target.writePath;
+    // Upper bound on the real response: the byte count is a non-negative safe integer.
+    const bound = toResult({
+      outcome,
+      report: exhumation.report,
+      notes,
+      preview: null,
+      writtenFile: { path, bytes: Number.MAX_SAFE_INTEGER },
+    });
+    if (!fitsResponseLimit(bound)) return responseTooLargeError(input.dbfPath);
     try {
       await deps.writeFile(target.writePath, data);
     } catch {
-      return outputUnwritableError(input.outputPath ?? target.writePath);
+      return outputUnwritableError(path);
     }
-    writtenFile = { path: input.outputPath ?? target.writePath, bytes: data.length };
+    writtenFile = { path, bytes: data.length };
   } else if (target !== undefined) {
     notes.push(NOTE_TEXTS.noFileWritten);
   }
 
-  return toResult({ outcome, report: exhumation.report, notes, preview, writtenFile });
+  const result = toResult({
+    outcome,
+    report: exhumation.report,
+    notes,
+    preview: null,
+    writtenFile,
+  });
+  return fitsResponseLimit(result) ? result : responseTooLargeError(input.dbfPath);
 }

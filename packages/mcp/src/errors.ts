@@ -32,6 +32,8 @@ export const ERROR_SUMMARIES = Object.freeze({
     'The requested table does not match any table name or zero-based index in the file. No table preview was produced. The table names are listed in the naming list of the file report. Select a table by name or by zero-based index.',
   notAnAccessFile:
     'The file is not an Access file. It was identified as a dBase file. No file was exhumed as Access. Use the dBase exhume tool for this file.',
+  responseTooLarge:
+    'The verification report for this file is larger than the 1 MiB response size limit. No result was returned and no file was written. Run the exhumed command-line tool on this file to write the full report to disk.',
   internalError: 'An internal error occurred. No result was produced.',
 } as const);
 
@@ -94,6 +96,10 @@ export function tableNotFoundError(selector: string | number): CallToolResult {
 
 export function notAnAccessFileError(suppliedPath: string): CallToolResult {
   return toToolError({ summary: ERROR_SUMMARIES.notAnAccessFile, path: suppliedPath });
+}
+
+export function responseTooLargeError(suppliedPath: string): CallToolResult {
+  return toToolError({ summary: ERROR_SUMMARIES.responseTooLarge, path: suppliedPath });
 }
 
 export function internalError(): CallToolResult {

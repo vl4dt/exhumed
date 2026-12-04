@@ -1,6 +1,6 @@
 # Implementation Plan
 
-- [~] 1. Write bug condition exploration test
+- [x] 1. Write bug condition exploration test
   - **Property 1: Bug Condition** - Exhume responses fit the 1 MiB response cap
   - **CRITICAL**: This test MUST FAIL on unfixed code - failure confirms the bug exists
   - **DO NOT attempt to fix the test or the code when it fails**
@@ -23,7 +23,7 @@
   - Mark task complete when test is written, run, and failure is documented
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
-- [~] 2. Write preservation property tests (BEFORE implementing fix)
+- [x] 2. Write preservation property tests (BEFORE implementing fix)
   - **Property 2: Preservation** - Responses within the cap are unchanged
   - **IMPORTANT**: Follow observation-first methodology
   - Create `packages/mcp/test/preview-budget-legacy.ts`, a test-only copy of the unfixed row-count rule: `buildTablePreview(table, maxRows, max(0, floor(LIMIT / 2) - byteLength(base) - 512)).includedRows`, with `base` built as each handler builds it
@@ -38,15 +38,15 @@
   - Mark task complete when tests are written, run, and passing on unfixed code
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_
 
-- [ ] 3. Fix the exhume response size bound
+- [x] 3. Fix the exhume response size bound
 
-  - [~] 3.1 Write unit tests for response measurement and the oversize error
+  - [x] 3.1 Write unit tests for response measurement and the oversize error
     - Create `packages/mcp/test/response-size.test.ts`: `responseBytes` equals the UTF-8 length of `JSON.stringify` for results holding NUL, quotes, backslashes, lone surrogates and non-ASCII text; `previewRowCandidates` for 0, 1, 46 and 50
     - In `packages/mcp/test/errors-templates.test.ts`, change the enumerated template count from 11 to 12 and add `responseTooLargeError` to the builder-output list; the tone assertions stay as they are
     - Run on unfixed code; expect failure because the module and the template do not exist yet
     - _Requirements: 2.4, 2.7_
 
-  - [~] 3.2 Add exact response measurement and the oversize error
+  - [x] 3.2 Add exact response measurement and the oversize error
     - Create `packages/mcp/src/response-size.ts` with `responseBytes`, `fitsResponseLimit` (against `DEFAULT_PREVIEW_BYTE_LIMIT`) and `previewRowCandidates`
     - In `packages/mcp/src/errors.ts`, add `ERROR_SUMMARIES.responseTooLarge` with the text from design.md and `responseTooLargeError(suppliedPath)` built with `toToolError`
     - No change to `packages/core`, `buildTablePreview`, the output schemas or `render_report`; no new dependency
@@ -56,7 +56,7 @@
     - _Preservation: Preservation Requirements from design_
     - _Requirements: 2.4, 2.7, 3.4, 3.7, 3.8_
 
-  - [~] 3.3 Fix `handleExhumeAccess` in `packages/mcp/src/tools/exhume-access.ts`
+  - [x] 3.3 Fix `handleExhumeAccess` in `packages/mcp/src/tools/exhume-access.ts`
     - Remove the 512-byte reserve, the half-of-1 MiB budget and the local `byteLength`
     - Get `n0` from `buildTablePreview(table, MAX_PREVIEW_ROWS, Number.POSITIVE_INFINITY)`; for each `n` in `previewRowCandidates(n0)`, build the preview, a fresh notes array with `previewReduced` and `rowsOmitted` under their current conditions, and the result with `toResult`; return the first that fits
     - When no candidate fits, return `responseTooLargeError(input.path)`
@@ -67,7 +67,7 @@
     - _Preservation: Preservation Requirements from design_
     - _Requirements: 2.1, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
-  - [~] 3.4 Fix `handleExhume` in `packages/mcp/src/tools/exhume.ts`
+  - [x] 3.4 Fix `handleExhume` in `packages/mcp/src/tools/exhume.ts`
     - Apply the same measured loop; get `n0` from `buildTablePreview(exhumation.table, input.maxRows, Number.POSITIVE_INFINITY)` so `maxRows` clamping is unchanged; keep the `previewReduced` condition against the requested count
     - Before `deps.writeFile`, measure the response with `writtenFile.bytes` set to `Number.MAX_SAFE_INTEGER`; if it does not fit, return `responseTooLargeError(input.dbfPath)` without writing
     - Pass the `noFileWritten` and unreadable responses through `fitsResponseLimit`
@@ -76,13 +76,13 @@
     - _Preservation: Preservation Requirements from design_
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
-  - [~] 3.5 Write integration tests through the server transport
+  - [x] 3.5 Write integration tests through the server transport
     - Create `packages/mcp/test/response-size-server.test.ts` using `createServer`, `Client` and `InMemoryTransport`, with Core replaced through `vi.mock`
     - Capture the JSON-RPC response the server sends for an escape-heavy Access preview and a DBF preview; assert `JSON.stringify(message.result)` has the same UTF-8 length as `responseBytes` of the handler result and is at most 1,048,576 bytes
     - For an oversized file report, assert the client receives the `responseTooLarge` Tool_Error and the fake file system records no writes
     - _Requirements: 2.1, 2.2, 2.4, 2.5, 2.7_
 
-  - [~] 3.6 Verify bug condition exploration test now passes
+  - [x] 3.6 Verify bug condition exploration test now passes
     - **Property 1: Expected Behavior** - Exhume responses fit the 1 MiB response cap
     - **IMPORTANT**: Re-run the SAME test from task 1 - do NOT write a new test
     - The test from task 1 encodes the expected behavior
@@ -91,7 +91,7 @@
     - **EXPECTED OUTCOME**: Test PASSES (confirms bug is fixed)
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
-  - [~] 3.7 Verify preservation tests still pass
+  - [x] 3.7 Verify preservation tests still pass
     - **Property 2: Preservation** - Responses within the cap are unchanged
     - **IMPORTANT**: Re-run the SAME tests from task 2 - do NOT write new tests
     - Run `npx vitest --run test/response-size-preservation.property.test.ts` in `packages/mcp`
@@ -99,14 +99,15 @@
     - Confirm all tests still pass after fix (no regressions)
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_
 
-- [~] 4. Verify Property 14 at a high run count
+- [x] 4. Verify Property 14 at a high run count
   - Run Property 14 once with `P14_NUM_RUNS=1000 npx vitest --run test/exhume-access-preview.property.test.ts` in `packages/mcp`; it must pass
   - Run the recorded-seed replays from task 1 in the same session; they must pass
   - Do not weaken any Property 14 assertion; if an assertion looks wrong, stop and ask
   - Record the run count, the seed fast-check printed and the duration in the task notes
+  - Verification notes: Property 14 ran with `P14_NUM_RUNS=1000`: the predicate executed 1000 times (counter inside the predicate, requested 1000), fast-check seed 585705980, 1 test, exit 0, property duration 1894 ms, vitest duration 2.37s (log `packages/mcp/tmp/m4b-2.log`). The test now passes an explicit random seed to `fc.assert` with `verbose: 1` and logs `P14 executed=… requested=… seed=… duration_ms=…` once at the end. `numRuns()` reads the env var inside the test body, vitest workers inherit the environment, so the earlier 2.3 s run used the same plumbing. The replays in `test/response-size-bound.property.test.ts` passed 20 of 20 (exit 0, duration 4.36s; log `packages/mcp/tmp/m4-2.log`). No Property 14 assertion was changed.
   - _Requirements: 2.1, 2.3, 2.7_
 
-- [~] 5. Checkpoint - Ensure all tests pass
+- [x] 5. Checkpoint - Ensure all tests pass
   - Run `npm test -w @exhumed/core`, `npm test -w exhumed`, `npm test -w @exhumed/mcp` and `npm test -w @exhumed/web`
   - Run `npm run typecheck`, `npx eslint .` and `npx prettier --check .` from the repository root
   - Ensure all tests pass, ask the user if questions arise.
