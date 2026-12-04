@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
+import { AppErrorBoundary } from './components/AppErrorBoundary.js';
 import './theme/tokens.css';
 import './theme/base.css';
 import './theme/texture.css';
@@ -12,7 +13,9 @@ const container = document.getElementById('root');
 if (container !== null) {
   createRoot(container).render(
     <StrictMode>
-      <App />
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
     </StrictMode>,
   );
 }

@@ -4,6 +4,8 @@ import { outputStem } from '@exhumed/core';
 import type { AccessFileReport } from '@exhumed/core';
 import { useEffect, useId, useReducer, useRef, useState } from 'react';
 import type { JSX, RefObject } from 'react';
+import { describeThrown, thrownName } from '../model/describe-thrown.js';
+import { printable } from '../model/printable.js';
 import { initialRunState, reduceRun } from '../model/run-state.js';
 import type { RunResult, RunSelection } from '../model/run-state.js';
 import { sizeCheck } from '../model/size-check.js';
@@ -15,6 +17,7 @@ import { createWorkerClient } from '../worker/client.js';
 import type { WorkerClient } from '../worker/client.js';
 import type { WorkerResponse } from '../worker/handler.js';
 import { DownloadPanel } from './DownloadPanel.js';
+import { ErrorDetail } from './ErrorDetail.js';
 import { Footer } from './Footer.js';
 import { IntakeTray } from './IntakeTray.js';
 import { ReportView } from './ReportView.js';
@@ -114,7 +117,7 @@ export function App({ createClient }: AppProps) {
   const [state, dispatch] = useReducer(reduceRun, initialRunState);
   const [trayKey, setTrayKey] = useState(0);
   const [reading, setReading] = useState(false);
-  const [readError, setReadError] = useState<string | null>(null);
+  const [readError, setReadError] = useState<{ text: string; detail: string } | null>(null);
   const starting = useRef(false);
   const [previewState, setPreviewState] = useState<{
     runId: number;
@@ -126,7 +129,7 @@ export function App({ createClient }: AppProps) {
 
   // 14.4: focus moves on a phase transition only. Never on initial load or during selection.
   const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
-  const failureRef = useRef<HTMLParagraphElement | null>(null);
+  const failureRef = useRef<HTMLDivElement | null>(null);
   const startRef = useRef<HTMLButtonElement | null>(null);
   const previousPhase = useRef(state.phase);
   useEffect(() => {
@@ -185,10 +188,16 @@ export function App({ createClient }: AppProps) {
         readName = memoFile.name;
         memoBytes = await memoFile.arrayBuffer();
       }
-    } catch {
+    } catch (thrown) {
       starting.current = false;
       setReading(false);
-      setReadError(strings.errors.readFailed(readName));
+      setReadError({
+        text: strings.errors.readFailedWithReason(
+          printable(readName),
+          printable(strings.errors.readReason(thrownName(thrown))),
+        ),
+        detail: describeThrown(thrown),
+      });
       return;
     }
     const runId = client().run({ format, bytes, memoBytes, stem: outputStem(file.name) });
@@ -242,11 +251,15 @@ export function App({ createClient }: AppProps) {
         <IntakeTray key={trayKey} onChange={onSelect} disabled={running || noWorker} />
         {file === null ? null : <SizeAdvisory name={file.name} size={file.size} />}
         {noWorker ? <p role="alert">{strings.run.noWorkerSupport}</p> : null}
-        {readError === null ? null : <p role="alert">{readError}</p>}
+        {readError === null ? null : (
+          <div role="alert">
+            <p>{readError.text}</p>
+            <ErrorDetail detail={readError.detail} />
+          </div>
+        )}
         <RunStatus
           phase={state.phase}
           {...(file === null ? {} : { fileName: file.name })}
-          {...(state.phase === 'failed' ? { message: state.message } : {})}
           onCancel={onCancel}
         />
         {noWorker ? null : (
@@ -271,9 +284,10 @@ export function App({ createClient }: AppProps) {
           />
         ) : null}
         {state.phase === 'failed' ? (
-          <p ref={failureRef} tabIndex={-1} className="app-failure">
-            {state.message}
-          </p>
+          <div ref={failureRef} role="alert" tabIndex={-1} className="app-failure">
+            <p>{strings.errors.workerFailedFor(printable(state.file.name), state.file.size)}</p>
+            <ErrorDetail detail={state.message} />
+          </div>
         ) : null}
         {state.phase === 'done' || state.phase === 'failed' ? (
           <button type="button" className="btn app-start-over" onClick={onStartOver}>

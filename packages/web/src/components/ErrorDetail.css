@@ -1,0 +1,11 @@
+.error-detail {
+  margin-block-start: 0.5rem;
+}
+
+.error-detail__text {
+  margin: 0.5rem 0 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

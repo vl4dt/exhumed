@@ -6,8 +6,11 @@
 import { classifyInput } from '@exhumed/core';
 import { useRef, useState } from 'react';
 import type { ChangeEvent, DragEvent } from 'react';
+import { describeThrown, thrownName } from '../model/describe-thrown.js';
+import { printable } from '../model/printable.js';
 import { strings } from '../strings.js';
 import type { DetectedFormat } from '../strings.js';
+import { ErrorDetail } from './ErrorDetail.js';
 import './IntakeTray.css';
 
 export interface IntakeSelection {
@@ -26,7 +29,7 @@ export interface IntakeTrayProps {
 const CLASSIFY_BYTES = 19;
 const EMPTY: IntakeSelection = { file: null, memoFile: null, format: null };
 
-type Notice = 'multiple' | 'readFailed' | null;
+type Notice = 'multiple' | null;
 
 /** The extension as written, without the dot. Empty when the name has no dot. */
 function extensionOf(name: string): string {
@@ -44,7 +47,7 @@ function mismatches(extension: string, format: DetectedFormat): boolean {
 export function IntakeTray({ onChange, disabled = false }: IntakeTrayProps) {
   const [selection, setSelection] = useState<IntakeSelection>(EMPTY);
   const [notice, setNotice] = useState<Notice>(null);
-  const [failedName, setFailedName] = useState('');
+  const [readFailure, setReadFailure] = useState<{ text: string; detail: string } | null>(null);
   const [discardedMemo, setDiscardedMemo] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const current = useRef<IntakeSelection>(EMPTY);
@@ -70,12 +73,19 @@ export function IntakeTray({ onChange, disabled = false }: IntakeTrayProps) {
     try {
       const head = new Uint8Array(await file.slice(0, CLASSIFY_BYTES).arrayBuffer());
       format = classifyInput(head);
-    } catch {
+    } catch (thrown) {
       if (ticket !== sequence.current) return;
-      setFailedName(file.name);
-      setNotice('readFailed');
+      setNotice(null);
+      setReadFailure({
+        text: strings.errors.readFailedWithReason(
+          printable(file.name),
+          printable(strings.errors.readReason(thrownName(thrown))),
+        ),
+        detail: describeThrown(thrown),
+      });
       return;
     }
+    setReadFailure(null);
     if (ticket !== sequence.current) return;
     const previous = current.current;
     const discard = previous.memoFile !== null && format === 'ACCESS';
@@ -180,10 +190,13 @@ export function IntakeTray({ onChange, disabled = false }: IntakeTrayProps) {
         {notice === 'multiple' && (
           <p className="intake-tray__note">{strings.intake.multipleFiles}</p>
         )}
-        {notice === 'readFailed' && (
-          <p className="intake-tray__note">{strings.errors.readFailed(failedName)}</p>
-        )}
       </div>
+      {readFailure !== null && (
+        <div role="alert" className="intake-tray__note">
+          <p>{readFailure.text}</p>
+          <ErrorDetail detail={readFailure.detail} />
+        </div>
+      )}
     </div>
   );
 }

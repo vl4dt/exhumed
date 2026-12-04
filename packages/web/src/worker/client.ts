@@ -31,6 +31,27 @@ const POST_FAILED = strings.errors.workerPostFailed;
 const defaultFactory: WorkerFactory = () =>
   new Worker(new URL('./exhume.worker.ts', import.meta.url), { type: 'module' });
 
+/**
+ * Technical detail for a worker error event: the fixed sentence, then the event's message,
+ * file name and position. Shown only inside the closed detail element (requirement 17.7).
+ */
+function describeErrorEvent(event: unknown): string {
+  try {
+    if (typeof event !== 'object' || event === null) return WORKER_FAILED;
+    const fields = event as Record<string, unknown>;
+    const lines: string[] = [WORKER_FAILED];
+    if (typeof fields.message === 'string' && fields.message !== '') lines.push(fields.message);
+    if (typeof fields.filename === 'string' && fields.filename !== '') {
+      const line = typeof fields.lineno === 'number' ? `:${String(fields.lineno)}` : '';
+      const column = typeof fields.colno === 'number' ? `:${String(fields.colno)}` : '';
+      lines.push(`${fields.filename}${line}${column}`);
+    }
+    return lines.join('\n');
+  } catch {
+    return WORKER_FAILED;
+  }
+}
+
 export function createWorkerClient(
   onMessage: (msg: WorkerResponse) => void,
   factory: WorkerFactory = defaultFactory,
@@ -60,7 +81,7 @@ export function createWorkerClient(
       created.onerror = (event: ErrorEvent): void => {
         // Keep the failure inside the page; the event would otherwise reach window.onerror.
         if (typeof event.preventDefault === 'function') event.preventDefault();
-        if (worker === created) fail(WORKER_FAILED);
+        if (worker === created) fail(describeErrorEvent(event));
       };
       created.onmessageerror = (): void => {
         if (worker === created) fail(MESSAGE_UNREADABLE);

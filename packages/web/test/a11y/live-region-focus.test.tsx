@@ -95,13 +95,16 @@ describe('live region and focus on terminal run states', () => {
     expect(liveRegion().getAttribute('aria-live')).toBe('polite');
   });
 
-  it('failed: announces the failure with its message and focuses the message', async () => {
+  it('failed: announces the failure without the raw message and focuses the alert', async () => {
     const start = await selectFile('error');
     fireEvent.click(start);
-    const message = await screen.findByText('Worker failed.', { selector: 'p[tabindex]' });
+    // The alert replaced the old `p[tabindex]` failure paragraph (task 40.6). The raw message
+    // now sits only inside the closed detail element, so it is not in the live region.
+    const message = await screen.findByRole('alert');
     await waitFor(() => expect(document.activeElement).toBe(message));
     expect(message.getAttribute('tabindex')).toBe('-1');
-    expect(liveRegion().textContent).toBe(`${strings.run.failed(NAME)} Worker failed.`);
+    expect(message.textContent).toContain('Worker failed.');
+    expect(liveRegion().textContent).toBe(strings.run.failed(NAME));
   });
 
   it('cancelled: announces the selecting state and returns focus to Start', async () => {

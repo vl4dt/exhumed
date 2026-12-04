@@ -286,8 +286,33 @@ export const strings = {
     workerPostFailed: 'The file could not be sent to the background worker.',
     runFailed: 'The file could not be processed. No result was produced.',
     previewUnavailable: 'No table is available for that preview request.',
-    readFailed: (name: string): string =>
-      `${name} could not be read from disk. Select the file again.`,
+    /** `name` and `reason` arrive already passed through printable. */
+    readFailedWithReason: (name: string, reason: string): string =>
+      `${name} could not be read. ${reason} No run was started. Select the file again.`,
+    /** Dry sentence for a DOMException name. Unknown names get a generic sentence. */
+    readReason: (errorName: string): string => {
+      switch (errorName) {
+        case 'NotReadableError':
+          return 'The browser reported that the file is not readable. It may be locked by another program or stored on a drive that is no longer connected.';
+        case 'NotFoundError':
+          return 'The browser reported that the file was not found. It may have been moved, renamed or deleted after it was selected.';
+        case 'SecurityError':
+          return 'The browser reported a security restriction on the file.';
+        case 'AbortError':
+          return 'The browser reported that the read was cancelled before it finished.';
+        default:
+          return 'The browser gave a reason that is not recognised. The technical detail lists it.';
+      }
+    },
+    technicalDetail: 'Technical detail',
+    unknownReason: 'No reason could be read from the failure.',
+    unexpected:
+      'The page stopped because of an unexpected failure. No result was produced. Reload the page and select the file again.',
+    /** `name` arrives already passed through printable. */
+    workerFailedFor: (name: string, size: number): string =>
+      `Processing stopped for ${name}. Size: ${formatSize(size)}. No result was produced. If memory ran out, the command-line program can process larger files. Select Start over to choose a file again.`,
+    /** `reason` arrives already passed through printable. */
+    downloadReason: (reason: string): string => `Reason given: ${reason}`,
     outputSetFailed: (tables: number, reports: number): string =>
       `The output files were not produced. Tables found: ${formatCount(tables)}. Table reports found: ${formatCount(reports)}. The two counts must be equal.`,
     zipFailed: (reason: ZipLimitReason): string =>

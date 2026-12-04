@@ -2459,6 +2459,11 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796338753079
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344327750
       }
     ],
     "40.1 Add `packages/web/test/errors/arbitraries.ts`": [
@@ -2471,6 +2476,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325199253
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344343806
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344457133
       }
     ],
     "40.2 Write the file-read-failure property test": [
@@ -2483,6 +2498,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325199296
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344472088
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344660901
       }
     ],
     "40.3 Write the worker-failure property test": [
@@ -2495,6 +2520,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325199340
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344472178
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344661322
       }
     ],
     "40.4 Write the download-failure property test": [
@@ -2507,6 +2542,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325199381
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344472634
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344662189
       }
     ],
     "40.5 Write the no-raw-stack-trace property test": [
@@ -2519,6 +2564,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325199433
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344473092
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344662808
       }
     ],
     "40.6 Implement the error-message wiring in `App.tsx` (file-read try/catch,": [
@@ -2531,6 +2586,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325199513
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344680151
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344998051
       }
     ],
     "40.7 Implement a top-level React error boundary around `<App />`": [
@@ -2543,6 +2608,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325199552
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796344998599
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796345119986
       }
     ],
     "40.8 Write a unit test for the unreadable-memo-sidecar case using a real": [
@@ -2555,6 +2630,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325199593
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796345120315
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796345225750
       }
     ],
     "41. Checkpoint — ensure all tests pass": [
@@ -2567,6 +2652,11 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796325199632
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796345226242
       }
     ],
     "42.1 Write `packages/web/test/build/build-output.test.ts`": [
@@ -2836,6 +2926,13 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796338719699
+      }
+    ],
+    "40. Build error-handling surfaces": [
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796345225874
       }
     ]
   }

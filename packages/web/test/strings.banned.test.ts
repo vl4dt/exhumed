@@ -165,7 +165,19 @@ const ARGS: Readonly<Record<string, ArgSpec>> = {
   'download.tableGroupLabel': spec([[0], [12]], fc.tuple(countArb)),
   'download.csvWithheld': spec([['clients.csv'], ['ledger.orders.csv']], fc.tuple(nameArb)),
   'errors.downloadFailed': spec([['clients.csv']], fc.tuple(nameArb)),
-  'errors.readFailed': spec([['clients.dbf']], fc.tuple(nameArb)),
+  'errors.readFailedWithReason': spec(
+    [
+      ['clients.dbf', 'The browser reported a security restriction on the file.'],
+      ['日本語.dbf', 'x'],
+    ],
+    fc.tuple(nameArb, nameArb),
+  ),
+  'errors.readReason': spec(
+    [['NotReadableError'], ['NotFoundError'], ['SecurityError'], ['AbortError'], ['Other']],
+    fc.tuple(fc.oneof(fc.constantFrom('NotReadableError', 'NotFoundError', 'AbortError'), nameArb)),
+  ),
+  'errors.workerFailedFor': spec([['clients.dbf', 2048]], fc.tuple(nameArb, sizeArb)),
+  'errors.downloadReason': spec([['Failed to execute createObjectURL']], fc.tuple(nameArb)),
   'errors.outputSetFailed': spec([[2, 1]], fc.tuple(countArb, countArb)),
   'errors.zipFailed': spec([['TOO_MANY_ENTRIES'], ['DUPLICATE_NAME']], fc.tuple(zipReasonArb)),
   'errors.zipReason': spec([['UNSAFE_NAME'], ['ARCHIVE_TOO_LARGE']], fc.tuple(zipReasonArb)),

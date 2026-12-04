@@ -5,8 +5,11 @@
 import { useState } from 'react';
 import type { JSX } from 'react';
 import type { OutputFile, OutputFileKind } from '@exhumed/core';
+import { describeThrown, thrownReason } from '../model/describe-thrown.js';
+import { printable } from '../model/printable.js';
 import { strings } from '../strings.js';
 import { buildZip } from '../zip/writer.js';
+import { ErrorDetail } from './ErrorDetail.js';
 import './DownloadPanel.css';
 
 export interface DownloadPanelProps {
@@ -82,18 +85,25 @@ function startDownload(bytes: Uint8Array, mediaType: string, name: string): void
 }
 
 export function DownloadPanel({ files, stem }: DownloadPanelProps): JSX.Element {
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ text: string; detail: string | null } | null>(null);
   const encoder = new TextEncoder();
   const groups = buildGroups(files);
   const offered = groups.flatMap((g) => g.offered);
   const archiveName = `${stem}.exhumed.zip`;
 
+  function reportFailure(name: string, thrown: unknown): void {
+    setMessage({
+      text: `${strings.errors.downloadFailed(printable(name))} ${strings.errors.downloadReason(printable(thrownReason(thrown)))}`,
+      detail: describeThrown(thrown),
+    });
+  }
+
   function downloadFile(file: OutputFile): void {
     setMessage(null);
     try {
       startDownload(encoder.encode(file.text), MEDIA_TYPE[file.kind], file.name);
-    } catch {
-      setMessage(strings.errors.downloadFailed(file.name));
+    } catch (thrown) {
+      reportFailure(file.name, thrown);
     }
   }
 
@@ -101,13 +111,13 @@ export function DownloadPanel({ files, stem }: DownloadPanelProps): JSX.Element 
     setMessage(null);
     const built = buildZip(offered.map((f) => ({ name: f.name, bytes: encoder.encode(f.text) })));
     if (!built.ok) {
-      setMessage(strings.errors.zipFailed(built.reason));
+      setMessage({ text: strings.errors.zipFailed(built.reason), detail: null });
       return;
     }
     try {
       startDownload(built.bytes, ZIP_MEDIA_TYPE, archiveName);
-    } catch {
-      setMessage(strings.errors.downloadFailed(archiveName));
+    } catch (thrown) {
+      reportFailure(archiveName, thrown);
     }
   }
 
@@ -155,9 +165,10 @@ export function DownloadPanel({ files, stem }: DownloadPanelProps): JSX.Element 
         </button>
       )}
       {message === null ? null : (
-        <p role="alert" className="download-panel__alert">
-          {message}
-        </p>
+        <div role="alert" className="download-panel__alert">
+          <p>{message.text}</p>
+          {message.detail === null ? null : <ErrorDetail detail={message.detail} />}
+        </div>
       )}
     </div>
   );

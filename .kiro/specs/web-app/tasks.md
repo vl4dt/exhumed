@@ -542,42 +542,42 @@ markers).
       appears in `packages/web/package.json`
     - _Requirements: 15.11_
 
-- [-] 39. Checkpoint — ensure all tests pass
+- [x] 39. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 40. Build error-handling surfaces
-  - [~] 40.1 Add `packages/web/test/errors/arbitraries.ts`
+- [x] 40. Build error-handling surfaces
+  - [x] 40.1 Add `packages/web/test/errors/arbitraries.ts`
     - Generated file names, size values, failure-reason strings, and Error-like
       objects with hostile message/stack text
     - _Requirements: 17.2, 17.3, 17.4, 17.6, 17.7_
-  - [~] 40.2 Write the file-read-failure property test
+  - [x] 40.2 Write the file-read-failure property test
     - **Property 39: A file-read failure is reported with the file's name and the
       browser's reason, and starts no run**
     - **Validates: Requirements 17.2**
-  - [~] 40.3 Write the worker-failure property test
+  - [x] 40.3 Write the worker-failure property test
     - **Property 40: A worker failure is reported with the file's name and size,
       and offers recovery**
     - **Validates: Requirements 17.3, 17.4**
-  - [~] 40.4 Write the download-failure property test
+  - [x] 40.4 Write the download-failure property test
     - **Property 41: A download-creation failure names the file and the reason,
       without crashing the app**
     - **Validates: Requirements 17.6**
-  - [~] 40.5 Write the no-raw-stack-trace property test
+  - [x] 40.5 Write the no-raw-stack-trace property test
     - **Property 42: Raw exception detail never appears outside an opened detail
       control**
     - **Validates: Requirements 17.7**
-  - [~] 40.6 Implement the error-message wiring in `App.tsx` (file-read try/catch,
+  - [x] 40.6 Implement the error-message wiring in `App.tsx` (file-read try/catch,
         worker `onerror`, download try/catch) and a togglable technical-detail
         element
     - _Requirements: 17.2, 17.3, 17.4, 17.6, 17.7_
-  - [~] 40.7 Implement a top-level React error boundary around `<App />`
+  - [x] 40.7 Implement a top-level React error boundary around `<App />`
     - _Requirements: 17.7_
-  - [~] 40.8 Write a unit test for the unreadable-memo-sidecar case using a real
+  - [x] 40.8 Write a unit test for the unreadable-memo-sidecar case using a real
         damaged memo fixture, asserting the main table is kept and the warning
         appears through `ReportView`
     - _Requirements: 17.8_
 
-- [~] 41. Checkpoint — ensure all tests pass
+- [x] 41. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 42. Build output tests and finish accessibility/visual coverage
