@@ -1,0 +1,458 @@
+{
+  "pbtResults": {
+    "2.2 Write property test for voice resolution": {
+      "status": "passed",
+      "lastRunTimestamp": 1796404121750
+    },
+    "3.2 Write property test for the linter": {
+      "status": "passed",
+      "lastRunTimestamp": 1796404139803
+    },
+    "4.2 Write property test for timeline non-overlap": {
+      "status": "passed",
+      "lastRunTimestamp": 1796404139956
+    },
+    "5.2 Write property test for SRT timestamps and cues": {
+      "status": "passed",
+      "lastRunTimestamp": 1796404160151
+    },
+    "7.3 Write property test for the adelay filter argument": {
+      "status": "passed",
+      "lastRunTimestamp": 1796404481650
+    },
+    "7.4 Write property test for stream checks": {
+      "status": "passed",
+      "lastRunTimestamp": 1796404494194
+    }
+  },
+  "executionHistory": {
+    "1. Set up the `demo/` folder, narration data and gitignore entries": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403936886
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403959301
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404012195
+      }
+    ],
+    "2.1 Write `demo/lib/voice.mjs` with `parseInstalledVoices` and `resolveVoice`, reading `DEMO_VOICE` with default \"Ava (Premium)\" and fallback \"Zoe (Premium)\", substituting the fallback only when the default (not an explicit `DEMO_VOICE`) is missing": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403936955
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404017005
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404069402
+      }
+    ],
+    "3.1 Write `demo/lib/lint.mjs` with the banned-term list and `lintScene`/`lintNarration`": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403936985
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404018000
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404070463
+      }
+    ],
+    "4.1 Write `demo/lib/timeline.mjs` with `computeTimeline`": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403937012
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404018999
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404071902
+      }
+    ],
+    "5.1 Write `demo/lib/srt.mjs` with `formatSrtTimestamp`, `splitCaptionLines` and `buildSrt`": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403937076
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404019921
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404072472
+      }
+    ],
+    "6. Checkpoint - ensure pure-module tests pass": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403937103
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404224044
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404280394
+      }
+    ],
+    "7.1 Write `demo/lib/assemble.mjs`'s `buildAdelayArgs` (pure) plus the `assemble` function that shells out to `ffmpeg` to mix, normalize, transcode and mux": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403937128
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404281879
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404438179
+      }
+    ],
+    "7.2 Write `demo/lib/verify.mjs`'s `checkStreams` (pure) plus `extractFrame`, and the duration-limit check used by `record.mjs`": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403937153
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404283380
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404438903
+      }
+    ],
+    "8.1 Write `demo/lib/narrate.mjs`'s `renderScene`, spawning `say` and `ffprobe` per scene": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403937190
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404284381
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404440403
+      }
+    ],
+    "8.2 Write the local HTML cards under `demo/lib/cards/` (title, closing, cli, mcp, kiro-story), styled from `packages/web/src/theme/`, and the script that captures real CLI output for the CLI card by running the built `packages/cli/dist/bin.js` against `samples/access/jackcess/testV2007.accdb`": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403937233
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404285577
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404441303
+      }
+    ],
+    "8.3 Write `demo/lib/recorder.mjs`: build and serve the web app with `vite preview`, launch Chromium with `recordVideo` at 1920x1080 (device scale factor 1), inject the cursor-dot overlay, drive each scene's `actions` (file selection via `setInputFiles` for PEOPLE.DBF/FPT, testV2007.accdb and SHOWDATA.DBF, Start, the verification report scroll, the ZIP download, Cancel and its status text), wait at least each scene's narration duration plus a 400 ms pad, record each scene's actual start offset, enforce a 60-second timeout per expected element, and always stop the preview server": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403937258
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404448522
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796405166853
+      }
+    ],
+    "9. Checkpoint - ensure all unit and property tests pass": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403937284
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796405167219
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796405252627
+      }
+    ],
+    "10. Wire the end-to-end pipeline in `demo/record.mjs`": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403937307
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796405252715
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796411321339
+      }
+    ],
+    "11. Document the automated demo video in `docs/DEMO.md`": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403937332
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796411321439
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796411390073
+      }
+    ],
+    "12. Run `npm run demo:video` end to end": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403937382
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796416636698
+      }
+    ],
+    "2.2 Write property test for voice resolution": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403947937
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404076833
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404174084
+      }
+    ],
+    "2.3 Write unit test of `parseInstalledVoices` against a captured sample of real `say -v '?'` output": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403948134
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404080547
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404174887
+      }
+    ],
+    "3.2 Write property test for the linter": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403949126
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404077828
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404175282
+      }
+    ],
+    "3.3 Write unit tests checking the narration file's scene ids/order and the spelled-out pronunciations": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403950168
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404178153
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404223368
+      }
+    ],
+    "4.2 Write property test for timeline non-overlap": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403951135
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404078826
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404176782
+      }
+    ],
+    "5.2 Write property test for SRT timestamps and cues": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403952132
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404079827
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404177277
+      }
+    ],
+    "7.3 Write property test for the adelay filter argument": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403955940
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404445581
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796405165077
+      }
+    ],
+    "7.4 Write property test for stream checks": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796403956047
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404447081
+      },
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796405165209
+      }
+    ],
+    "2. Implement voice resolution": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404069427
+      }
+    ],
+    "3. Implement the narration linter": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404070495
+      }
+    ],
+    "4. Implement timeline computation": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404071928
+      }
+    ],
+    "5. Implement SRT generation": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404072497
+      }
+    ],
+    "7. Implement ffmpeg argument building and the stream-check verifier": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796404438968
+      }
+    ],
+    "8. Implement narration rendering and the recorder": [
+      {
+        "executionId": "3e5fcef5-2034-498c-b819-c86bbdc92836",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796405166879
+      }
+    ]
+  }
+}

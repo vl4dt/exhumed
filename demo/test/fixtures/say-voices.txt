@@ -1,0 +1,21 @@
+Albert              en_US    # Hello! My name is Albert.
+Bad News            en_US    # Hello! My name is Bad News.
+Bells               en_US    # Hello! My name is Bells.
+Daniel (English (UK)) en_GB    # Hello! My name is Daniel.
+Eddy (German (Germany)) de_DE    # Hallo! Ich heiße Eddy.
+Eddy (English (UK)) en_GB    # Hello! My name is Eddy.
+Eddy (Japanese (Japan)) ja_JP    # こんにちは! 私の名前はEddyです。
+Eddy (Chinese (China mainland)) zh_CN    # 你好！我叫Eddy。
+Flo (English (UK))  en_GB    # Hello! My name is Flo.
+Flo (English (US))  en_US    # Hello! My name is Flo.
+Fred                en_US    # Hello! My name is Fred.
+Good News           en_US    # Hello! My name is Good News.
+Jester              en_US    # Hello! My name is Jester.
+Kathy               en_US    # Hello! My name is Kathy.
+Samantha (English (US)) en_US    # Hello! My name is Samantha.
+Trinoids            en_US    # Hello! My name is Trinoids.
+Ava (Premium)       en_US    # Hello! My name is Ava.
+Organ               en_US    # Hello! My name is Organ.
+Ralph               en_US    # Hello! My name is Ralph.
+Flo (Korean (South Korea)) ko_KR    # 안녕하세요. 제 이름은 Flo입니다.
+Grandma (French (Canada)) fr_CA    # Bonjour! Je m’appelle Grandma.

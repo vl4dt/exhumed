@@ -12,3 +12,5 @@ nohup.out
 # .kiro MUST stay committed — do NOT add it here.
 # The Kiroween 2026 rules disqualify submissions that gitignore .kiro/.
 tmp/
+demo/out/
+demo/.scratch/

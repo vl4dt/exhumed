@@ -550,13 +550,13 @@ Speak plainly and in the same dry tone as the product. Do not describe the produ
 Bookkeepers and IT providers hold client data in dBase and Access files. Microsoft retired Access 2021 on 2026-10-13. The files still have to be moved, once, and the person moving them has to know what was lost. Show the title screen.
 
 **0:20 to 0:45. Privacy first.**
-Open the preview with DevTools on the Network tab and "Disable cache" checked. Reload and point out that only same-address requests appear. Say that client files are confidential and that nothing leaves the machine. Show the line `connect-src 'none'` in view-source if time allows. Switch the Network tab to "Offline" and say that the next step works without a connection.
+Open the preview with DevTools on the Network tab and "Disable cache" checked. Reload and point out that only same-address requests appear. Say that client files are confidential and that the network tab listed only requests to the local server. Say that the page policy sets `connect-src` to `none`, so the browser refuses outside connections, and that files are processed in the browser. Show the line `connect-src 'none'` in view-source if time allows. Switching the Network tab to "Offline" before the next step is optional; the automated video does not do it.
 
 **0:45 to 1:35. The web walkthrough.**
 Select `samples/access/jackcess/testV2007.accdb` and click "Start". Show the stamp, RECOVERED WITH WARNINGS, and explain it: one warning, about the file's internal catalog. Scroll the "Verification report": row counts, a checksum per column, the checks. Click Table1, then Table2, to show that each table has its own report and preview. Click "Download testV2007.exhumed.zip, 14 files in one archive". Say that a table is never offered without its reports.
 
 **1:35 to 1:55. Honesty.**
-Click "Start over" and select `samples/dbf/codebase/SHOWDATA.DBF`. Show the four warnings by code. Say that the product reports a damaged file loudly and does not present it as clean.
+Click "Start over" and select `samples/dbf/codebase/SHOWDATA.DBF`. Show the four warnings by code. Say that the product reports a damaged file loudly and does not present it as clean. The automated video then starts a run on `samples/dbf/natural-earth/ne_110m_admin_0_countries.dbf` and cancels it, to show that the status line says so and the selected files are kept.
 
 **1:55 to 2:15. Parity.**
 Show Terminal with the command on `testV2007.accdb` and the summary line "Tables recovered: 4. Files written: 14." Then show Kiro with the MCP server and prompt 1 or prompt 3. Say that the web app, the command line and the MCP server produce the same files.
@@ -593,6 +593,36 @@ Say what the product sells: fidelity and proof. State the limits in one sentence
 - Kiro file tree, expanded to `.kiro/specs` and `.kiro/steering`.
 - An empty Downloads folder.
 - This guide, for reference. Keep it off the recorded screen.
+
+### Automated demo video
+
+The repository can produce the demo video without a manual recording. The narration text is in `demo/narration.json`; the script in this section follows it.
+
+```
+DEMO_VOICE="Ava (Premium)" npm run demo:video
+```
+
+What the script does: it builds the web app, records a scripted Chromium walkthrough, narrates each scene with the macOS voice, and mixes picture and sound with ffmpeg. Nothing leaves the machine.
+
+Prerequisites:
+
+- macOS, with the narration voice installed. `DEMO_VOICE` names the voice. If it is unset, the script uses "Ava (Premium)" and falls back to "Zoe (Premium)" only when Ava is not installed. A voice named in `DEMO_VOICE` is never replaced; if it is missing, the script stops and says so.
+- To install a voice: System Settings > Accessibility > Spoken Content > System voice > Manage Voices > English > Ava (Premium) or Zoe (Premium).
+- `ffmpeg` and `ffprobe` on the PATH.
+- The Playwright browser, installed once with `npx playwright install chromium`.
+- Optional: `DEMO_RATE`, the speaking rate in words per minute, an integer from 1 to 1000. If it is unset, the voice keeps its natural rate.
+
+Runtime: a few minutes.
+
+Output:
+
+| Path                        | Content                                       |
+| --------------------------- | --------------------------------------------- |
+| `demo/out/exhumed-demo.mp4` | The video with narration                      |
+| `demo/out/exhumed-demo.srt` | Captions                                      |
+| `demo/out/frames/`          | Frames extracted from the video, for checking |
+
+Two notes on the Cancel scene. It uses `samples/dbf/natural-earth/ne_110m_admin_0_countries.dbf`. The sample runs end quickly, so the recorder briefly holds back the worker script so that the run is still in progress when Cancel is clicked. The product code is not changed. Check the extracted frames before publishing the video.
 
 ## g. Presentation outline for judges
 

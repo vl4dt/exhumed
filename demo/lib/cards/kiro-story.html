@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Exhumed: built with Kiro</title>
+    <style>
+      /*CSS*/
+    </style>
+  </head>
+  <body>
+    <h2>Built with Kiro</h2>
+    <ul class="list">
+      <li>
+        <span class="k">{{SPEC_COUNT}} specs</span> in .kiro/specs: requirements, design, tasks
+      </li>
+      <li>
+        <span class="k">{{STEERING_COUNT}} steering files</span> in .kiro/steering:
+        {{STEERING_NAMES}}
+      </li>
+      <li>
+        <span class="k">Property-based tests</span> with fast-check in {{PBT_COUNT}} test files
+      </li>
+      <li><span class="k">MCP server</span> for Kiro, alongside the CLI and web app</li>
+    </ul>
+  </body>
+</html>

@@ -1,0 +1,63 @@
+[
+  {
+    "id": "title",
+    "text": "Exhumed recovers data from abandoned database files, and reports what was checked. Microsoft retired Access 2021 on October thirteenth, twenty twenty-six.",
+    "actions": ["card:title"]
+  },
+  {
+    "id": "problem",
+    "text": "Bookkeepers and I-T providers hold client data in D-B-F and Access files. Those files have to be moved once, and the person moving them has to know what was lost. Exhumed produces a table, and a verification report.",
+    "actions": ["card:title"]
+  },
+  {
+    "id": "privacy",
+    "text": "Client files are confidential. The recording browser logged every request this page made, and all went to the local server. The page policy sets connect-src to none, so the browser refuses outside connections. Files are processed in this browser.",
+    "actions": ["goto:app", "devtools:network"]
+  },
+  {
+    "id": "access-walkthrough",
+    "text": "Select a dot accdb file and press Start. The stamp reads recovered with warnings. There is one warning, and it concerns the file's internal catalog, not a user table. The report lists row counts, a checksum for each column, and every check that ran. Each table has its own report and preview. The download is one archive of fourteen files. A table is never offered without its reports.",
+    "actions": [
+      "select:testV2007.accdb",
+      "click:start",
+      "wait:stamp",
+      "scroll:diagnostics",
+      "show:zip"
+    ]
+  },
+  {
+    "id": "damaged-file",
+    "text": "Now a damaged D-B-F file. Exhumed returns the four rows it could read and lists four warnings, each with a code and a byte offset. A damaged file is reported as damaged. It is not presented as clean.",
+    "actions": ["select:SHOWDATA.DBF", "click:start", "wait:stamp", "scroll:diagnostics"]
+  },
+  {
+    "id": "cancel",
+    "text": "A run can be cancelled while it is in progress. The status line says so, and the selected files are kept.",
+    "actions": [
+      "select:ne_110m_admin_0_countries.dbf",
+      "click:start",
+      "click:cancel",
+      "wait:cancelled-status"
+    ]
+  },
+  {
+    "id": "cli",
+    "text": "The C-L-I reads the same file. Its summary line states four tables recovered, and fourteen files written.",
+    "actions": ["card:cli"]
+  },
+  {
+    "id": "mcp",
+    "text": "The M-C-P server gives Kiro three tools: exhume D-B-F, exhume Access, and render report. The web app, the C-L-I and the M-C-P server write the same files.",
+    "actions": ["card:mcp"]
+  },
+  {
+    "id": "kiro-story",
+    "text": "The project was built with Kiro. Each feature has a spec. Four steering files act as hard rules. Property-based tests come before the parsers. One bugfix spec found that a warning blamed on a user table came from the system catalog, so it now has its own code.",
+    "actions": ["card:kiro-tree"]
+  },
+  {
+    "id": "closing",
+    "text": "Exhumed offers fidelity and proof. It is read-only, it reads Access tables only, and it does not open encrypted files. Reports state what was checked. They do not claim correctness.",
+    "actions": ["card:closing"]
+  }
+]
