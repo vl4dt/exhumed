@@ -580,25 +580,25 @@ markers).
 - [x] 41. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 42. Build output tests and finish accessibility/visual coverage
-  - [~] 42.1 Write `packages/web/test/build/build-output.test.ts`
+- [x] 42. Build output tests and finish accessibility/visual coverage
+  - [x] 42.1 Write `packages/web/test/build/build-output.test.ts`
     - Runs `vite build`, asserts `dist/` contains exactly one HTML entry plus
       JS/CSS/font/image assets, and that no built file contains a remote
       `http://`/`https://` URL outside a source-crediting comment
     - _Requirements: 18.5, 1.5_
-  - [~] 42.2 Write `packages/web/test/a11y/a11y-controls.test.ts`
+  - [x] 42.2 Write `packages/web/test/a11y/a11y-controls.test.tsx`
     - Keyboard-simulates Tab/Enter/Space across a representative multi-table
       rendered state
     - _Requirements: 14.1_
-  - [~] 42.3 Write `packages/web/test/static/no-storage-writes.test.ts`
+  - [x] 42.3 Write `packages/web/test/static/no-storage-writes.test.ts`
     - Spies on `localStorage`/`sessionStorage`/`indexedDB`/`document.cookie`/Cache
       API across a full fake-worker run
     - _Requirements: 1.7_
-  - [~] 42.4 Write `packages/web/test/static/footer-present.test.ts`
+  - [x] 42.4 Write `packages/web/test/static/footer-present.test.ts`
     - One assertion per `RunState` phase
     - _Requirements: 1.6_
 
-- [~] 43. Checkpoint — ensure all tests pass
+- [x] 43. Checkpoint — ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 44. Write the end-to-end smoke test

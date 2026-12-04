@@ -81,8 +81,19 @@ describe('built index.html', () => {
     outDir = await mkdtemp(join(tmpdir(), 'exhumed-csp-'));
     await run(
       process.execPath,
-      [viteBin, 'build', '--config', configFile, '--outDir', outDir, '--emptyOutDir'],
-      { cwd: webRoot },
+      // --bypass-lock: build-output.test.ts builds concurrently; each uses its own outDir.
+      [
+        viteBin,
+        'build',
+        '--config',
+        configFile,
+        '--outDir',
+        outDir,
+        '--emptyOutDir',
+        '--bypass-lock',
+      ],
+      // Vitest sets NODE_ENV=test; inherited, it would bundle React's development build.
+      { cwd: webRoot, env: { ...process.env, NODE_ENV: 'production' } },
     );
     builtHtml = await readFile(join(outDir, 'index.html'), 'utf8');
   }, 120_000);

@@ -40,8 +40,11 @@ interface SectionProps {
 
 function Section({ heading, children }: SectionProps): JSX.Element {
   const id = useId();
+  // role="group": the file report and the selected-table report repeat these headings, and
+  // repeated region names fail axe landmark-unique. Requirement 14.5 asks for landmarks only
+  // for the header, main content and footer.
   return (
-    <section className="report-view__section" aria-labelledby={id}>
+    <section className="report-view__section" role="group" aria-labelledby={id}>
       <h4 id={id} className="report-view__heading">
         {heading}
       </h4>
