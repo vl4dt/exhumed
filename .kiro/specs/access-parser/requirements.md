@@ -341,6 +341,12 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 - R4.11 IF a catalog row has a null or non-numeric `Flags` or `ParentId`, THEN THE parser SHALL
   treat that value as `0` for classification and SHALL emit `MDB_CATALOG_ROW_UNREADABLE`
   (warning) with expected `a numeric Flags/ParentId` and found the value read.
+- R4.12 WHEN the system catalog `MSysObjects` holds a deleted row slot with no recoverable bytes
+  (the condition of R6.13), THEN THE parser SHALL emit exactly one `MDB_CATALOG_DELETED_SLOT_EMPTY`
+  warning at the offset of the first such slot, with expected "a deleted record with recoverable
+  bytes" and found "<n> empty deleted slots", SHALL keep it in the file-wide warnings, and SHALL
+  NOT emit `MDB_DELETED_SLOT_EMPTY` for the catalog. No user table owns a catalog slot, so the
+  warning is not listed in any `AccessTable.diagnostics`.
 
 ## R5. Table definition (TDEF) parsing
 
@@ -432,8 +438,9 @@ exhumeAccess(bytes: Uint8Array): AccessExhumation
 - R6.13 WHEN a Row slot has the deleted flag (`0x8000`) set and its body is shorter than its flags
   need (zero bytes, or the overflow flag `0x4000` with fewer than 4 bytes for the pointer), THEN
   the parser SHALL NOT return the slot as a Row, SHALL NOT count it as a deleted Row, and SHALL
-  emit exactly one `MDB_DELETED_SLOT_EMPTY` warning per table at the offset of the first such slot,
-  with expected "a deleted record with recoverable bytes" and found "<n> empty deleted slots". A
+  emit exactly one `MDB_DELETED_SLOT_EMPTY` warning per user table at the offset of the first
+  such slot, listed in that table's diagnostics. The system catalog `MSysObjects` is decoded with
+  the same row reader and follows R4.12 instead. The warning has expected "a deleted record with recoverable bytes" and found "<n> empty deleted slots". A
   slot without the deleted flag whose overflow pointer is unreadable keeps
   `MDB_OVERFLOW_ROW_UNREADABLE` (R6.7).
 

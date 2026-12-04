@@ -128,6 +128,8 @@ function readTable(
   });
   diagnostics.push(...pages.diagnostics);
 
+  // Empty deleted slots of this user table raise MDB_DELETED_SLOT_EMPTY into this table's own
+  // diagnostics. The system catalog is decoded in access/catalog.ts and raises its own code.
   const decoded = decodeTable(src, header, pages.pageNumbers, plans, {
     value: head.declaredRowCount,
     offset: head.declaredRowCountOffset,

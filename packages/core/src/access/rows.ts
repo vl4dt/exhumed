@@ -777,8 +777,11 @@ function targetKey(pageNumber: number, rowNumber: number): string {
  * row of its own whatever its deleted flag says, so a relocated row is returned once and never
  * counted as deleted (R6.11, R6.12). Slots no pointer names are ordinary rows, and deleted ones
  * are returned with `deleted: true`. A deleted slot with no recoverable bytes is not a row; one
- * MDB_DELETED_SLOT_EMPTY warning per table counts them. The declared row count is compared with the rows found and
- * never drives iteration (R5.7).
+ * warning per decoded object counts them. The warning concerns the object being decoded. A user
+ * table raises MDB_DELETED_SLOT_EMPTY (the default). The system catalog MSysObjects, which the
+ * parser decodes with this same reader, raises the code its caller selects through
+ * `emptyDeletedCode` (MDB_CATALOG_DELETED_SLOT_EMPTY). The selector changes the code only. The
+ * declared row count is compared with the rows found and never drives iteration (R5.7).
  */
 export function decodeTable(
   src: Source,
@@ -786,6 +789,7 @@ export function decodeTable(
   dataPages: readonly number[],
   columns: readonly RowColumnPlan[],
   declared?: DeclaredRowCount,
+  emptyDeletedCode: DiagnosticCode = 'MDB_DELETED_SLOT_EMPTY',
 ): DecodeTableResult {
   const diagnostics: Diagnostic[] = [];
   const rows: DecodedRow[] = [];
@@ -857,7 +861,7 @@ export function decodeTable(
     diagnostics.push(
       makeDiag(
         src,
-        'MDB_DELETED_SLOT_EMPTY',
+        emptyDeletedCode,
         firstEmptyDeletedAt,
         'a deleted record with recoverable bytes',
         `${emptyDeleted} empty deleted slots`,

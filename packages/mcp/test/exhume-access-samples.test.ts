@@ -30,6 +30,8 @@ import { handleExhumeAccess } from '../src/tools/exhume-access.js';
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const samplesDir = join(repoRoot, 'samples', 'access');
 
+const CATALOG_CODE = 'MDB_CATALOG_DELETED_SLOT_EMPTY';
+
 type McpOutcome = ExhumeAccessOutput['outcome'];
 
 interface Sample {
@@ -75,7 +77,7 @@ const samples: Sample[] = [
     file: 'jackcess/overflowTestV2000.mdb',
     tables: { Table1: 7 },
     outcome: 'recovered_with_warnings',
-    codes: ['MDB_DELETED_SLOT_EMPTY'],
+    codes: ['MDB_CATALOG_DELETED_SLOT_EMPTY'],
   },
   {
     file: 'jackcess/testTurkishV2003.mdb',
@@ -87,7 +89,7 @@ const samples: Sample[] = [
     file: 'jackcess/testV2007.accdb',
     tables: { Table1: 2, Table2: 0, Table3: 0, Table4: 0 },
     outcome: 'recovered_with_warnings',
-    codes: ['MDB_DELETED_SLOT_EMPTY'],
+    codes: ['MDB_CATALOG_DELETED_SLOT_EMPTY'],
   },
   {
     file: 'jackcess/testEmoticonsV2010.accdb',
@@ -99,7 +101,11 @@ const samples: Sample[] = [
     file: 'jackcess/unsupportedFieldsTestV2007.accdb',
     tables: { Test: 3 },
     outcome: 'recovered_with_warnings',
-    codes: ['MDB_COLUMN_TYPE_UNKNOWN', 'MDB_COLUMN_TYPE_UNSUPPORTED', 'MDB_DELETED_SLOT_EMPTY'],
+    codes: [
+      'MDB_COLUMN_TYPE_UNKNOWN',
+      'MDB_COLUMN_TYPE_UNSUPPORTED',
+      'MDB_CATALOG_DELETED_SLOT_EMPTY',
+    ],
   },
 ];
 
@@ -187,6 +193,11 @@ describe('exhume_access on every Access sample', () => {
         // File-level diagnostics are a subset of the expected codes; table-level codes are
         // checked in the outputDir case, where the table reports are on disk.
         for (const d of out.fileReport.diagnostics) expect(sample.codes).toContain(d.code);
+        // The catalog code is listed once, at file level only.
+        const fileCodes = out.fileReport.diagnostics.map((d) => d.code);
+        const catalogCount = fileCodes.filter((c) => c === CATALOG_CODE).length;
+        expect(catalogCount).toBe(sample.codes.includes(CATALOG_CODE) ? 1 : 0);
+        expect(fileCodes).not.toContain('MDB_DELETED_SLOT_EMPTY');
         const tableDiagnostics = out.fileReport.tables.reduce((n, t) => n + t.diagnosticCount, 0);
         if (sample.codes.length === 0) {
           expect(tableDiagnostics + out.fileReport.diagnostics.length).toBe(0);
@@ -229,7 +240,11 @@ describe('exhume_access on every Access sample', () => {
             const report = JSON.parse(
               readFileSync(join(outputDir, `${stem}.${entry.slug}.report.json`), 'utf8'),
             ) as ParsedTableReport;
-            for (const d of report.diagnostics) codes.add(d.code);
+            for (const d of report.diagnostics) {
+              expect(d.code).not.toBe(CATALOG_CODE);
+              expect(d.code).not.toBe('MDB_DELETED_SLOT_EMPTY');
+              codes.add(d.code);
+            }
           }
           expect([...codes].sort()).toEqual([...sample.codes].sort());
         }

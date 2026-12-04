@@ -273,6 +273,11 @@ export function findTablesContainer(
 /**
  * Finds MSysObjects' Data_Pages through its owned-pages usage map (pointer at the TDEF offset
  * that follows the real-index count, 55 for Jet4) and decodes the planned columns.
+ *
+ * MSysObjects is the file's internal list of tables, not a user table. It is decoded with the
+ * same row reader as user tables, but an empty deleted slot found here is raised as
+ * MDB_CATALOG_DELETED_SLOT_EMPTY and appended to the file-wide `warnings`. No user table owns it,
+ * so it never appears in a table's diagnostics.
  */
 function decodeCatalogRows(
   src: Source,
@@ -297,7 +302,14 @@ function decodeCatalogRows(
   warnings.push(...pages.diagnostics);
   const declaredCount: DeclaredRowCount = { value: declared, offset: pointerOffset };
   void declaredCount;
-  const decoded = decodeTable(src, header, pages.pageNumbers, plans);
+  const decoded = decodeTable(
+    src,
+    header,
+    pages.pageNumbers,
+    plans,
+    undefined,
+    'MDB_CATALOG_DELETED_SLOT_EMPTY',
+  );
   warnings.push(...decoded.diagnostics);
   return decoded.rows;
 }

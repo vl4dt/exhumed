@@ -330,6 +330,36 @@ describe('writeAccess, Jet4 fixed table', () => {
   });
 });
 
+describe('writeAccess, catalogEmptyDeleted', () => {
+  it('appends empty deleted overflow slots to the MSysObjects data page', () => {
+    const spec: AccessSpec = { ...baseSpec(), catalogEmptyDeleted: 3 };
+    const r = writeAccess(spec);
+    expect(r.problems).toEqual([]);
+    const f = r.bytes;
+    // MSysObjects owns the data pages whose TDEF pointer is page 2.
+    const pages = Array.from({ length: f.length / PAGE }, (_, n) => n).filter(
+      (n) => u8(page(f, n), 0) === 0x01 && u32(page(f, n), 4) === 2,
+    );
+    expect(pages.length).toBe(1);
+    const p = page(f, pages[0] ?? 0);
+    // Tables container row, one user table row, then the three empty slots.
+    expect(u16(p, 12)).toBe(5);
+    for (let i = 2; i < 5; i++) {
+      expect(rowSlot(p, i).flags).toBe(0xc000);
+      expect(rowSlot(p, i).bytes.length).toBe(0);
+    }
+    expect(rowSlot(p, 1).flags).toBe(0);
+  });
+
+  it('writes no empty slot in the catalog by default', () => {
+    const f = writeAccess(baseSpec()).bytes;
+    const n = Array.from({ length: f.length / PAGE }, (_, k) => k).find(
+      (k) => u8(page(f, k), 0) === 0x01 && u32(page(f, k), 4) === 2,
+    );
+    expect(u16(page(f, n ?? 0), 12)).toBe(2);
+  });
+});
+
 describe('writeAccess, other forms and engines', () => {
   it('writes an inline Long_Value with tag 0x80 and the content after the header', () => {
     const spec: AccessSpec = {

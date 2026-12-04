@@ -69,6 +69,30 @@ describe('explanation registry', () => {
   });
 });
 
+describe('deleted slot explanations', () => {
+  const table = EXPLANATIONS.MDB_DELETED_SLOT_EMPTY;
+  const catalog = EXPLANATIONS.MDB_CATALOG_DELETED_SLOT_EMPTY;
+
+  it('registers the catalog code with its own entry', () => {
+    expect(CODES.MDB_CATALOG_DELETED_SLOT_EMPTY.severity).toBe('warning');
+    expect(catalog).not.toBe(table);
+    expect(catalog.meaning).not.toBe(table.meaning);
+  });
+
+  it('explains the catalog entry as the internal list of tables, not as a table', () => {
+    const text = `${catalog.meaning} ${catalog.effect} ${catalog.action}`.toLowerCase();
+    expect(text).toContain('internal list of tables');
+    expect(text).not.toContain('per table');
+    expect(catalog.action.toLowerCase()).toContain('no action');
+  });
+
+  it('explains the table entry as deleted rows of that table', () => {
+    expect(table.meaning.toLowerCase()).toContain('this table');
+    expect(table.meaning.toLowerCase()).toContain('deleted rows');
+    expect(`${table.meaning} ${table.effect} ${table.action}`).not.toContain('internal list');
+  });
+});
+
 describe('explanationFor', () => {
   it('returns the registered entry for every registered code', () => {
     for (const code of Object.keys(CODES)) {

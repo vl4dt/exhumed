@@ -1070,6 +1070,9 @@ export function writeAccess(spec: AccessSpec): AccessWriteResult {
       };
     }),
   };
+  for (let i = 0; i < (spec.catalogEmptyDeleted ?? 0); i++) {
+    catalogSpec.rows.push({ deleted: true, emptyDeletedOverflow: true, cells: [] });
+  }
   catalogJob.rowCount = catalogSpec.rows.length;
 
   // ---- Data pages ----

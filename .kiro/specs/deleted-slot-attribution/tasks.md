@@ -1,6 +1,6 @@
 # Implementation Plan
 
-- [-] 1. Write bug condition exploration test
+- [x] 1. Write bug condition exploration test
   - **Property 1: Bug Condition** - Catalog empty deleted slots carry their own code at file level
   - **CRITICAL**: This test MUST FAIL on unfixed code. Failure confirms the bug exists
   - **DO NOT attempt to fix the test or the code when it fails**
@@ -19,7 +19,7 @@
   - Mark task complete when the test is written, run, and the failure is documented
   - _Requirements: 1.1, 1.2, 1.3, 2.1, 2.2, 2.3_
 
-- [~] 2. Write preservation property tests (BEFORE implementing fix)
+- [x] 2. Write preservation property tests (BEFORE implementing fix)
   - **Property 2: Preservation** - Everything else in the reports is unchanged
   - **Property 3: Attribution** - Empty deleted slots of a user table stay in that table's report
   - **IMPORTANT**: Follow observation-first methodology
@@ -34,9 +34,9 @@
   - Mark task complete when tests are written, run, and passing on unfixed code
   - _Requirements: 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
-- [ ] 3. Fix for the catalog deleted-slot code and explanations
+- [x] 3. Fix for the catalog deleted-slot code and explanations
 
-  - [~] 3.1 Implement the fix in core
+  - [x] 3.1 Implement the fix in core
     - Add an optional code selector to `decodeTable` in `packages/core/src/access/rows.ts`, defaulting to `MDB_DELETED_SLOT_EMPTY`. Offset, expected and found stay the same
     - Pass `MDB_CATALOG_DELETED_SLOT_EMPTY` from `decodeCatalogRows` in `packages/core/src/access/catalog.ts`
     - Register `MDB_CATALOG_DELETED_SLOT_EMPTY` in `packages/core/src/codes.ts` (warning, requirement `R4.12`). Rename and reuse no existing code
@@ -49,14 +49,14 @@
     - _Preservation: Property 2 from design_
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
-  - [~] 3.2 Update the core unit tests that name the code
+  - [x] 3.2 Update the core unit tests that name the code
     - `packages/core/test/codes/access.test.ts`: keep the `MDB_DELETED_SLOT_EMPTY` user-table trigger and add a trigger for `MDB_CATALOG_DELETED_SLOT_EMPTY`, so every code in `codes.ts` has a test that triggers it
     - `packages/core/test/access/rows-empty-deleted.test.ts`: add a case for the code selector
     - `packages/core/test/report/explanations.test.ts` and the `render-access*` tests: cover the new entry, and update any pinned explanation text or code list
     - Assert on `Diagnostic.code` only
     - _Requirements: 2.1, 2.3, 2.4, 2.5_
 
-  - [~] 3.3 Add real-sample regression tests in the CLI package
+  - [x] 3.3 Add real-sample regression tests in the CLI package
     - Create `packages/cli/test/access-catalog-deleted-slot.test.ts`. Core cannot read `samples/`, so the real files are read here
     - For `jackcess/overflowTestV2000.mdb`, `testV2007.accdb` and `unsupportedFieldsTestV2007.accdb`: assert one `MDB_CATALOG_DELETED_SLOT_EMPTY` at file level, no deleted-slot code in any per-table report, the `MDB_COLUMN_TYPE_UNKNOWN` and `MDB_COLUMN_TYPE_UNSUPPORTED` codes still in the `Test` table report, exit code 1, and each diagnostic offset within the file length
     - Assert on `Diagnostic.code` only
@@ -64,26 +64,26 @@
     - Build core first (`npm run build -w packages/core`) if the CLI tests import core from `dist`
     - _Requirements: 2.1, 2.2, 3.1, 3.6_
 
-  - [~] 3.4 Update the MCP and web tests that pin the code
+  - [x] 3.4 Update the MCP and web tests that pin the code
     - `packages/mcp/test/exhume-access-samples.test.ts` (lines 78, 90, 102): change the three code lists to the new code and assert file-level placement
     - Run `packages/web` tests and the MCP tests, and update any test that lists the old code for these samples. No source change is expected in `packages/cli/src`, `packages/mcp/src` or `packages/web/src`
     - Document the byte changes in the commit message: CLI `<stem>.report.json` and `<stem>.report.txt`, the MCP `fileReport` and the web file-level report change for files with catalog empty slots. Per-table reports, CSV, DBF output and exit codes do not
     - _Requirements: 2.2, 3.1, 3.4, 3.6_
 
-  - [~] 3.5 Verify bug condition exploration test now passes
+  - [x] 3.5 Verify bug condition exploration test now passes
     - **Property 1: Expected Behavior** - Catalog empty deleted slots carry their own code at file level
     - **IMPORTANT**: Re-run the SAME test from task 1. Do NOT write a new test
     - **EXPECTED OUTCOME**: Test PASSES (confirms bug is fixed)
     - _Requirements: 2.1, 2.2, 2.3_
 
-  - [~] 3.6 Verify preservation tests still pass
+  - [x] 3.6 Verify preservation tests still pass
     - **Property 2: Preservation** - Everything else in the reports is unchanged
     - **Property 3: Attribution** - Empty deleted slots of a user table stay in that table's report
     - **IMPORTANT**: Re-run the SAME tests from task 2. Do NOT write new tests
     - **EXPECTED OUTCOME**: Tests PASS (confirms no regressions)
     - _Requirements: 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
-- [~] 4. Checkpoint - Ensure all tests pass
+- [x] 4. Checkpoint - Ensure all tests pass
   - Run `vitest --run` in `packages/core`, `packages/cli`, `packages/mcp` and `packages/web`
   - Run `npm run test:browser -w packages/core` (golden-file tests in browser and edge runtimes)
   - Run `npm run typecheck` (tsc, all workspaces)

@@ -1,5 +1,23 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "1. Write bug condition exploration test": {
+      "status": "passed",
+      "failingExample": "[\"JET3\",[],1] (engine, tables, catalog empty slots): file-level has MDB_DELETED_SLOT_EMPTY, not MDB_CATALOG_DELETED_SLOT_EMPTY. Mixed: [\"JET3\",[{\"values\":[],\"emptySlots\":0}],0,1,1]",
+      "lastRunTimestamp": 1796348093298
+    },
+    "2. Write preservation property tests (BEFORE implementing fix)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796348224606
+    },
+    "3.5 Verify bug condition exploration test now passes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796348861176
+    },
+    "3.6 Verify preservation tests still pass": {
+      "status": "passed",
+      "lastRunTimestamp": 1796348901621
+    }
+  },
   "executionHistory": {
     "1. Write bug condition exploration test": [
       {
@@ -11,6 +29,11 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796347890146
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348111919
       }
     ],
     "2. Write preservation property tests (BEFORE implementing fix)": [
@@ -18,6 +41,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796347878777
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348112610
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348244974
       }
     ],
     "3.1 Implement the fix in core": [
@@ -25,6 +58,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796347878866
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348245089
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348433785
       }
     ],
     "3.2 Update the core unit tests that name the code": [
@@ -32,6 +75,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796347878919
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348443492
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348581667
       }
     ],
     "3.3 Add real-sample regression tests in the CLI package": [
@@ -39,6 +92,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796347878948
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348591931
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348698637
       }
     ],
     "3.4 Update the MCP and web tests that pin the code": [
@@ -46,6 +109,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796347878977
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348699477
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348827616
       }
     ],
     "3.5 Verify bug condition exploration test now passes": [
@@ -53,6 +126,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796347879008
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348828358
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348875961
       }
     ],
     "3.6 Verify preservation tests still pass": [
@@ -60,6 +143,16 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796347879040
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348876741
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348914714
       }
     ],
     "4. Checkpoint - Ensure all tests pass": [
@@ -67,6 +160,23 @@
         "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
         "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
         "timestamp": 1796347879073
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348915444
+      },
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796349117183
+      }
+    ],
+    "3. Fix for the catalog deleted-slot code and explanations": [
+      {
+        "executionId": "18428596-05d2-4db5-816e-88c2d0436a0b",
+        "chatSessionId": "sess_6b2634b4-f7e2-48e1-82ab-e4a104df0e5b",
+        "timestamp": 1796348914744
       }
     ]
   }

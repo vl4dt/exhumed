@@ -70,7 +70,10 @@ export const CODES = {
   MDB_TDEF_TABLE_TYPE_UNKNOWN: { severity: 'warning', buffer: 'dbf', requirement: 'R5.8' },
   MDB_ROW_BOUNDS_INVALID: { severity: 'warning', buffer: 'dbf', requirement: 'R6.5' },
   MDB_OVERFLOW_ROW_UNREADABLE: { severity: 'warning', buffer: 'dbf', requirement: 'R6.7' },
+  // Empty deleted slots in a user table (reported in that table's diagnostics).
   MDB_DELETED_SLOT_EMPTY: { severity: 'warning', buffer: 'dbf', requirement: 'R6.13' },
+  // Empty deleted slots in the system catalog MSysObjects (reported at file level).
+  MDB_CATALOG_DELETED_SLOT_EMPTY: { severity: 'warning', buffer: 'dbf', requirement: 'R4.12' },
   MDB_COLUMN_TYPE_UNKNOWN: { severity: 'warning', buffer: 'dbf', requirement: 'R7.2' },
   MDB_COLUMN_TYPE_UNSUPPORTED: { severity: 'warning', buffer: 'dbf', requirement: 'R7.3' },
   MDB_DATETIME_INVALID: { severity: 'warning', buffer: 'dbf', requirement: 'R9.3' },

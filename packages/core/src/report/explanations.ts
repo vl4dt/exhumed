@@ -415,10 +415,17 @@ export const EXPLANATIONS: Readonly<Record<DiagnosticCode, Explanation>> = {
   },
   MDB_DELETED_SLOT_EMPTY: {
     meaning:
-      'The file holds one or more deleted rows whose contents were overwritten, so no data remains for them.',
+      'This table holds one or more deleted rows whose contents were overwritten, so no data remains for them.',
     effect:
-      'These deleted rows were not returned, because they have no data. One warning is raised per table.',
+      'These deleted rows were not returned, because they have no data. One warning is listed in the report of each table that has such rows.',
     action: 'No action is needed unless the deleted rows were expected to hold data.',
+  },
+  MDB_CATALOG_DELETED_SLOT_EMPTY: {
+    meaning:
+      "The file's internal list of tables holds one or more deleted entries whose contents were overwritten, so no data remains for them.",
+    effect:
+      'No table data is affected and nothing was left out of the output. This warning belongs to the file and is not listed in any table report.',
+    action: 'No action is needed.',
   },
   MDB_COLUMN_TYPE_UNKNOWN: {
     meaning: 'A column has a type code that this tool does not recognize.',

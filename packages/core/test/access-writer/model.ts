@@ -250,6 +250,12 @@ export interface AccessSpec {
    * default ParentIds are 0.
    */
   omitTablesContainer?: boolean;
+  /**
+   * Number of empty deleted slots (`emptyDeletedOverflow`, R6.13) appended to MSysObjects after
+   * its catalog rows. They carry the deleted and overflow flags and a zero-length body, as
+   * Jackcess files hold. Defaults to 0.
+   */
+  catalogEmptyDeleted?: number;
 }
 
 export interface AccessWriteResult {

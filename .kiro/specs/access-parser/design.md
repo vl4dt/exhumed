@@ -534,8 +534,11 @@ export function decodeTable(
   start offset equals the previous slot's), so no pointer exists. In pass 2 `decodeTable` treats a
   deleted slot whose body is zero bytes, or overflow-flagged with fewer than 4 bytes, as holding
   nothing recoverable: it returns no row for it, does not count it as deleted, and emits one
-  `MDB_DELETED_SLOT_EMPTY` warning per table at the first such slot's offset (found: "<n> empty
-  deleted slots"). Non-deleted slots with an unreadable pointer still emit
+  warning per decoded object at the first such slot's offset (found: "<n> empty deleted
+  slots"). A user table raises `MDB_DELETED_SLOT_EMPTY` into its own diagnostics. The system
+  catalog `MSysObjects` is decoded by the same function with the optional `emptyDeletedCode`
+  argument set to `MDB_CATALOG_DELETED_SLOT_EMPTY`, and that warning stays in the file-wide list
+  (R4.12). The argument selects the code only. Non-deleted slots with an unreadable pointer still emit
   `MDB_OVERFLOW_ROW_UNREADABLE`. `decodeRow` on a single slot is unchanged.
 
 ### Columns (`access/columns/*`)
@@ -895,8 +898,10 @@ drives it:
    marked hidden, still returned, R4.9), `MDB_CATALOG_TABLES_CONTAINER_MISSING` (warning: no
    `Tables` container row, parent filter not applied, R4.8), `MDB_CATALOG_ROW_UNREADABLE`
    (warning: catalog row left out, or Flags/ParentId coerced to 0, R4.10, R4.11), and
-   `MDB_SYSTEM_CATALOG_UNREADABLE` (error: Page 2 unreadable, R4.6), and `MDB_DELETED_SLOT_EMPTY`
-   (warning: deleted slot with no recoverable bytes, one per table, R6.13). Each has a triggering test. All carry
+   `MDB_SYSTEM_CATALOG_UNREADABLE` (error: Page 2 unreadable, R4.6), `MDB_DELETED_SLOT_EMPTY`
+   (warning: deleted slot with no recoverable bytes, one per user table, R6.13), and
+   `MDB_CATALOG_DELETED_SLOT_EMPTY` (warning: the same condition in the system catalog,
+   file level, R4.12). Each has a triggering test. All carry
    `buffer: 'dbf'` reused as the sole-buffer tag (Access has one input buffer, no sidecar,
    so the existing two-value `DiagnosticBuffer` union (`'dbf' | 'memo'`) needs no third value —
    an Access diagnostic's offset is always into the one file, which `'dbf'` already denotes as

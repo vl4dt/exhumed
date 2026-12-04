@@ -73,6 +73,31 @@ describe('decodeTable, deleted slots with no recoverable bytes', () => {
     expect(result.diagnostics.some((d) => d.code === 'MDB_OVERFLOW_ROW_UNREADABLE')).toBe(false);
   });
 
+  it('the code selector replaces the code only, offset, expected and found stay the same', () => {
+    const bytes = build([liveRow(1), emptyDeletedSlot(), emptyDeletedSlot()]);
+    const pages = dataPages(bytes);
+    const source = makeSource(bytes);
+    const byDefault = decodeTable(source, HEADER, pages, PLAN);
+    const selected = decodeTable(
+      source,
+      HEADER,
+      pages,
+      PLAN,
+      undefined,
+      'MDB_CATALOG_DELETED_SLOT_EMPTY',
+    );
+
+    const before = byDefault.diagnostics.filter((d) => d.code === 'MDB_DELETED_SLOT_EMPTY');
+    const after = selected.diagnostics.filter((d) => d.code === 'MDB_CATALOG_DELETED_SLOT_EMPTY');
+    expect(before).toHaveLength(1);
+    expect(after).toHaveLength(1);
+    expect(selected.diagnostics.some((d) => d.code === 'MDB_DELETED_SLOT_EMPTY')).toBe(false);
+    expect(after[0]?.offset).toBe(before[0]?.offset);
+    expect(after[0]?.expected).toBe(before[0]?.expected);
+    expect(after[0]?.found).toBe(before[0]?.found);
+    expect(selected.rows).toEqual(byDefault.rows);
+  });
+
   it('a table without empty deleted slots raises no MDB_DELETED_SLOT_EMPTY', () => {
     const bytes = build([liveRow(1), liveRow(2, true)]);
     const result = decodeTable(makeSource(bytes), HEADER, dataPages(bytes), PLAN);

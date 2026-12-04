@@ -181,6 +181,10 @@ describe('triggers: Access rows', () => {
     );
     covers('MDB_DELETED_SLOT_EMPTY', parseAccess(bytes));
   });
+  it('MDB_CATALOG_DELETED_SLOT_EMPTY: empty deleted slot in the system catalog', () => {
+    const bytes = build(oneTable(LONGINT, [row(value(1))], { catalogEmptyDeleted: 1 }));
+    covers('MDB_CATALOG_DELETED_SLOT_EMPTY', parseAccess(bytes));
+  });
 });
 
 describe('triggers: Access values', () => {

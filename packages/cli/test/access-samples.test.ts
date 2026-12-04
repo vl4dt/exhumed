@@ -206,16 +206,18 @@ describe('Access samples against the mdbtools 1.0.1 oracle', () => {
 // system tables (MSys*) by default and the CLI emits none either. The CLI would also write a
 // hidden table (MDB_TABLE_HIDDEN) that mdb-tables skips, but none of these samples holds one.
 //
-// Exit codes: 1 means a warning was raised, 0 means none. MDB_DELETED_SLOT_EMPTY is raised when a
-// deleted record slot holds no recoverable bytes. The three files below contain such slots, so
-// they exit 1. unsupportedFieldsTestV2007.accdb also carries columns of types the parser reports
-// instead of guessing.
+// Exit codes: 1 means a warning was raised, 0 means none. MDB_CATALOG_DELETED_SLOT_EMPTY is raised
+// when a deleted slot of the system catalog holds no recoverable bytes. It is listed at file level
+// only. The three files below contain such slots, so they exit 1.
+// unsupportedFieldsTestV2007.accdb also carries columns of types the parser reports instead of
+// guessing.
+const CATALOG_CODE = 'MDB_CATALOG_DELETED_SLOT_EMPTY';
 const expectedWarnings: Record<string, { exitCode: 0 | 1; codes: string[] }> = {
-  'jackcess/overflowTestV2000.mdb': { exitCode: 1, codes: ['MDB_DELETED_SLOT_EMPTY'] },
-  'jackcess/testV2007.accdb': { exitCode: 1, codes: ['MDB_DELETED_SLOT_EMPTY'] },
+  'jackcess/overflowTestV2000.mdb': { exitCode: 1, codes: [CATALOG_CODE] },
+  'jackcess/testV2007.accdb': { exitCode: 1, codes: [CATALOG_CODE] },
   'jackcess/unsupportedFieldsTestV2007.accdb': {
     exitCode: 1,
-    codes: ['MDB_COLUMN_TYPE_UNKNOWN', 'MDB_COLUMN_TYPE_UNSUPPORTED', 'MDB_DELETED_SLOT_EMPTY'],
+    codes: ['MDB_COLUMN_TYPE_UNKNOWN', 'MDB_COLUMN_TYPE_UNSUPPORTED', CATALOG_CODE],
   },
 };
 
@@ -286,6 +288,8 @@ describe('Full CLI run on every Access sample', () => {
 
       const expectedPaths = new Set([`/in/${stem}.report.json`, `/in/${stem}.report.txt`]);
       const codes = new Set(fileReport.diagnostics.map((d) => d.code));
+      const fileLevelCatalog = fileReport.diagnostics.filter((d) => d.code === CATALOG_CODE);
+      expect(fileLevelCatalog).toHaveLength(expected.codes.includes(CATALOG_CODE) ? 1 : 0);
       for (const table of fileReport.tables) {
         const base = `/in/${stem}.${table.slug}`;
         for (const suffix of ['.csv', '.report.json', '.report.txt']) {
@@ -294,7 +298,11 @@ describe('Full CLI run on every Access sample', () => {
         }
         expect(table.rowCount).toBe(sample.tables[table.name]);
         const tableReport = JSON.parse(text(files.get(`${base}.report.json`))) as ParsedTableReport;
-        for (const d of tableReport.diagnostics) codes.add(d.code);
+        for (const d of tableReport.diagnostics) {
+          expect(d.code).not.toBe(CATALOG_CODE);
+          expect(d.code).not.toBe('MDB_DELETED_SLOT_EMPTY');
+          codes.add(d.code);
+        }
       }
       expect(new Set(written)).toEqual(expectedPaths);
       expect([...codes].sort()).toEqual([...expected.codes].sort());
