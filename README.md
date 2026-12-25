@@ -6,6 +6,10 @@ Exhumed reads tables from `.dbf` files (dBase, FoxPro, Clipper) with `.dbt` or `
 
 Processing is local, in the browser, on the command line, or in a local MCP server. Files are not uploaded.
 
+## Why I built this
+
+Legacy dBase and Access data still lives in old systems — inventory, archives, clinic records — and conversion tools either silently corrupt it or give you no way to check. Exhumed converts read-only and ships a verification report that states what was checked and what passed. It deliberately does not claim a conversion is "correct" — it gives you the evidence to decide.
+
 ## Status
 
 The web app, the command line, and the MCP server work and produce the same output files. The test suites cover the core parsers, the three surfaces, and an end-to-end run in Chromium.
